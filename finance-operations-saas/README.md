@@ -6,6 +6,7 @@ This is a separate SaaS application scaffold. It does **not** replace or modify 
 
 Implemented in this branch:
 - Supabase email/password authentication UI and password-reset request.
+- Google OAuth sign-in for the designated Workspace Owner (`regtechnexusai@gmail.com`); organisation bootstrap is additionally restricted in the database RPC.
 - Runtime public configuration endpoint for Cloudflare Pages.
 - Organisation onboarding RPC and organisation membership schema.
 - PostgreSQL invoice persistence with organisation-scoped RLS.
@@ -24,15 +25,16 @@ Not yet enabled:
 
 1. Create a Supabase Free project manually in the RegTech Nexus AI account. This branch does not create paid services or provision cloud resources.
 2. In Supabase SQL Editor, review and apply `supabase/migrations/202611280001_initial_saas_schema.sql`.
-3. In Supabase Authentication settings, enable email/password and configure the sandbox site's allowed redirect URLs. Keep email confirmation enabled.
-4. Create a Cloudflare Pages project connected to this repository. Set its **Root directory** to `finance-operations-saas` and build command to none / static output directory to `.`.
-5. Set these Cloudflare Pages environment variables for **Preview only**:
+3. In Supabase Authentication settings, enable email/password and Google provider. Configure the Google OAuth client ID/secret in Supabase provider settings, add the Supabase callback URL to the Google OAuth client, and allow the exact Cloudflare Preview URL in Supabase redirect settings. Keep email confirmation enabled.
+4. The initial organisation can only be created by the verified Workspace Owner email `regtechnexusai@gmail.com`; this is enforced by the `create_my_organisation` database RPC, not only by the browser UI.
+5. Create a Cloudflare Pages project connected to this repository. Set its **Root directory** to `finance-operations-saas` and build command to none / static output directory to `.`.
+6. Set these Cloudflare Pages environment variables for **Preview only**:
    - `SUPABASE_URL` — project URL
    - `SUPABASE_ANON_KEY` — publishable anon key (public by design; still restrict with RLS)
-6. Do not add `service_role`, database passwords, SMTP credentials, or other secrets to frontend variables or this repository.
-7. Deploy the Supabase Edge Function with `supabase functions deploy invite-member` after linking the sandbox project. The function uses Supabase-managed `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in the server runtime; never copy the service-role key into Cloudflare or browser code.
-8. Create a Cloudflare Pages Preview deployment and set Preview-only `SUPABASE_URL` and `SUPABASE_ANON_KEY` variables. No custom domain or DNS change is required for the first preview.
-9. Run the Preview deployment and verify registration, email confirmation, login, organisation creation, invitation acceptance, cross-tenant isolation, role restrictions, invoice CRUD, and audit events before any production consideration.
+7. Do not add `service_role`, database passwords, SMTP credentials, or other secrets to frontend variables or this repository.
+8. Deploy the Supabase Edge Function with `supabase functions deploy invite-member` after linking the sandbox project. The function uses Supabase-managed `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in the server runtime; never copy the service-role key into Cloudflare or browser code.
+9. Create a Cloudflare Pages Preview deployment and set Preview-only `SUPABASE_URL` and `SUPABASE_ANON_KEY` variables. No custom domain or DNS change is required for the first preview.
+10. Run the Preview deployment and verify registration, email confirmation, login, organisation creation, invitation acceptance, cross-tenant isolation, role restrictions, invoice CRUD, and audit events before any production consideration.
 
 Cloudflare Pages Functions are served from `functions/` relative to the configured project root. The `/api/config` endpoint returns only the Supabase URL and public anon key; it never returns server secrets.
 
