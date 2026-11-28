@@ -76,9 +76,9 @@ $("googleSignIn").onclick=async()=>{
  const form=new FormData($("authForm"));
  const email=String(form.get("email")||"").trim().toLowerCase();
  const orgName=String(form.get("orgName")||"").trim();
- if(email!==WORKSPACE_OWNER_EMAIL){message("authMessage","Google sign-in is currently restricted to the designated Workspace Owner account.");return;}
- if(!orgName){setMode("signup");$("signupFields").hidden=false;message("authMessage","Enter the organisation name, then select Google sign-in again.",false);$("authForm").elements.orgName.focus();return;}
- localStorage.setItem("finance_workspace_org_name",orgName);
+ if(!email){message("authMessage","Enter your Google account email address first.");$("authForm").elements.email.focus();return;}
+ if(email===WORKSPACE_OWNER_EMAIL && !orgName){setMode("signup");$("signupFields").hidden=false;message("authMessage","For first-time Workspace Owner setup, enter the organisation name, then select Google sign-in again.",false);$("authForm").elements.orgName.focus();return;}
+ if(orgName)localStorage.setItem("finance_workspace_org_name",orgName);
  $("googleSignIn").disabled=true;message("authMessage","Redirecting to Google securely…",false);
  const {error}=await state.supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{access_type:"offline",prompt:"select_account",login_hint:email}}});
  if(error){localStorage.removeItem("finance_workspace_org_name");message("authMessage",error.message);$("googleSignIn").disabled=false;}
