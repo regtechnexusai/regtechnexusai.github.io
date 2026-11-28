@@ -19,7 +19,7 @@ Deno.serve(async (request: Request) => {
   if (!url || !anonKey || !serviceKey) return reply(503, { error: "Invitation service is not configured" });
 
   const authHeader = request.headers.get("Authorization") || "";
-  const token = authHeader.replace(/^Bearer\s+/i, "");
+  const token = authHeader.replace(/^Bearer\\s+/i, "");
   if (!token) return reply(401, { error: "Authentication required" });
 
   const authClient = createClient(url, anonKey, { global: { headers: { Authorization: `Bearer ${token}` } } });
@@ -31,7 +31,7 @@ Deno.serve(async (request: Request) => {
   const email = String(body.email || "").trim().toLowerCase();
   const role = String(body.role || "viewer");
   const organisationId = String(body.organisation_id || "");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return reply(400, { error: "Valid email is required" });
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) return reply(400, { error: "Valid email is required" });
   if (!/^[0-9a-f-]{36}$/i.test(organisationId)) return reply(400, { error: "Valid organisation is required" });
   if (!["admin", "finance_manager", "collector", "viewer"].includes(role)) return reply(400, { error: "Unsupported role" });
   if (email === userData.user.email.toLowerCase()) return reply(400, { error: "You cannot invite your own account" });
@@ -45,18 +45,23 @@ Deno.serve(async (request: Request) => {
   }
   if (role === "admin" && membership.role !== "owner") return reply(403, { error: "Only an owner can invite an admin" });
 
-  const { error: inviteError } = await admin.auth.admin.inviteUserByEmail(email);
-  if (inviteError) return reply(422, { error: inviteError.message });
-
+  // Stage the tenant-scoped invitation before calling Auth. This avoids sending
+  // an email for an invitation that has no corresponding pending membership.
   const { error: pendingError } = await admin.from("pending_organisation_invitations").upsert({
     organisation_id: organisationId, email, role, invited_by: userData.user.id
   }, { onConflict: "organisation_id,email" });
-  if (pendingError) return reply(500, { error: "Invitation was sent but membership could not be staged. Contact support." });
+  if (pendingError) return reply(500, { error: "Invitation could not be staged; no email was sent." });
 
-  await admin.from("audit_events").insert({
+  const { error: inviteError } = await admin.auth.admin.inviteUserByEmail(email);
+  if (inviteError) {
+    return reply(422, { error: "Pending membership is staged, but the invitation email could not be sent. Retry the invitation or contact support.", detail: inviteError.message });
+  }
+
+  const { error: auditError } = await admin.from("audit_events").insert({
     organisation_id: organisationId, actor_id: userData.user.id,
     entity_type: "membership", entity_id: organisationId,
     action: "membership.invitation_sent", metadata: { email, role }
   });
+  if (auditError) return reply(200, { message: "Invitation email sent and membership staged. Audit event recording needs administrator attention." });
   return reply(200, { message: "Invitation email sent. Access is granted after the invitee signs in with that email." });
 });
