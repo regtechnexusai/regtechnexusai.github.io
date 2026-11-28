@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const $ = (id) => document.getElementById(id);
+const WORKSPACE_OWNER_EMAIL = "regtechnexusai@gmail.com";
 const state = { supabase:null, session:null, organisation:null, invoices:[], mode:"login" };
 const money = (n) => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(n||0));
 const safe = (v) => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -33,16 +34,25 @@ async function loadWorkspace(){
  // supplied at registration. The database RPC assigns the authenticated user as owner.
  if(!state.organisation){
   const {data:{user}}=await state.supabase.auth.getUser();
-  const orgName=String(user?.user_metadata?.organisation_name||"").trim();
-  if(orgName){
+  const orgName=String(user?.user_metadata?.organisation_name||localStorage.getItem("finance_workspace_org_name")||"").trim();
+  const userEmail=String(user?.email||"").trim().toLowerCase();
+  if(orgName && userEmail===WORKSPACE_OWNER_EMAIL){
    const {error:createError}=await state.supabase.rpc("create_my_organisation",{org_name:orgName});
    if(createError){message("authMessage",createError.message);showAuth();return;}
+   localStorage.removeItem("finance_workspace_org_name");
    const result=await state.supabase.rpc("get_my_organisation");
    if(result.error){message("authMessage",result.error.message);showAuth();return;}
    state.organisation=Array.isArray(result.data)?result.data[0]:result.data;
   }
  }
- if(!state.organisation){message("authMessage","No organisation membership was found. Ask your workspace administrator for an invitation.");showAuth();return;}
+ if(!state.organisation){
+  const {data:{user}}=await state.supabase.auth.getUser();
+  const email=String(user?.email||"").trim().toLowerCase();
+  await state.supabase.auth.signOut();
+  showAuth();
+  message("authMessage",email===WORKSPACE_OWNER_EMAIL?"Workspace Owner sign-in detected. Complete the organisation name and sign in again to finish setup.":"No organisation membership was found. Ask your workspace administrator for an invitation.");
+  return;
+ }
  showApp();await loadInvoices();
 }
 async function loadInvoices(){
@@ -61,12 +71,25 @@ function render(){
 }
 function setMode(mode){state.mode=mode;$("loginTab").classList.toggle("active",mode==="login");$("signupTab").classList.toggle("active",mode==="signup");$("signupFields").hidden=mode!=="signup";$("authSubmit").textContent=mode==="login"?"Sign in securely":"Create account";$("authForm").elements.password.autocomplete=mode==="login"?"current-password":"new-password";message("authMessage","",false);}
 $("loginTab").onclick=()=>setMode("login");$("signupTab").onclick=()=>setMode("signup");
+$("googleSignIn").onclick=async()=>{
+ if(!state.supabase){message("authMessage","Sandbox is not configured.");return;}
+ const form=new FormData($("authForm"));
+ const email=String(form.get("email")||"").trim().toLowerCase();
+ const orgName=String(form.get("orgName")||"").trim();
+ if(email!==WORKSPACE_OWNER_EMAIL){message("authMessage","Google sign-in is currently restricted to the designated Workspace Owner account.");return;}
+ if(!orgName){setMode("signup");$("signupFields").hidden=false;message("authMessage","Enter the organisation name, then select Google sign-in again.",false);$("authForm").elements.orgName.focus();return;}
+ localStorage.setItem("finance_workspace_org_name",orgName);
+ $("googleSignIn").disabled=true;message("authMessage","Redirecting to Google securely…",false);
+ const {error}=await state.supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{access_type:"offline",prompt:"select_account",login_hint:email}}});
+ if(error){localStorage.removeItem("finance_workspace_org_name");message("authMessage",error.message);$("googleSignIn").disabled=false;}
+};
 $("authForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!state.supabase){message("authMessage","Sandbox is not configured. No credentials have been accepted.");return;}
  const form=new FormData(e.currentTarget),email=String(form.get("email")).trim().toLowerCase(),password=String(form.get("password"));
  $("authSubmit").disabled=true;message("authMessage","Please wait…",false);
  try{
   if(state.mode==="signup"){
+   if(email!==WORKSPACE_OWNER_EMAIL)throw new Error("Only the designated Workspace Owner can create the first workspace. Colleagues must be invited after setup.");
    const orgName=String(form.get("orgName")||"").trim();if(!orgName)throw new Error("Enter your organisation name.");
    const {data,error}=await state.supabase.auth.signUp({email,password,options:{data:{organisation_name:orgName}}});if(error)throw error;
    if(data.session){state.session=data.session;await loadWorkspace();}else message("authMessage","Account created. Verify your email, then sign in.",false);
