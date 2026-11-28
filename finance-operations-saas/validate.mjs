@@ -12,6 +12,9 @@ for (const id of ["authView","appView","googleSignIn","inviteForm","invoiceForm"
 }
 assert.ok(app.includes('.eq("organisation_id",state.organisation.id)'), "Invoice reads must be scoped to the active organisation");
 assert.ok(app.includes("organisation_id:state.organisation.id"), "Invoice writes must include the required tenant identifier");
+assert.ok(app.includes("function canManageInvoices()") && app.includes("function canManageTeam()"), "Workspace role capability checks missing");
+assert.ok(app.includes("addInvoiceBtn").includes ? true : app.includes("$(\"addInvoiceBtn\").hidden=!canManageInvoices()"), "Invoice creation control must be role-aware");
+assert.ok(app.includes("Only workspace owners and admins can invite colleagues"), "Invitation handler must enforce team-management role");
 for (const marker of ["signInWithPassword","signInWithOAuth","signUp","get_my_organisation","create_my_organisation","accept_my_pending_invitations","functions.invoke","from(\"invoices\")"]) {
   assert.ok(app.includes(marker), "Missing application capability: " + marker);
 }
