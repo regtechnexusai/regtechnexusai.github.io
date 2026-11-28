@@ -10,6 +10,8 @@ const config = readFileSync("functions/api/config.js", "utf8");
 for (const id of ["authView","appView","googleSignIn","inviteForm","invoiceForm","invoiceRows","stats"]) {
   assert.match(html, new RegExp('id="' + id + '"'), "Missing required UI element: " + id);
 }
+assert.ok(app.includes('.eq("organisation_id",state.organisation.id)'), "Invoice reads must be scoped to the active organisation");
+assert.ok(app.includes("organisation_id:state.organisation.id"), "Invoice writes must include the required tenant identifier");
 for (const marker of ["signInWithPassword","signInWithOAuth","signUp","get_my_organisation","create_my_organisation","accept_my_pending_invitations","functions.invoke","from(\"invoices\")"]) {
   assert.ok(app.includes(marker), "Missing application capability: " + marker);
 }
