@@ -7,10 +7,10 @@ const sql = readFileSync("supabase/migrations/202611280001_initial_saas_schema.s
 const edge = readFileSync("supabase/functions/invite-member/index.ts", "utf8");
 const config = readFileSync("functions/api/config.js", "utf8");
 
-for (const id of ["authView","appView","inviteForm","invoiceForm","invoiceRows","stats"]) {
+for (const id of ["authView","appView","googleSignIn","inviteForm","invoiceForm","invoiceRows","stats"]) {
   assert.match(html, new RegExp('id="' + id + '"'), "Missing required UI element: " + id);
 }
-for (const marker of ["signInWithPassword","signUp","get_my_organisation","create_my_organisation","accept_my_pending_invitations","functions.invoke","from(\"invoices\")"]) {
+for (const marker of ["signInWithPassword","signInWithOAuth","signUp","get_my_organisation","create_my_organisation","accept_my_pending_invitations","functions.invoke","from(\"invoices\")"]) {
   assert.ok(app.includes(marker), "Missing application capability: " + marker);
 }
 for (const table of ["organisations","organisation_members","invoices","audit_events","pending_organisation_invitations"]) {
@@ -21,6 +21,7 @@ for (const policy of ["invoices_read_member","invoices_insert_finance","invoices
   assert.ok(sql.includes(policy), "Missing RLS policy: " + policy);
 }
 assert.ok(sql.includes("Invoice tenant and creator are immutable"), "Tenant ownership immutability guard missing");
+assert.ok(sql.includes("regtechnexusai@gmail.com") && sql.includes("Only the configured Workspace Owner"), "Workspace Owner bootstrap allowlist missing");
 assert.ok(sql.includes("revoke all on function public.create_my_organisation(text) from public, anon"), "Public organisation-creation RPC execution must be revoked");
 assert.ok(sql.includes("revoke all on function public.accept_my_pending_invitations() from public, anon"), "Invitation acceptance RPC must be authenticated-only");
 assert.ok(!sql.includes("with check (created_by=(select auth.uid()) and public.has_org_role"), "Team members must be able to update invoices created by colleagues");
