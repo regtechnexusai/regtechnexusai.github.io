@@ -56,7 +56,7 @@ async function loadWorkspace(){
  showApp();await loadInvoices();
 }
 async function loadInvoices(){
- const {data,error}=await state.supabase.from("invoices").select("id,invoice_number,customer_name,issue_date,due_date,amount,amount_paid,follow_up_status,currency,created_at").order("due_date",{ascending:true});
+ const {data,error}=await state.supabase.from("invoices").select("id,organisation_id,invoice_number,customer_name,issue_date,due_date,amount,amount_paid,follow_up_status,currency,created_at").eq("organisation_id",state.organisation.id).order("due_date",{ascending:true});
  if(error){message("authMessage",error.message);return;}
  state.invoices=data||[];render();
 }
@@ -105,7 +105,7 @@ async function editInvoice(id){const row=state.invoices.find(x=>x.id===id);if(!r
 $("invoiceForm").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.currentTarget,d=new FormData(f),amount=Number(d.get("amount")),paid=Number(d.get("paid")),issue=String(d.get("issue")),due=String(d.get("due"));
  if(!Number.isFinite(amount)||!Number.isFinite(paid)||amount<=0||paid<0||paid>amount||issue>due){message("invoiceMessage","Check dates and amounts. Paid amount cannot exceed invoice amount.");return;}
- const payload={invoice_number:String(d.get("number")).trim(),customer_name:String(d.get("customer")).trim(),issue_date:issue,due_date:due,amount,amount_paid:paid,follow_up_status:String(d.get("follow")),currency:"USD"};
+ const payload={organisation_id:state.organisation.id,invoice_number:String(d.get("number")).trim(),customer_name:String(d.get("customer")).trim(),issue_date:issue,due_date:due,amount,amount_paid:paid,follow_up_status:String(d.get("follow")),currency:"USD"};
  const id=f.dataset.id;const result=id?await state.supabase.from("invoices").update(payload).eq("id",id):await state.supabase.from("invoices").insert(payload);
  if(result.error){message("invoiceMessage",result.error.message);return;}
  dialog.close();await loadInvoices();
