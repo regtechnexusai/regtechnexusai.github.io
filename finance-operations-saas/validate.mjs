@@ -33,6 +33,8 @@ assert.ok(!sql.includes("with check (created_by=(select auth.uid()) and public.h
 assert.ok(sql.split("as $").length - 1 >= 7 && sql.split("$;").length - 1 >= 7, "PL/pgSQL dollar-quoted function bodies may be malformed");
 assert.ok(sql.includes("invoice_number)"), "Organisation-scoped invoice uniqueness missing");
 assert.ok(edge.includes("auth.getUser(token)") && edge.includes("SUPABASE_SERVICE_ROLE_KEY"), "Invitation endpoint must verify JWT and use server-only admin key");
+assert.ok(edge.indexOf(".from(\"pending_organisation_invitations\").upsert") < edge.indexOf("auth.admin.inviteUserByEmail"), "Invitation must be staged before email delivery");
+assert.ok(edge.includes("Pending membership is staged, but the invitation email could not be sent"), "Invitation delivery failure must be explicit");
 assert.ok(config.includes("SUPABASE_ANON_KEY") && !config.includes("SERVICE_ROLE"), "Runtime config must expose only the public anon key");
 assert.ok(!app.includes("service_role") && !html.includes("service_role"), "Server role key must never appear in browser code");
 console.log("Finance Operations SaaS static validation passed.");
