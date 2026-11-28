@@ -6,7 +6,7 @@ This is a separate SaaS application scaffold. It does **not** replace or modify 
 
 Implemented in this branch:
 - Supabase email/password authentication UI and password-reset request.
-- Google OAuth sign-in for the designated Workspace Owner (`regtechnexusai@gmail.com`); organisation bootstrap is additionally restricted in the database RPC.
+- Google OAuth sign-in for the Workspace Owner and invited team members; first-organisation bootstrap is restricted to `regtechnexusai@gmail.com` by the database RPC.
 - Runtime public configuration endpoint for Cloudflare Pages.
 - Organisation onboarding RPC and organisation membership schema.
 - PostgreSQL invoice persistence with organisation-scoped RLS.
