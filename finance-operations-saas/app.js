@@ -9,7 +9,9 @@ const message = (id,text,isError=true) => { $(id).textContent=text||""; $(id).st
 const today = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); };
 function status(row){if(Number(row.amount_paid)>=Number(row.amount))return "paid";if(row.due_date<today())return "overdue";const days=(new Date(row.due_date+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000;return days<=7?"due":"open";}
 function showAuth(){ $("authView").hidden=false;$("appView").hidden=true;$("signOutBtn").hidden=true;$("workspaceName").textContent="Secure workspace"; }
-function showApp(){ $("authView").hidden=true;$("appView").hidden=false;$("signOutBtn").hidden=false;$("workspaceName").textContent=state.organisation?.name||"Organisation";$("welcomeTitle").textContent=state.organisation?.name||"Receivables"; }
+function canManageInvoices(){return ["owner","admin","finance_manager"].includes(state.organisation?.role);}
+function canManageTeam(){return ["owner","admin"].includes(state.organisation?.role);}
+function showApp(){ $("authView").hidden=true;$("appView").hidden=false;$("signOutBtn").hidden=false;$("workspaceName").textContent=state.organisation?.name||"Organisation";$("welcomeTitle").textContent=state.organisation?.name||"Receivables";$("addInvoiceBtn").hidden=!canManageInvoices();document.querySelector(".team-card").hidden=!canManageTeam(); }
 async function initialise(){
  try{
   const response=await fetch("/api/config",{headers:{Accept:"application/json"},cache:"no-store"});
@@ -65,7 +67,7 @@ function render(){
  $("stats").innerHTML=[["Outstanding AR",sum(open),"Open invoice balances"],["Overdue",sum(overdue),overdue.length+" overdue"],["Due in 7 days",sum(due),due.length+" coming due"],["Total invoices",rows.length,"Saved records"]].map(([l,v,s])=>'<div class="stat"><span>'+l+'</span><strong>'+ (l==="Total invoices"?v:money(v))+'</strong><small>'+s+'</small></div>').join("");
  const q=$("searchInput").value.toLowerCase(),filter=$("statusFilter").value;
  const filtered=rows.filter(x=>(x.invoice_number+" "+x.customer_name).toLowerCase().includes(q)&&(filter==="all"||status(x)===filter));
- $("invoiceRows").innerHTML=filtered.map(x=>'<tr><td><b>'+safe(x.invoice_number)+'</b></td><td>'+safe(x.customer_name)+'</td><td>'+safe(x.due_date)+'</td><td>'+money(x.amount)+'</td><td>'+money(x.amount_paid)+'</td><td><b>'+money(Number(x.amount)-Number(x.amount_paid))+'</b></td><td><span class="status '+status(x)+'">'+status(x).toUpperCase()+'</span></td><td><button class="button secondary" data-edit="'+safe(x.id)+'">Edit</button></td></tr>').join("");
+ $("invoiceRows").innerHTML=filtered.map(x=>'<tr><td><b>'+safe(x.invoice_number)+'</b></td><td>'+safe(x.customer_name)+'</td><td>'+safe(x.due_date)+'</td><td>'+money(x.amount)+'</td><td>'+money(x.amount_paid)+'</td><td><b>'+money(Number(x.amount)-Number(x.amount_paid))+'</b></td><td><span class="status '+status(x)+'">'+status(x).toUpperCase()+'</span></td><td>'+(canManageInvoices()?'<button class="button secondary" data-edit="'+safe(x.id)+'">Edit</button>':'<span class="muted">View only</span>')+'</td></tr>').join("");
  $("emptyState").hidden=filtered.length>0;
  document.querySelectorAll("[data-edit]").forEach(btn=>btn.addEventListener("click",()=>editInvoice(btn.dataset.edit)));
 }
@@ -101,9 +103,9 @@ $("signOutBtn").onclick=async()=>{if(state.supabase)await state.supabase.auth.si
 const dialog=$("invoiceDialog");
 $("addInvoiceBtn").onclick=()=>{const f=$("invoiceForm");f.reset();f.dataset.id="";f.elements.issue.value=today();const d=new Date();d.setDate(d.getDate()+14);f.elements.due.value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");f.elements.paid.value="0";$("invoiceMessage").textContent="";dialog.showModal();};
 $("closeDialog").onclick=$("cancelDialog").onclick=()=>dialog.close();
-async function editInvoice(id){const row=state.invoices.find(x=>x.id===id);if(!row)return;const f=$("invoiceForm");f.dataset.id=row.id;f.elements.number.value=row.invoice_number;f.elements.customer.value=row.customer_name;f.elements.issue.value=row.issue_date;f.elements.due.value=row.due_date;f.elements.amount.value=row.amount;f.elements.paid.value=row.amount_paid;f.elements.follow.value=row.follow_up_status;dialog.showModal();}
+async function editInvoice(id){if(!canManageInvoices())return;const row=state.invoices.find(x=>x.id===id);if(!row)return;const f=$("invoiceForm");f.dataset.id=row.id;f.elements.number.value=row.invoice_number;f.elements.customer.value=row.customer_name;f.elements.issue.value=row.issue_date;f.elements.due.value=row.due_date;f.elements.amount.value=row.amount;f.elements.paid.value=row.amount_paid;f.elements.follow.value=row.follow_up_status;dialog.showModal();}
 $("invoiceForm").addEventListener("submit",async e=>{
- e.preventDefault();const f=e.currentTarget,d=new FormData(f),amount=Number(d.get("amount")),paid=Number(d.get("paid")),issue=String(d.get("issue")),due=String(d.get("due"));
+ e.preventDefault();if(!canManageInvoices()){message("invoiceMessage","Your workspace role is view-only for invoice changes.");return;}const f=e.currentTarget,d=new FormData(f),amount=Number(d.get("amount")),paid=Number(d.get("paid")),issue=String(d.get("issue")),due=String(d.get("due"));
  if(!Number.isFinite(amount)||!Number.isFinite(paid)||amount<=0||paid<0||paid>amount||issue>due){message("invoiceMessage","Check dates and amounts. Paid amount cannot exceed invoice amount.");return;}
  const payload={organisation_id:state.organisation.id,invoice_number:String(d.get("number")).trim(),customer_name:String(d.get("customer")).trim(),issue_date:issue,due_date:due,amount,amount_paid:paid,follow_up_status:String(d.get("follow")),currency:"USD"};
  const id=f.dataset.id;const result=id?await state.supabase.from("invoices").update(payload).eq("id",id):await state.supabase.from("invoices").insert(payload);
@@ -113,7 +115,7 @@ $("invoiceForm").addEventListener("submit",async e=>{
 $("searchInput").oninput=render;$("statusFilter").onchange=render;
 $("exportBtn").onclick=()=>{const data=[["Invoice","Customer","Issue date","Due date","Amount","Paid","Balance","Follow-up"],...state.invoices.map(x=>[x.invoice_number,x.customer_name,x.issue_date,x.due_date,x.amount,x.amount_paid,Number(x.amount)-Number(x.amount_paid),x.follow_up_status])];const csv=data.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="finance-invoices.csv";a.click();URL.revokeObjectURL(url);};
 $("inviteForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!state.supabase||!state.organisation){message("inviteMessage","Workspace is not ready.");return;}
+ e.preventDefault();if(!canManageTeam()){message("inviteMessage","Only workspace owners and admins can invite colleagues.");return;}if(!state.supabase||!state.organisation){message("inviteMessage","Workspace is not ready.");return;}
  const form=new FormData(e.currentTarget),email=String(form.get("email")).trim().toLowerCase(),role=String(form.get("role"));
  message("inviteMessage","Sending invitation…",false);
  const {data,error}=await state.supabase.functions.invoke("invite-member",{body:{email,role,organisation_id:state.organisation.id}});
