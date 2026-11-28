@@ -81,6 +81,9 @@ as $$
 declare new_org uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if lower(coalesce(auth.jwt()->>'email','')) <> 'regtechnexusai@gmail.com' then
+    raise exception 'Only the configured Workspace Owner may create the first organisation';
+  end if;
   if exists(select 1 from public.organisation_members where user_id = auth.uid()) then
     raise exception 'This account already belongs to an organisation';
   end if;
