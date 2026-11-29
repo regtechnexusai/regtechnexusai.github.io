@@ -3839,3 +3839,24 @@ html body footer :is(a,button):focus-visible{
   .icms-page .icms-related-review-section .icms-related-review-links span{display:none}
   .icms-page .icms-related-review-section .icms-related-review-links a{display:inline-block;margin:0 10px 7px 0}
 }
+
+/* ICMS Three Lines section: restore readable contrast and prevent floating home action overlap. */
+.icms-page .icms-dark-section .icms-section-intro.light h2,
+.icms-page .icms-dark-section .three-lines-grid article h3{
+  color:#fff;
+}
+.icms-page .icms-dark-section .three-lines-grid article>p{
+  color:#d5e5ef;
+}
+.icms-page .rt-back-home{
+  position:static;
+  display:inline-flex;
+  margin:18px 8vw 24px;
+  vertical-align:top;
+}
+@media(max-width:620px){
+  .icms-page .rt-back-home{
+    margin:16px 6vw 20px;
+    max-width:calc(100% - 12vw);
+  }
+}
