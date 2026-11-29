@@ -200,8 +200,51 @@ body > footer.alfiq-footer p{margin:0;color:#dceaf3;font-size:.9rem}
 <p class="foot">AlfiQ · Regulatory Change Impact Agent · Prototype 0.9. No automated regulatory monitoring, source authentication, live AI inference, customer accounts, payment processing or subscriptions are enabled.</p><p class="foot">Central review record: <a href="/gaas/#case-workspace">Open the GaaS Case Workspace ↗</a>. Export and transfer only reviewer-approved, non-sensitive notes.</p>
 </main>
 <footer class="rt-shell-footer alfiq-footer" aria-label="AlfiQ page footer">
- <div class="alfiq-footer-brand"><a class="alfiq-logo-link alfiq-footer-logo-backing" href="/alfiq/" aria-label="AlfiQ home"><img class="alfiq-brand-logo alfiq-logo-footer" src="/alfiq/alfiq-logo-photo2.jpg" alt="AlfiQ" width="420" height="146"></a><p class="alfiq-attribution">Designed and Developed by <a href="/" aria-label="RegTech Nexus AI — go to homepage">RegTech Nexus AI</a></p></div>
- <p class="alfiq-human-review">Regulatory Change Impact Agent · Human review required</p>
+  <div class="alfiq-footer-main">
+    <div class="alfiq-footer-brand">
+      <a class="alfiq-logo-link alfiq-footer-logo-backing" href="/alfiq/" aria-label="AlfiQ home">
+        <img class="alfiq-brand-logo alfiq-logo-footer" src="/alfiq/alfiq-logo-photo2.jpg" alt="AlfiQ" width="420" height="146" loading="lazy" decoding="async">
+      </a>
+      <p class="alfiq-footer-tagline">Regulatory Change Impact Agent</p>
+      <p class="alfiq-attribution">Designed and Developed by <a href="/" aria-label="RegTech Nexus AI — go to homepage">RegTech Nexus AI</a></p>
+    </div>
+
+    <nav class="alfiq-footer-column" aria-label="AlfiQ solutions">
+      <h2>Solutions</h2>
+      <a href="/alfiq/">AlfiQ Workspace</a>
+      <a href="/gaas/">AlfiQ GaaS</a>
+      <a href="/regulatory-source-register/">Regulatory Source Register</a>
+      <a href="/icms-2026/">ICMS Toolkit</a>
+      <a href="/regulatory-gap-analyzer/">Policy Gap Analyzer</a>
+    </nav>
+
+    <nav class="alfiq-footer-column" aria-label="Expertise and assurance">
+      <h2>Expertise &amp; Assurance</h2>
+      <a href="/trust/">Trust &amp; Verification</a>
+      <a href="/vendor-due-diligence/">Vendor Due Diligence</a>
+      <a href="/engagement-policy/">Engagement Policy</a>
+      <a href="/tool-assurance/">Tool Assurance &amp; Evidence Register</a>
+    </nav>
+
+    <nav class="alfiq-footer-column" aria-label="Connect with RegTech Nexus AI">
+      <h2>Connect</h2>
+      <a href="https://www.linkedin.com/company/regtech-nexus-ai/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://www.facebook.com/regtechnexusai" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a href="https://youtube.com/@regtechnexusai" target="_blank" rel="noopener noreferrer">YouTube</a>
+      <a href="mailto:info@regtechnexusai.com">Email: info@regtechnexusai.com</a>
+      <a href="/">Main Website</a>
+    </nav>
+  </div>
+
+  <p class="alfiq-footer-note">AlfiQ supports preliminary regulatory change review. Outputs require source verification, professional assessment and accountable human review. It does not provide regulatory approval or an automatic compliance determination.</p>
+
+  <div class="alfiq-footer-legal">
+    <span>© 2026 RegTech Nexus AI</span>
+    <a href="/privacy.html">Privacy</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/engagement-policy/">Responsible Use</a>
+    <a href="/">RegTech Nexus AI</a>
+  </div>
 </footer>
 <script>
 (function(){
@@ -420,6 +463,41 @@ button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.3)}
 .alfiq-rule-panel input{max-width:360px}
 @media(max-width:720px){.reviewer-fields{grid-template-columns:1fr}}
 @media print{.reviewer-fields,.alfiq-sandbox,.alfiq-filter-row{display:none!important}}
+
+
+/* AlfiQ footer refresh — aligned to the main RegTech Nexus AI footer grid. */
+body > footer.alfiq-footer{
+  display:block!important;width:100%!important;box-sizing:border-box!important;
+  margin:0!important;padding:42px clamp(20px,5vw,72px) 22px!important;
+  background:#102d4b!important;color:#eaf1f7!important;
+  border-top:4px solid #168b91!important;box-shadow:none!important;
+  text-align:left!important;
+}
+body > footer.alfiq-footer .alfiq-footer-main{
+  display:grid!important;grid-template-columns:minmax(210px,1.25fr) repeat(3,minmax(145px,1fr))!important;
+  gap:clamp(22px,3vw,44px)!important;align-items:start!important;
+  max-width:1440px;margin:0 auto!important;
+}
+body > footer.alfiq-footer .alfiq-footer-brand{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:12px!important;min-width:0!important}
+body > footer.alfiq-footer .alfiq-footer-logo-backing{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:max-content!important;max-width:100%!important;padding:7px 12px!important;background:#fff!important;border-radius:12px!important;box-shadow:0 2px 10px rgba(0,0,0,.12)!important}
+body > footer.alfiq-footer .alfiq-footer-brand img{display:block!important;width:190px!important;max-width:100%!important;height:auto!important;max-height:70px!important;object-fit:contain!important}
+body > footer.alfiq-footer .alfiq-footer-tagline{margin:4px 0 0!important;color:#eaf1f7!important;font-size:15px!important;line-height:1.5!important;font-weight:650!important}
+body > footer.alfiq-footer .alfiq-attribution{margin:0!important;color:#c5d4e1!important;font-size:13px!important;line-height:1.5!important;text-align:left!important}
+body > footer.alfiq-footer .alfiq-footer-column{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:11px!important;min-width:0!important;margin:0!important;padding:0!important}
+body > footer.alfiq-footer .alfiq-footer-column h2{margin:0 0 4px!important;color:#fff!important;font-size:16px!important;line-height:1.35!important;font-weight:750!important;letter-spacing:0!important}
+body > footer.alfiq-footer .alfiq-footer-column a,
+body > footer.alfiq-footer .alfiq-attribution a{color:#d2e0ed!important;text-decoration:none!important;text-underline-offset:3px;overflow-wrap:anywhere!important;line-height:1.5!important}
+body > footer.alfiq-footer .alfiq-footer-column a:hover,
+body > footer.alfiq-footer .alfiq-footer-column a:focus-visible,
+body > footer.alfiq-footer .alfiq-attribution a:hover,
+body > footer.alfiq-footer .alfiq-attribution a:focus-visible{color:#fff!important;text-decoration:underline!important;text-decoration-color:#70d5df!important}
+body > footer.alfiq-footer .alfiq-footer-column a[href^="mailto:"]{overflow-wrap:normal!important;word-break:normal!important}
+body > footer.alfiq-footer .alfiq-footer-note{max-width:1440px;margin:30px auto 18px!important;padding:17px 0 0!important;border-top:1px solid #436079!important;color:#c5d4e1!important;font-size:13px!important;line-height:1.65!important}
+body > footer.alfiq-footer .alfiq-footer-legal{display:flex!important;align-items:center!important;gap:12px 22px!important;flex-wrap:wrap!important;max-width:1440px;margin:0 auto!important;padding-top:16px!important;border-top:1px solid #436079!important;color:#c5d4e1!important;font-size:12px!important;line-height:1.5!important}
+body > footer.alfiq-footer .alfiq-footer-legal a{color:#d2e0ed!important;text-decoration:none!important}
+body > footer.alfiq-footer .alfiq-footer-legal a:hover,body > footer.alfiq-footer .alfiq-footer-legal a:focus-visible{color:#fff!important;text-decoration:underline!important}
+@media(max-width:900px){body > footer.alfiq-footer .alfiq-footer-main{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:28px!important}}
+@media(max-width:560px){body > footer.alfiq-footer{padding:32px 20px 20px!important}body > footer.alfiq-footer .alfiq-footer-main{grid-template-columns:minmax(0,1fr)!important;gap:25px!important}body > footer.alfiq-footer .alfiq-footer-brand{align-items:flex-start!important}body > footer.alfiq-footer .alfiq-footer-column{gap:9px!important}body > footer.alfiq-footer .alfiq-footer-note{margin-top:24px!important}body > footer.alfiq-footer .alfiq-footer-legal{gap:10px 16px!important}}
 </style>
 <script>
 /* AlfiQ 0.6 client-side governance and review enhancements.
