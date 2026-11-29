@@ -3839,3 +3839,18 @@ html body footer :is(a,button):focus-visible{
   .icms-page .icms-related-review-section .icms-related-review-links span{display:none}
   .icms-page .icms-related-review-section .icms-related-review-links a{display:inline-block;margin:0 10px 7px 0}
 }
+
+/* ICMS post-merge visual correction: cache-busted in icms-2026/index.html. */
+.icms-page .icms-dark-section .icms-section-intro.light h2{
+  color:#ffffff!important;
+  text-shadow:0 1px 0 rgba(0,0,0,.12);
+}
+.icms-page .icms-dark-section .three-lines-grid article h3{
+  color:#f4f9ff!important;
+}
+.icms-page .icms-dark-section .icms-oversight-strip strong{
+  color:#ffffff!important;
+}
+.icms-page .rt-back-home{
+  display:none!important;
+}
