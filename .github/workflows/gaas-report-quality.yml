@@ -45,14 +45,14 @@ jobs:
           assert not missing, f"Missing QA safeguards: {missing}"
           assert "plan-source-files" not in js, "Obsolete document upload control must remain removed"
           html_required = [
-              "FATF &amp; BASEL", "IFRS / IAS", "FinTech", "ICMS Manager",
-              "ICMS Gap Analyzer", "TradeGuard", "MD/CEO Performance Evaluation",
+              "FATF &amp; BASEL", "IFRS / IAS", "FinTech", "ICMS Toolkit",
+              "Policy Gap Analyzer", "TradeGuard", "MD/CEO KPI Calculator",
               "No default country", "Verified", "Partially verified", "Research pending", "Not covered",
               "No server storage or automatic tool transfer is enabled.", "Manual hand-off · no API"
           ]
           missing_html = [item for item in html_required if item not in html]
           assert not missing_html, f"Missing global product coverage: {missing_html}"
-          assert 'href="gaas.css?v=17"' in html
+          assert 'href="gaas.css?v=19"' in html
           assert 'src="gaas-plan-form-v13.js?v=15"' in html
           assert "if(isCountry):" not in js  # country UI is guarded by the exact jurisdiction field predicate
           assert 'if(isCountry){' in js and 'class="country-filter"' in js

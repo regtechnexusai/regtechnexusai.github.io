@@ -344,7 +344,7 @@ else:
 institutional_pages={
  "engagement-policy/index.html":("Institutional Engagement &amp; Operational Governance Policy",("No physical founder access is offered","supervisory-confidential information")),
  "trust/index.html":("Trust &amp; Verification Centre",("/regulatory-source-register/","/tool-assurance/","zero-knowledge processing")),
- "vendor-due-diligence/index.html":("Vendor Due Diligence (VDD)",("mailto:regtechnexusai@gmail.com","No file upload is provided","No password-protected dashboard")),
+ "vendor-due-diligence/index.html":("Vendor Due Diligence (VDD)",("mailto:info@regtechnexusai.com","No file upload is provided","No password-protected dashboard")),
 }
 for rel,(heading,required) in institutional_pages.items():
  page=ROOT/rel

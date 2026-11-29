@@ -117,10 +117,10 @@ A domain match alone is not sufficient proof of source authenticity. If a primar
 9. Insurance and Securities Compliance — separate regulator, licence, product and conduct overlays.
 
 ### Existing RegTech Nexus AI tools
-10. ICMS Manager — existing standalone internal-control and compliance tool; GaaS integration is not live until API/data-flow/access-control tests pass.
-11. ICMS Gap Analyzer / Regulatory Gap Analyzer — existing standalone gap assessment tool; preserve its current business rules and calculations during integration.
+10. ICMS Toolkit — existing standalone internal-control and compliance review tool; GaaS integration is not live until API/data-flow/access-control tests pass.
+11. Policy Gap Analyzer (published at /regulatory-gap-analyzer/) — existing standalone policy-to-control gap assessment tool; preserve current matching rules during any future integration.
 12. TradeGuard — existing standalone TBML and trade-risk review tool; do not represent it as automated transaction monitoring or a suspicion determination engine.
-13. MD/CEO Performance Evaluation — existing standalone executive KPI/performance tool; preserve its formulas and assessment logic.
+13. MD/CEO KPI Calculator — existing standalone executive KPI/performance tool; preserve its formulas and assessment logic.
 14. Audit and Assurance Intelligence — audit planning, test procedures, evidence, findings, remediation and retesting.
 15. AI Governance and Model Risk — AI inventory, model risk, validation, third-party AI, human oversight and governance evidence.
 

@@ -1,13 +1,30 @@
 # Contact setup
 
-The current package keeps `regtechnexusai@gmail.com` as the verified public fallback so the website does not advertise an unconfigured mailbox.
+## Public contact identity
 
-Before changing the website to `contact@regtechnexusai.com`:
+The owner has selected `info@regtechnexusai.com` as the single primary public contact for RegTech Nexus AI.
 
-1. Create the mailbox or forwarding address.
-2. Publish SPF and DKIM records for the sending service.
-3. Publish a restrictive DMARC policy and monitor reports.
-4. Send and receive test messages from the website address.
-5. Replace the fallback address in `contact.html`, `privacy.html`, `terms.html` and any future forms.
+Public website pages, mailto links, the security contact and user-facing delivery-error messages should use this address. Do not present `regtechnexusai@gmail.com` as an alternative public contact.
+
+## Operational delivery routing
+
+The central contact form is delivered through the existing email Worker. Its current source retains this internal fallback:
+
+```js
+env.SITE_EMAIL_TO || "regtechnexusai@gmail.com"
+```
+
+This is an internal delivery fallback, not the public contact identity. Do not remove or change it until the domain mailbox has been verified and the Worker environment has been configured and tested. The repository cannot confirm the current Cloudflare Worker environment value or whether the domain mailbox is receiving mail.
+
+## Required verification before changing delivery routing
+
+1. Confirm that `info@regtechnexusai.com` can both receive and send messages and is monitored by the responsible team.
+2. Confirm the domain's email authentication and delivery configuration, including SPF, DKIM and DMARC.
+3. Configure the Worker environment variable `SITE_EMAIL_TO` as `info@regtechnexusai.com` through the authorised Cloudflare control plane.
+4. Submit a controlled test enquiry containing no confidential, personal, customer or transaction data.
+5. Verify delivery, reply-to behaviour and operational monitoring before changing or removing the internal fallback.
+6. Update the Worker tests to assert the verified delivery recipient only after the routing change is approved and tested.
+
+Do not expose the internal fallback address in public pages or user-facing contact instructions.
 
 The package includes the business office and phone details supplied for the public contact page. Validate the legal entity, registration information, governing law and retention wording before treating the legal pages as final policy documents.
