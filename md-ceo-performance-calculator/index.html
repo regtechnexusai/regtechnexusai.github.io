@@ -30,6 +30,7 @@
 </script>
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="styles-20261118.css">
+<link rel="stylesheet" href="submission-calendar.css?v=20261130-1">
 
 
 <link rel="stylesheet" href="/site-wide-shell.css?v=20261015-v1">
@@ -69,6 +70,21 @@ body.mdceo-page #quick-actions .quick-actions-buttons button{color:#fff !importa
 
 <section class="mdceo-alert" aria-label="Important limitation">
   <strong>Independent calculation aid.</strong> The official assessment must use Board-approved targets, the bank’s immediate previous-quarter baseline, verified internal/regulatory evidence and Bangladesh Bank’s prescribed Excel template. Public web data alone cannot complete all 30 KPIs. This Phase 1 public build runs in the browser and has no backend, login, RBAC, case database or server-side audit trail. This is an independent baseline-to-target progress model, not a validated reproduction of the prescribed Excel scoring formula. Mapped, categorical, count-based and composite parameters require an approved numeric mapping confirmation before they score. The calculator implements the circular’s critical-KPI deduction: 25% of the maximum achievable weighted score for a listed critical KPI when its achievement is below 50% or receives zero. It remains a review-support aid—not an official Bangladesh Bank rating—and must be reconciled with the official template before reliance.
+</section>
+
+<section id="mdceo-submission-calendar" aria-labelledby="mdceo-calendar-title">
+  <div class="kicker">ASSESSMENT GOVERNANCE · SUBMISSION TRACKER</div><h2 id="mdceo-calendar-title">KPI assessment &amp; submission calendar</h2>
+  <p>Track the selected Board assessment period, accountable owner, submission status and evidence reference. This is an administrative companion to the existing 30-KPI calculation engine; it does not change scoring, weighting, critical-KPI deductions or the official-template reconciliation requirements.</p>
+  <div class="calendar-grid">
+    <label>Assessment start date<input type="date" data-start readonly></label>
+    <label>Assessment end date<input type="date" data-end readonly></label>
+    <div class="due-card"><small>Indicative submission date</small><strong data-due>—</strong><small>15 calendar days after period end, based on the supplied working assumption</small></div>
+    <label>Responsible owner<input type="text" maxlength="120" data-owner placeholder="Company Secretary / responsible function"></label>
+    <label>Status<select data-status><option>Not started</option><option>In progress</option><option>Under review</option><option>Submitted</option><option>Returned for correction</option></select></label>
+    <label class="wide">Evidence / submission reference<textarea data-evidence rows="2" maxlength="1000" placeholder="Board approval reference, prescribed template version, submission receipt or internal evidence ID"></textarea></label>
+  </div>
+  <div class="calendar-actions"><button type="button" data-copy>Copy submission summary</button><span data-save-state aria-live="polite">Browser-local tracking · not synced to a server</span></div>
+  <p class="calendar-note"><strong>Verification required:</strong> The 15-day period and submission route are taken from the supplied draft configuration and have not been independently confirmed here. Verify the operative circular, the prescribed Excel template, the applicable assessment period and whether the deadline is expressed in calendar or working days before relying on this date. The existing calculator remains authoritative for its current calculation logic.</p>
 </section>
 
 <section class="mdceo-workspace" aria-label="MD/CEO performance calculator">
@@ -189,6 +205,7 @@ body.mdceo-page #quick-actions .quick-actions-buttons button{color:#fff !importa
 </footer>
 <script src="../script.js" defer></script>
 <script src="calculator.js?v=20260928-action-controls" defer></script>
+<script src="submission-calendar.js?v=20261130-1" defer></script>
 <script src="../site-email.js?v=20260928-email-routing" defer></script><script src="/site-search.js" defer></script>
 </body>
 </html>

@@ -43,6 +43,7 @@
   }
   </script>
   <link rel="stylesheet" href="../styles.css?v=20261129-icms13">
+  <link rel="stylesheet" href="obligation-register.css?v=20261130-1">
 
 <link rel="stylesheet" href="/site-wide-shell.css?v=20261015-v1">
 <script src="/site-wide-shell.js?v=20261015-v1" defer></script>
@@ -382,7 +383,14 @@
       </div>
     </section>
 
-    <section id="cap-tracker" class="icms-cap-section">
+    <section id="icms-obligation-register" aria-labelledby="icms-register-title">
+  <div class="register-head"><div><div class="kicker">REGULATORY OBLIGATION INVENTORY</div><h2 id="icms-register-title">ICMS obligation register</h2><p>Track source references, accountable owners, due dates, status and evidence alongside the existing assessment and corrective-action plan.</p></div><div class="register-actions"><button type="button" data-add>Add record</button><button type="button" data-export>Export CSV</button><button type="button" data-reset>Restore sample data</button></div></div>
+  <p class="draft-warning"><strong>Data-quality boundary:</strong> The initial entries are owner-supplied working examples, not independently verified legal interpretations. Confirm each circular reference, clause, applicability, deadline and reporting route against the official Bangladesh Bank instrument and your institution's legal/compliance register before operational reliance. Do not enter customer or transaction-sensitive information.</p>
+  <div class="register-table-wrap"><table><thead><tr><th>Reference</th><th>Obligation / action</th><th>Owner</th><th>Due date</th><th>Status</th><th>Evidence / notes</th></tr></thead><tbody></tbody></table></div>
+  <div class="register-foot"><span data-count>0 records</span><span data-save-state>Browser-local register · not synced to a server</span></div>
+</section>
+
+<section id="cap-tracker" class="icms-cap-section">
       <div class="icms-section-intro"><div class="kicker">CORRECTIVE ACTION PLAN</div><h2>Turn gaps into<br>owned actions.</h2><p>Use this browser-only tracker to structure ownership, deadlines and evidence requirements after the review. Do not enter confidential customer information.</p></div>
       <div class="cap-shell">
         <div class="cap-toolbar"><strong>Illustrative action register</strong><div><button id="add-cap-row" class="small-action" type="button">+ Add action</button></div></div>
@@ -429,6 +437,7 @@
   <footer id="contact"><div class="footer-brand"><div class="brand"><picture><source srcset="../regtech-nexus-ai-logo-2026.webp" type="image/webp"><img class="brand-logo" src="../regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI" width="248" height="80" loading="lazy" decoding="async"></picture></div><p>Audit · Regulatory Intelligence · Compliance · Risk · Technology</p></div><div><b>Solutions</b><a href="../tradeguard/">TradeGuard</a><a href="./">ICMS Toolkit</a><a href="../payscale-2026/">PayScale 2026 Calculator</a><a href="../index.html#solutions">All Solutions</a></div><div><b>Expertise</b><a href="../index.html#capabilities">Audit &amp; Regulatory Intelligence</a><a href="../index.html#capabilities">Compliance &amp; Financial Crime</a><a href="../index.html#capabilities">Risk &amp; Governance</a><a href="../index.html#about">Responsible AI</a></div><div><b>Knowledge</b><a href="../insights.html">Research &amp; Insights</a><a href="../blog.html">Blog</a><a href="../regulatory-explainers.html">Regulatory Explainers</a><a href="../frameworks-toolkit.html">Frameworks &amp; Toolkits</a><a href="../publications.html">Publications</a></div><div><b>Connect</b><a href="https://www.linkedin.com/company/regtech-nexus-ai/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.facebook.com/regtechnexusai" target="_blank" rel="noopener noreferrer">Facebook</a><a href="../contact.html">Contact</a></div><p class="footer-note">Independent review-support resources. Review findings against the official guideline, available evidence and responsible professional judgment.</p><div class="legal"><span>© 2026 RegTech Nexus AI</span><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../contact.html">Contact</a></div></footer>
   <script src="../script.js" defer></script>
   <script src="icms.js?v=20260928-validation" defer></script>
+  <script src="obligation-register.js?v=20261130-1" defer></script>
 <script src="../site-email.js?v=20260928-email-routing" defer></script><script src="/site-search.js" defer></script>
 </body>
 </html>
