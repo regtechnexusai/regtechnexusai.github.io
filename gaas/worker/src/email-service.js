@@ -113,7 +113,7 @@ export async function handleEmailApi(request, env) {
     });
   } catch {
     console.warn(JSON.stringify({ event: "site_email_delivery_failed", reason: "upstream_unavailable" }));
-    return json({ error: "The enquiry could not be delivered right now. Please email regtechnexusai@gmail.com directly." }, 502);
+    return json({ error: "The enquiry could not be delivered right now. Please email info@regtechnexusai.com directly." }, 502);
   }
   const result = await upstream.json().catch(() => ({}));
   if (!upstream.ok || !result.id) {
@@ -121,7 +121,7 @@ export async function handleEmailApi(request, env) {
       event: "site_email_delivery_failed", status: upstream.status,
       providerRequestId: clean(upstream.headers.get("x-request-id") || "", 120)
     }));
-    return json({ error: "The enquiry could not be delivered right now. Please email regtechnexusai@gmail.com directly." }, 502);
+    return json({ error: "The enquiry could not be delivered right now. Please email info@regtechnexusai.com directly." }, 502);
   }
   return json({ status: "sent", reference: clean(result.id, 120) }, 200);
 }

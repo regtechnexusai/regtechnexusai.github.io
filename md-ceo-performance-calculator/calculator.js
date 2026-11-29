@@ -311,7 +311,7 @@
       'This is an independent review-support output. Verify all inputs against Board-approved targets, authoritative disclosures, evidence and the official Bangladesh Bank framework.'
     ].join('\n');
     if (window.RegTechEmail?.open) {
-      window.RegTechEmail.open(subject, body, 'regtechnexusai@gmail.com');
+      window.RegTechEmail.open(subject, body, 'info@regtechnexusai.com');
     } else {
       window.location.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     }

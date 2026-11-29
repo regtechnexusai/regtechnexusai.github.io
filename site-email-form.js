@@ -65,11 +65,11 @@
         cache: "no-store"
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok || payload.status !== "sent") throw new Error(payload.error || "Your enquiry could not be sent. Please email regtechnexusai@gmail.com.");
+      if (!response.ok || payload.status !== "sent") throw new Error(payload.error || "Your enquiry could not be sent. Please email info@regtechnexusai.com.");
       form.reset();
       result.textContent = "Thank you. Your enquiry has been sent to RegTech Nexus AI.";
     } catch (error) {
-      result.textContent = error.message || "Your enquiry could not be sent. Please email regtechnexusai@gmail.com.";
+      result.textContent = error.message || "Your enquiry could not be sent. Please email info@regtechnexusai.com.";
     } finally {
       token = "";
       submitting = false;
