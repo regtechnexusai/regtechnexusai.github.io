@@ -1,0 +1,25 @@
+name = "regtech-pro-subscription-admin"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+# Set these only after configuring a dedicated Cloudflare Access application.
+# ACCESS_TEAM_DOMAIN = "https://YOUR-TEAM.cloudflareaccess.com"
+# ACCESS_AUD = "YOUR-CLOUDFLARE-ACCESS-APPLICATION-AUD"
+# ADMIN_EMAILS = "authorised-admin@example.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "regtech-pro-subscription-admin"
+database_id = "REPLACE_WITH_NEW_STAGING_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# This configuration is intentionally incomplete and is not deployable
+# until a dedicated staging D1 database, Access application and hostname exist.

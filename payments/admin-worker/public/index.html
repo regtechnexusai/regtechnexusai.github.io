@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pro Subscription Manager | RegTech Nexus AI</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{--navy:#123456;--blue:#075ba9;--teal:#087f8c;--green:#16794b;--ink:#18344f;--muted:#60758a;--line:#dce6ef;--bg:#f4f8fb;--white:#fff;--amber:#a86400;--red:#a83232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif}.top{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{font-weight:800;color:var(--navy);font-size:18px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.1em}.wrap{max-width:1320px;margin:auto;padding:28px 20px 60px}h1{font-size:30px;margin:0 0 4px;color:var(--navy)}h2{font-size:19px;margin:0 0 16px;color:var(--navy)}.sub{color:var(--muted);margin:0 0 22px}.notice{background:#fff7e8;border:1px solid #f0d9a9;color:#694d1c;padding:13px 16px;border-radius:12px;margin:18px 0}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 6px 18px #18344f08}.metric{font-size:28px;font-weight:800;color:var(--blue)}.metric-label{font-size:13px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(300px,370px) minmax(0,1fr);gap:18px;align-items:start}.field{margin-bottom:13px}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;border:1px solid #cbd8e4;border-radius:9px;padding:10px 11px;font:inherit;color:var(--ink);background:#fff}.field textarea{min-height:76px;resize:vertical}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.price-preview{padding:11px;border-radius:9px;background:#edf6fb;color:var(--navy);font-weight:800;margin:8px 0 14px}.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:800;cursor:pointer}.btn.secondary{background:#eaf2f8;color:var(--blue);border:1px solid #cbddeb}.btn.danger{background:#fff0f0;color:var(--red);border:1px solid #efcaca}.btn.small{padding:6px 9px;font-size:12px}.btn:disabled{opacity:.55;cursor:not-allowed}.toolbar{display:flex;gap:9px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:12px}.toolbar input,.toolbar select{border:1px solid #cbd8e4;border-radius:9px;padding:9px;background:#fff}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:900px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #e7edf3;vertical-align:top;font-size:13px}th{color:#526b80;font-size:12px;letter-spacing:.03em;background:#f8fafc;position:sticky;top:0}.status{display:inline-block;padding:4px 8px;border-radius:99px;background:#eef2f6;color:#526273;font-size:11px;font-weight:800;white-space:nowrap}.status.pending_verification{background:#fff4dc;color:#885800}.status.verified,.status.provisioned{background:#e6f5ec;color:#14643c}.status.rejected,.status.reversed,.status.suspended{background:#fdeaea;color:#9d2828}.actions{display:flex;gap:5px;flex-wrap:wrap}.muted{color:var(--muted)}.message{padding:10px 12px;border-radius:9px;margin:10px 0;display:none}.message.error{display:block;background:#fff0f0;color:#9d2828}.message.ok{display:block;background:#e9f7ee;color:#17623c}.smallprint{font-size:12px;color:var(--muted);line-height:1.55;margin-top:16px}.empty{text-align:center;color:var(--muted);padding:26px}.hidden{display:none!important}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}@media(max-width:560px){.wrap{padding:20px 12px 40px}.top{padding:14px}.cards{gap:8px}.card{padding:13px}.metric{font-size:23px}.row2{grid-template-columns:1fr}.toolbar{align-items:stretch}.toolbar input{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">RegTech Nexus AI <small>PRIVATE ADMINISTRATION · SUBSCRIPTION OPERATIONS</small></div><span class="status">ADMIN ACCESS REQUIRED</span></header>
+<main class="wrap">
+<h1>Pro Subscription Manager</h1>
+<p class="sub">Record bank deposits, verify cleared funds, track subscription periods and record manual access provisioning.</p>
+<div class="notice"><strong>Control rule:</strong> Never mark a payment verified from a transfer screenshot alone. Check the credit independently in the bank account or official statement. This register does not itself grant product access; provisioning must be completed separately and recorded below.</div>
+<div id="message" class="message" role="status"></div>
+<section class="cards">
+<div class="card"><div class="metric" id="count-total">—</div><div class="metric-label">Total records</div></div>
+<div class="card"><div class="metric" id="count-pending">—</div><div class="metric-label">Awaiting verification</div></div>
+<div class="card"><div class="metric" id="count-provision">—</div><div class="metric-label">Verified · provisioning required</div></div>
+<div class="card"><div class="metric" id="count-active">—</div><div class="metric-label">Provisioned · in term</div></div><div class="card"><div class="metric" id="count-expired">—</div><div class="metric-label">Expired subscriptions</div></div>
+</section>
+<div class="layout">
+<section class="panel">
+<h2>Record a bank deposit</h2>
+<form id="record-form">
+<div class="field"><label for="customer">Customer / contact name *</label><input id="customer" maxlength="120" required></div>
+<div class="field"><label for="email">Customer email *</label><input id="email" type="email" maxlength="254" required></div>
+<div class="field"><label for="institution">Institution (if applicable)</label><input id="institution" maxlength="180"></div>
+<div class="field"><label for="product">Product *</label><select id="product" required><option value="icms_pro">ICMS Toolkit Pro</option><option value="mdceo_pro">MD/CEO KPI Calculator Pro</option></select></div>
+<div class="row2">
+<div class="field"><label for="tier">Plan *</label><select id="tier"><option value="pro">Pro</option><option value="enterprise">Enterprise</option></select></div>
+<div class="field"><label for="term">Term *</label><select id="term"><option value="6">6 months</option><option value="12">12 months</option></select></div>
+</div>
+<div class="price-preview">Expected deposit: <span id="price">BDT 6,000</span></div>
+<div class="row2">
+<div class="field"><label for="deposit-date">Deposit date *</label><input id="deposit-date" type="date" required></div>
+<div class="field"><label for="reference">Bank transaction reference *</label><input id="reference" maxlength="100" required></div>
+</div>
+<div class="field"><label for="notes">Internal notes (optional)</label><textarea id="notes" maxlength="1000" placeholder="Do not enter passwords, OTPs or unrelated banking information."></textarea></div>
+<button class="btn" type="submit">Save as pending verification</button>
+</form>
+<p class="smallprint">Saving a record does not confirm payment. Amount is calculated by the server from the approved plan matrix; browser-entered amounts are not accepted.</p>
+</section>
+<section class="panel">
+<div class="toolbar"><h2 style="margin:0">Subscription register</h2><div class="actions"><input id="search" placeholder="Search customer / reference"><select id="filter"><option value="">All payment statuses</option><option value="pending_verification">Pending verification</option><option value="verified">Verified</option><option value="rejected">Rejected</option><option value="reversed">Reversed</option></select><button class="btn secondary" id="refresh" type="button">Refresh</button><button class="btn secondary" id="csv" type="button">Export CSV</button></div></div>
+<div class="table-wrap"><table><thead><tr><th>Customer / product</th><th>Plan</th><th>Amount</th><th>Bank reference</th><th>Payment</th><th>Activation</th><th>Term</th><th>Actions</th></tr></thead><tbody id="records"><tr><td colspan="8" class="empty">Loading register…</td></tr></tbody></table></div>
+<p class="smallprint">Payment verification, rejection, reversal and provisioning actions are administrator-only and recorded in the audit log. Subscription end dates are calculated from the verification date, not the deposit screenshot date.</p>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let records=[];
+const amounts={pro:{6:6000,12:10000},enterprise:{6:55000,12:100000}};
+const money=n=>'BDT '+Number(n).toLocaleString('en-BD');
+function msg(text,type='ok'){const el=$('message');el.textContent=text;el.className='message '+type;window.scrollTo({top:0,behavior:'smooth'});}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function productName(k){return k==='icms_pro'?'ICMS Toolkit Pro':'MD/CEO KPI Calculator Pro';}
+function dateText(s){return s?s.slice(0,10):'—';}
+async function api(path,options={}){const r=await fetch(path,{...options,headers:{'content-type':'application/json',...(options.headers||{})},credentials:'same-origin',cache:'no-store'});const data=await r.json().catch(()=>({error:'Unexpected server response.'}));if(!r.ok)throw new Error(data.error||'Request failed ('+r.status+').');return data;}
+function updatePrice(){$('price').textContent=money(amounts[$('tier').value][$('term').value]);}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),filter=$('filter').value;
+ const shown=records.filter(r=>(!filter||r.payment_status===filter)&&(!q||[r.customer_name,r.customer_email,r.institution_name,r.bank_transaction_reference,productName(r.product_key)].join(' ').toLowerCase().includes(q)));
+ $('records').innerHTML=shown.length?shown.map(r=>{
+  const actions=[];
+  const effectiveActivation=(r.activation_status==='provisioned' && r.subscription_end && r.subscription_end < new Date().toISOString().slice(0,10))?'expired':r.activation_status;
+  if(r.payment_status==='pending_verification'){actions.push('<button class="btn small" data-action="verify" data-id="'+r.id+'">Verify</button>','<button class="btn danger small" data-action="reject" data-id="'+r.id+'">Reject</button>');}
+  if(r.payment_status==='verified'&&r.activation_status==='provisioning_required')actions.push('<button class="btn small" data-action="provision" data-id="'+r.id+'">Mark provisioned</button>');
+  if(r.payment_status==='verified')actions.push('<button class="btn danger small" data-action="reverse" data-id="'+r.id+'">Reverse</button>');
+  actions.push('<button class="btn secondary small" data-action="audit" data-id="'+r.id+'">Audit</button>');
+  return '<tr><td><strong>'+escapeHtml(r.customer_name)+'</strong><br><span class="muted">'+escapeHtml(r.customer_email)+'</span><br>'+escapeHtml(productName(r.product_key))+(r.institution_name?'<br>'+escapeHtml(r.institution_name):'')+'</td><td>'+escapeHtml(r.plan_tier.toUpperCase())+'<br>'+r.term_months+' months</td><td><strong>'+money(r.amount_bdt)+'</strong></td><td>'+escapeHtml(r.bank_transaction_reference)+'<br><span class="muted">Deposit: '+dateText(r.deposit_date)+'</span></td><td><span class="status '+r.payment_status+'">'+escapeHtml(r.payment_status.replaceAll('_',' '))+'</span></td><td><span class="status '+r.activation_status+'">'+escapeHtml(effectiveActivation.replaceAll('_',' '))+'</span><br><span class="muted">'+dateText(r.subscription_start)+' – '+dateText(r.subscription_end)+'</span></td><td>'+r.term_months+' months</td><td><div class="actions">'+actions.join('')+'</div></td></tr>';
+ }).join(''):'<tr><td colspan="8" class="empty">No matching records.</td></tr>';
+}
+async function load(){
+ try{
+  const [summary,list]=await Promise.all([api('/api/summary'),api('/api/subscriptions'+($('filter').value?'?status='+encodeURIComponent($('filter').value):''))]);
+  $('count-total').textContent=summary.total||0;$('count-pending').textContent=summary.pending||0;$('count-provision').textContent=summary.to_provision||0;$('count-active').textContent=summary.active||0;$('count-expired').textContent=summary.expired||0;
+  records=list.subscriptions||[];render();
+ }catch(e){$('records').innerHTML='<tr><td colspan="8" class="empty">'+escapeHtml(e.message)+'</td></tr>';msg(e.message,'error');}
+}
+$('record-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const payload={customer_name:$('customer').value,customer_email:$('email').value,institution_name:$('institution').value,product_key:$('product').value,plan_tier:$('tier').value,term_months:Number($('term').value),deposit_date:$('deposit-date').value,bank_transaction_reference:$('reference').value,internal_notes:$('notes').value};
+ try{const r=await api('/api/subscriptions',{method:'POST',body:JSON.stringify(payload)});msg('Record saved as pending verification. ID: '+r.id);e.target.reset();$('deposit-date').value=new Date().toISOString().slice(0,10);updatePrice();await load();}catch(err){msg(err.message,'error');}
+});
+$('records').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-action]');if(!b)return;
+ const action=b.dataset.action,id=b.dataset.id;
+ if(action==='audit'){try{const a=await api('/api/subscriptions/'+id+'/audit');alert((a.events||[]).map(x=>x.created_at+' · '+x.actor_email+' · '+x.action+(x.reason?' · '+x.reason:'')).join('\n')||'No audit events found.');}catch(err){msg(err.message,'error');}return;}
+ const prompts={verify:'Optional note confirming the bank-statement check:',reject:'Required reason for rejecting this payment:',provision:'Optional note about access provisioning:',reverse:'Required reason for marking this payment reversed:'};
+ const reason=window.prompt(prompts[action]);if(reason===null)return;
+ if((action==='reject'||action==='reverse')&&!reason.trim()){msg('A reason is required for this action.','error');return;}
+ if(action==='verify'&&!window.confirm('Have you independently confirmed the cleared credit in the bank account or official statement?'))return;
+ if(action==='provision'&&!window.confirm('Have you separately provisioned the customer access to the correct product? This action only records that confirmation.'))return;
+ b.disabled=true;
+ try{await api('/api/subscriptions/'+id+'/'+action,{method:'POST',body:JSON.stringify({reason})});msg('Action recorded: '+action.replaceAll('_',' '));await load();}catch(err){msg(err.message,'error');b.disabled=false;}
+});
+$('tier').addEventListener('change',updatePrice);$('term').addEventListener('change',updatePrice);
+$('search').addEventListener('input',render);$('filter').addEventListener('change',load);$('refresh').addEventListener('click',load);
+$('csv').addEventListener('click',()=>{
+ const cols=['customer_name','customer_email','institution_name','product_key','plan_tier','term_months','amount_bdt','bank_transaction_reference','deposit_date','payment_status','activation_status','subscription_start','subscription_end','verified_by','verified_at','access_provisioned_by','access_provisioned_at'];
+ const csv=[cols.join(','),...records.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=url;a.download='regtech-pro-subscriptions.csv';a.click();URL.revokeObjectURL(url);
+});
+$('deposit-date').value=new Date().toISOString().slice(0,10);updatePrice();load();
+</script>
+</body></html>
