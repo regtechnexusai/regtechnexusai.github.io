@@ -1,0 +1,19 @@
+name = "regtech-pro-subscription-admin"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+
+# Dedicated staging Worker. The workers.dev endpoint remains available for
+# pre-domain verification; all routes are protected by the Worker handler.
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "regtech-pro-subscription-admin"
+database_id = "786bdb2b-9603-4f10-8bb0-80fa671f7e1b"
+migrations_dir = "migrations"
