@@ -1,16 +1,51 @@
-# Pro Subscription Manager — isolated staging implementation
+# Pro Subscription Manager — owner-only OIDC staging implementation
 
-Status: source implementation prepared; **not deployed**. No Cloudflare resources have been created or changed.
+Status: authentication revision prepared on an isolated feature branch; **not deployed**. No Cloudflare resources, DNS records, secrets, or database migrations have been created or changed.
 
 ## Purpose
 
-A private operational register for manually reconciling bank-transfer subscriptions for:
-- ICMS Toolkit Pro
-- MD/CEO KPI Calculator Pro
+Private manual subscription operations for ICMS Toolkit Pro and MD/CEO KPI Calculator Pro.
 
-It supports customer/payment recording, server-side plan-price validation, bank-credit verification workflow, subscription term dates, manual access-provisioning acknowledgement, expiry visibility, CSV export and append-only administrator audit events.
+The manager supports customer/payment recording, server-side plan-price validation, manual bank-credit verification, subscription term dates, provisioning acknowledgement, expiry visibility, CSV export and administrator audit events.
 
-## Price matrix enforced by the Worker
+## Authentication architecture
+
+- Google OpenID Connect Authorization Code flow with PKCE.
+- Only one owner identity is accepted, checked against both GOOGLE_OWNER_EMAIL and the stable Google sub configured as GOOGLE_OWNER_SUB.
+- ID-token signature is verified using Google's published JWKS; issuer, audience, expiry, nonce and verified email are validated.
+- OAuth state, nonce and PKCE verifier are generated per login; state and verifier are stored temporarily in D1 and the state is single-use.
+- Server-side sessions are stored in D1; only SHA-256 hashes of session and CSRF tokens are stored.
+- Session absolute lifetime: 8 hours; inactivity timeout: 30 minutes.
+- Session cookie is Secure, HttpOnly, SameSite=Lax and host-only. A separate Secure, SameSite=Lax CSRF cookie is paired with an X-CSRF-Token header on POST requests.
+- All routes, including the static admin interface, must pass through the Worker authentication middleware. The asset binding is configured with run_worker_first = ["/*"].
+- No Google password, refresh token or long-lived Google access token is stored.
+
+## Required staging configuration — not yet supplied or configured
+
+Worker variables:
+- GOOGLE_CLIENT_ID
+- GOOGLE_OWNER_EMAIL
+- GOOGLE_OWNER_SUB
+- PUBLIC_BASE_URL (exact staging origin)
+
+Worker Secret:
+- GOOGLE_CLIENT_SECRET
+
+Exact callback URI to register in the Google OAuth Web Client:
+https://subscription-admin-staging.regtechnexusai.com/auth/callback
+
+The Google OAuth project must request only openid email scopes. Do not enable unrelated Google APIs. The owner email and stable sub must be confirmed from a verified owner login before staging can be configured. Do not infer the owner's Google identity from a repository email or profile.
+
+## Database
+
+Existing migration 0001_subscription_manager.sql remains unchanged. New additive migration 0002_admin_authentication.sql adds:
+- admin_sessions — hashed session and CSRF tokens, owner identity, expiry and revocation.
+- admin_oauth_states — short-lived OAuth state, nonce and PKCE verifier.
+- admin_login_events — minimal successful/denied login and logout events.
+
+The new migration has **not** been applied to the existing D1 database. Validate against a disposable local database first. OAuth state rows older than 15 minutes are cleaned when a new login starts; session expiry and revocation are enforced during requests.
+
+## Subscription price matrix
 
 | Tier | Term | Amount |
 |---|---:|---:|
@@ -21,56 +56,41 @@ It supports customer/payment recording, server-side plan-price validation, bank-
 
 The amount is calculated server-side. The browser cannot submit a custom amount.
 
-## Security model
+## Subscription workflow
 
-- Deploy only on a dedicated administrative hostname (for example, `subscription-admin.regtechnexusai.com`).
-- Protect the entire hostname with a Cloudflare Access self-hosted application and an explicit allow policy for named administrators.
-- The Worker independently validates the `Cf-Access-Jwt-Assertion` signature against the Cloudflare Access JWKS, issuer, audience, expiry and administrator email allowlist.
-- `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and `ADMIN_EMAILS` must be configured before deployment. Do not use a public unauthenticated Workers URL.
-- A dedicated D1 database must be created for this tool. Do not reuse GaaS, Finance Operations or any production database.
-- No bank account number, card data, receipt image, OTP, PIN, password or bank login credential is stored by this manager.
-- No customer-facing endpoint is provided in this first operational phase. An administrator records the customer-submitted details after receiving an enquiry.
-- API responses are non-cacheable; request bodies are size-limited; state transitions are server-side and audited.
+1. Owner records customer and bank transfer details; status is pending_verification.
+2. Owner independently checks cleared credit in the official bank account/statement. A screenshot or customer email alone is not evidence of receipt.
+3. Owner verifies the payment. Subscription starts on the verification date and ends after six or twelve calendar months, clamped to the last valid day.
+4. Status becomes provisioning_required.
+5. After separately arranging product access, owner marks the record provisioned. This is an acknowledgement only; it does not technically unlock ICMS or MD/CEO features.
+6. Rejection and reversal require a reason and are audit logged.
 
-## Workflow
+## Strict cost policy
 
-1. Administrator records customer name/email, product, tier, term, deposit date and bank transaction reference. The record is `pending_verification`.
-2. Administrator independently checks the cleared credit in the official bank account/statement. A screenshot or customer email alone is not evidence of receipt.
-3. Administrator uses **Verify**. The Worker records the verifier and timestamp, sets the subscription start date to the verification date and calculates the end date by adding six or twelve calendar months (clamped to the last valid day of the target month).
-4. The record moves to `provisioning_required`. This is **not** automatic product entitlement.
-5. After separately arranging the promised product access, the administrator selects **Mark provisioned**. This records an administrative acknowledgement only.
-6. Rejected, reversed and provisioning actions require a reason/confirmation and are audit logged.
+- No Cloudflare Zero Trust activation.
+- No Cloudflare Workers Paid plan.
+- No overage billing authorisation.
+- No paid authentication provider.
+- No paid Google service or unrelated Google API.
+- If a free limit is reached, the staging service may become unavailable; do not upgrade automatically.
+- Verify the Cloudflare account's billing settings and any existing domain charges before deployment. Free-tier allowances do not guarantee that all account services are cost-free.
 
-## Important limitations — do not overstate capability
+## Tests and deployment gates
 
-- This is a subscription operations register, not an authentication provider or entitlement enforcement service.
-- Marking a record as provisioned does not technically gate or unlock ICMS or MD/CEO KPI features. Product-side server-verified entitlement checks are a separate implementation phase.
-- No bank feed, statement integration, automatic reconciliation, invoice issuance, receipt upload, customer portal, automated email, reminder scheduler or gateway integration is implemented.
-- Expiry is derived from the verified subscription end date in the register. Scheduled notifications and automatic expiry enforcement are not implemented.
-- Enterprise multi-user access and collaboration are not provisioned by this manager.
-- Payment status must be updated only by an authorised administrator after independent evidence checks.
+Before staging:
+1. Run npm test and validate the SQL migration against a disposable SQLite database.
+2. Test OIDC signature, issuer, audience, expiry, nonce, state, PKCE and owner identity checks.
+3. Test unauthenticated access to the root page, static assets and all API endpoints.
+4. Test CSRF rejection, session expiry, inactivity timeout, logout revocation and cookie attributes.
+5. Test duplicate transaction references, invalid prices, payment transitions, audit records, date boundaries and CSV export.
+6. Confirm no existing ICMS, MD/CEO, public payment or other product files are changed.
+7. Review the GitHub Actions results and PR diff.
 
-## Staging setup gates
+Deployment requires a separate owner approval. Do not apply migration 0002, configure DNS, create a Worker route, add secrets, or deploy as part of this source-code phase.
 
-1. Create a **new, dedicated staging D1 database** in the correct Cloudflare account.
-2. Copy `wrangler.toml.example` to a local `wrangler.toml`; replace the placeholder D1 ID with the new staging database ID.
-3. Create a Cloudflare Access application for the dedicated admin hostname. Restrict access to explicitly authorised administrator identities. Record the exact team issuer URL and application AUD.
-4. Set `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and `ADMIN_EMAILS` in the staging Worker environment. Keep the administrator allowlist narrow.
-5. Apply `migrations/0001_subscription_manager.sql` only to the new staging D1 database.
-6. Run local syntax and migration tests, then deploy the Worker only to the staging hostname.
-7. Test unauthorised access, non-allowlisted identities, duplicate transaction references, invalid price combinations, verification without bank evidence, rejection/reversal reason enforcement, provisioning state transitions, audit records, date boundaries and CSV export.
-8. Confirm that the existing product calculators, scoring, formulas, ICMS controls and public payment pages are unchanged.
-9. Obtain separate owner approval before production resources, production hostname, production data or entitlement integration are introduced.
+## Important limitations
 
-## Local checks
-
-- `npm test` runs Node syntax validation for the Worker.
-- Apply the migration to a disposable local SQLite database and verify table/index creation.
-- Use synthetic customer names, emails and transaction references only.
-
-## Files
-
-- `src/index.js` — Cloudflare Worker API and Cloudflare Access JWT validation.
-- `public/index.html` — administrator interface.
-- `migrations/0001_subscription_manager.sql` — isolated D1 schema.
-- `wrangler.toml.example` — intentionally incomplete staging configuration.
+- No payment gateway, bank feed, automatic reconciliation, invoice, customer portal, email, reminder scheduler or automatic product entitlement integration.
+- No production deployment or production data.
+- Owner identity and Google OAuth client configuration remain pending.
+- This is a source-code implementation, not a live or production-ready service.

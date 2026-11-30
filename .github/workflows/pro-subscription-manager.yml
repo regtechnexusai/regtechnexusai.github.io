@@ -31,10 +31,12 @@ jobs:
           import sqlite3
           from pathlib import Path
           db = sqlite3.connect(":memory:")
-          db.executescript(Path("payments/admin-worker/migrations/0001_subscription_manager.sql").read_text())
+          root = Path("payments/admin-worker/migrations")
+          db.executescript((root / "0001_subscription_manager.sql").read_text())
+          db.executescript((root / "0002_admin_authentication.sql").read_text())
           tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
           indexes = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%'")}
-          assert {"managed_subscriptions", "subscription_admin_audit"} <= tables
-          assert len(indexes) == 4, indexes
-          print("D1 migration valid:", sorted(tables), sorted(indexes))
+          assert {"managed_subscriptions", "subscription_admin_audit", "admin_sessions", "admin_oauth_states", "admin_login_events"} <= tables
+          assert len(indexes) == 7, indexes
+          print("D1 migrations valid:", sorted(tables), sorted(indexes))
           PY

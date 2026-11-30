@@ -1,83 +1,191 @@
 const PRICES = {
-  "pro:6": 6000,
-  "pro:12": 10000,
-  "enterprise:6": 55000,
-  "enterprise:12": 100000
+  "pro:6": 6000, "pro:12": 10000,
+  "enterprise:6": 55000, "enterprise:12": 100000
 };
-const PRODUCTS = {
-  icms_pro: "ICMS Toolkit Pro",
-  mdceo_pro: "MD/CEO KPI Calculator Pro"
-};
+const PRODUCTS = { icms_pro: "ICMS Toolkit Pro", mdceo_pro: "MD/CEO KPI Calculator Pro" };
+const SESSION_SECONDS = 8 * 60 * 60;
+const IDLE_SECONDS = 30 * 60;
+const OAUTH_STATE_SECONDS = 10 * 60;
+const GOOGLE_ISSUERS = new Set(["https://accounts.google.com", "accounts.google.com"]);
 
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      "x-content-type-options": "nosniff",
-      "referrer-policy": "no-referrer"
-    }
-  });
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), { status, headers: {
+    "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
+    "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
+    "content-security-policy": "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'",
+    ...headers
+  }});
 }
-function base64UrlToBytes(value) {
-  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
+function redirect(location, headers = {}) {
+  return new Response(null, { status: 302, headers: { location, "cache-control": "no-store", "referrer-policy": "no-referrer", ...headers } });
 }
-function decodePart(value) {
-  return JSON.parse(new TextDecoder().decode(base64UrlToBytes(value)));
+function b64url(bytes) {
+  let binary = ""; for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
-async function verifyAccessJwt(request, env) {
-  const token = request.headers.get("Cf-Access-Jwt-Assertion");
-  if (!token) throw new Error("Cloudflare Access authentication required.");
-  if (!env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD || !env.ADMIN_EMAILS) {
-    throw new Error("Administrator authentication is not configured.");
+function randomToken(size = 32) {
+  const bytes = new Uint8Array(size); crypto.getRandomValues(bytes); return b64url(bytes);
+}
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+function cookie(request, name) {
+  const raw = request.headers.get("Cookie") || "";
+  const part = raw.split(";").map(x => x.trim()).find(x => x.startsWith(name + "="));
+  return part ? decodeURIComponent(part.slice(name.length + 1)) : "";
+}
+function setCookie(name, value, options = {}) {
+  const bits = [name + "=" + encodeURIComponent(value), "Path=/", "Secure", "SameSite=Lax"];
+  if (options.httpOnly !== false) bits.push("HttpOnly");
+  if (options.maxAge !== undefined) bits.push("Max-Age=" + options.maxAge);
+  return bits.join("; ");
+}
+function clearCookie(name, httpOnly = true) {
+  return name + "=; Path=/; Secure; SameSite=Lax; Max-Age=0" + (httpOnly ? "; HttpOnly" : "");
+}
+function configured(env) {
+  return Boolean(env.DB && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET &&
+    env.GOOGLE_OWNER_EMAIL && env.GOOGLE_OWNER_SUB && env.PUBLIC_BASE_URL);
+}
+async function logEvent(db, type, email = null, reason = null) {
+  await db.prepare("INSERT INTO admin_login_events (id,event_type,owner_email,reason_code) VALUES (?,?,?,?)")
+    .bind(crypto.randomUUID(), type, email, reason).run();
+}
+async function createSession(db, email, sub) {
+  const token = randomToken(32), csrf = randomToken(32), now = new Date();
+  const expires = new Date(now.getTime() + SESSION_SECONDS * 1000).toISOString();
+  await db.prepare("INSERT INTO admin_sessions (id,token_hash,csrf_hash,owner_email,owner_sub,expires_at) VALUES (?,?,?,?,?,?)")
+    .bind(crypto.randomUUID(), await sha256(token), await sha256(csrf), email, sub, expires).run();
+  return { token, csrf, expires };
+}
+async function getSession(request, env) {
+  const token = cookie(request, "__Host-rtn_admin");
+  if (!token || !env.DB) return null;
+  const tokenHash = await sha256(token);
+  const row = await env.DB.prepare("SELECT * FROM admin_sessions WHERE token_hash=? AND revoked_at IS NULL")
+    .bind(tokenHash).first();
+  if (!row) return null;
+  const now = Date.now(), expiry = Date.parse(row.expires_at), last = Date.parse(row.last_seen_at);
+  if (!Number.isFinite(expiry) || expiry <= now || !Number.isFinite(last) || now - last > IDLE_SECONDS * 1000) {
+    await env.DB.prepare("UPDATE admin_sessions SET revoked_at=? WHERE id=? AND revoked_at IS NULL")
+      .bind(new Date().toISOString(), row.id).run();
+    return null;
   }
-  const parts = token.split(".");
-  if (parts.length !== 3) throw new Error("Invalid access token.");
-  const header = decodePart(parts[0]);
-  const claims = decodePart(parts[1]);
-  if (header.alg !== "RS256" || !header.kid) throw new Error("Unsupported access token.");
-  const issuer = env.ACCESS_TEAM_DOMAIN.replace(/\/$/, "");
-  if (claims.iss !== issuer) throw new Error("Invalid token issuer.");
-  const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (!aud.includes(env.ACCESS_AUD)) throw new Error("Invalid access audience.");
-  const now = Math.floor(Date.now() / 1000);
-  if (!claims.exp || claims.exp <= now || (claims.nbf && claims.nbf > now + 60)) {
-    throw new Error("Access token expired or not yet valid.");
-  }
-  const response = await fetch(issuer + "/cdn-cgi/access/certs", { cf: { cacheTtl: 300 } });
-  if (!response.ok) throw new Error("Unable to verify administrator identity.");
+  // Extend idle activity only; absolute expiry remains fixed at eight hours.
+  await env.DB.prepare("UPDATE admin_sessions SET last_seen_at=? WHERE id=?")
+    .bind(new Date().toISOString(), row.id).run();
+  return row;
+}
+async function verifyGoogleIdToken(idToken, env, expectedNonce) {
+  const parts = idToken.split(".");
+  if (parts.length !== 3) throw new Error("invalid_token");
+  const decode = value => JSON.parse(new TextDecoder().decode(Uint8Array.from(
+    atob(value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4)),
+    c => c.charCodeAt(0)
+  )));
+  const header = decode(parts[0]), claims = decode(parts[1]);
+  if (header.alg !== "RS256" || !header.kid) throw new Error("invalid_token");
+  const response = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+  if (!response.ok) throw new Error("jwks_unavailable");
   const jwks = await response.json();
   const jwk = (jwks.keys || []).find(key => key.kid === header.kid);
-  if (!jwk) throw new Error("Access signing key not found.");
-  const publicKey = await crypto.subtle.importKey(
-    "jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
-  );
-  const valid = await crypto.subtle.verify(
-    "RSASSA-PKCS1-v1_5", publicKey,
-    base64UrlToBytes(parts[2]),
-    new TextEncoder().encode(parts[0] + "." + parts[1])
-  );
-  if (!valid) throw new Error("Invalid access token signature.");
+  if (!jwk) throw new Error("unknown_signing_key");
+  const key = await crypto.subtle.importKey("jwk", jwk,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key,
+    Uint8Array.from(atob(parts[2].replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - parts[2].length % 4) % 4)), c => c.charCodeAt(0)),
+    new TextEncoder().encode(parts[0] + "." + parts[1]));
+  const now = Math.floor(Date.now() / 1000);
+  if (!valid || !GOOGLE_ISSUERS.has(claims.iss) || claims.aud !== env.GOOGLE_CLIENT_ID ||
+      !claims.exp || claims.exp <= now || (claims.iat && claims.iat > now + 60) ||
+      claims.nonce !== expectedNonce || claims.email_verified !== true) throw new Error("invalid_claims");
   const email = String(claims.email || "").trim().toLowerCase();
-  const admins = env.ADMIN_EMAILS.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
-  if (!email || !admins.includes(email)) throw new Error("Administrator access denied.");
-  return email;
+  if (email !== String(env.GOOGLE_OWNER_EMAIL).trim().toLowerCase() ||
+      String(claims.sub || "") !== String(env.GOOGLE_OWNER_SUB)) throw new Error("owner_not_authorised");
+  return { email, sub: claims.sub };
+}
+async function startLogin(request, env) {
+  if (!configured(env)) return json({ error: "Owner authentication is not configured. Staging setup is incomplete." }, 503);
+  const state = randomToken(32), nonce = randomToken(32), verifier = randomToken(48);
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  await env.DB.prepare("DELETE FROM admin_oauth_states WHERE created_at < datetime('now','-15 minutes')").run();
+  await env.DB.prepare("INSERT INTO admin_oauth_states (state_hash,nonce,code_verifier) VALUES (?,?,?)")
+    .bind(await sha256(state), nonce, verifier).run();
+  const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  url.search = new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID, redirect_uri: env.PUBLIC_BASE_URL.replace(/\/$/, "") + "/auth/callback",
+    response_type: "code", scope: "openid email", state, nonce,
+    code_challenge: challenge, code_challenge_method: "S256",
+    prompt: "select_account"
+  }).toString();
+  return redirect(url.toString());
+}
+async function finishLogin(request, env) {
+  if (!configured(env)) return json({ error: "Owner authentication is not configured." }, 503);
+  const url = new URL(request.url), state = url.searchParams.get("state") || "", code = url.searchParams.get("code") || "";
+  if (!state || !code || url.searchParams.has("error")) return json({ error: "Google sign-in was not completed." }, 400);
+  const stateHash = await sha256(state);
+  const saved = await env.DB.prepare("SELECT * FROM admin_oauth_states WHERE state_hash=?").bind(stateHash).first();
+  if (!saved || Date.now() - Date.parse(saved.created_at) > OAUTH_STATE_SECONDS * 1000) {
+    return json({ error: "Login state expired. Please try again." }, 400);
+  }
+  await env.DB.prepare("DELETE FROM admin_oauth_states WHERE state_hash=?").bind(stateHash).run();
+  const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: env.PUBLIC_BASE_URL.replace(/\/$/, "") + "/auth/callback",
+      grant_type: "authorization_code", code_verifier: saved.code_verifier
+    })
+  });
+  if (!tokenResponse.ok) {
+    await logEvent(env.DB, "login_denied", null, "code_exchange_failed");
+    return json({ error: "Google sign-in could not be verified." }, 401);
+  }
+  const tokens = await tokenResponse.json();
+  try {
+    const identity = await verifyGoogleIdToken(tokens.id_token || "", env, saved.nonce);
+    const session = await createSession(env.DB, identity.email, identity.sub);
+    await logEvent(env.DB, "login_succeeded", identity.email, null);
+    const headers = new Headers();
+    headers.append("set-cookie", setCookie("__Host-rtn_admin", session.token, { maxAge: SESSION_SECONDS }));
+    headers.append("set-cookie", setCookie("__Host-rtn_csrf", session.csrf, { httpOnly: false, maxAge: SESSION_SECONDS }));
+    return redirect("/", headers);
+  } catch (error) {
+    await logEvent(env.DB, "login_denied", null, error.message === "owner_not_authorised" ? "owner_not_authorised" : "token_validation_failed");
+    return json({ error: "This Google account is not authorised for the subscription manager." }, 403);
+  }
+}
+async function requireCsrf(request, session) {
+  const csrfCookie = cookie(request, "__Host-rtn_csrf");
+  const csrfHeader = request.headers.get("X-CSRF-Token") || "";
+  if (!csrfCookie || !csrfHeader || csrfCookie !== csrfHeader ||
+      await sha256(csrfCookie) !== session.csrf_hash) return false;
+  const origin = request.headers.get("Origin");
+  const requestOrigin = new URL(request.url).origin;
+  return !origin || origin === requestOrigin;
+}
+async function logout(request, env, session) {
+  if (!await requireCsrf(request, session)) return json({ error: "CSRF validation failed." }, 403);
+  await env.DB.prepare("UPDATE admin_sessions SET revoked_at=? WHERE id=?")
+    .bind(new Date().toISOString(), session.id).run();
+  await logEvent(env.DB, "logout", session.owner_email, null);
+  const headers = new Headers({ "cache-control": "no-store" });
+  headers.append("set-cookie", clearCookie("__Host-rtn_admin"));
+  headers.append("set-cookie", clearCookie("__Host-rtn_csrf", false));
+  return new Response(null, { status: 204, headers });
 }
 function addMonthsClamped(isoDate, months) {
   const [year, month, day] = isoDate.split("-").map(Number);
-  const targetMonthIndex = month - 1 + months;
-  const targetYear = year + Math.floor(targetMonthIndex / 12);
+  const targetMonthIndex = month - 1 + months, targetYear = year + Math.floor(targetMonthIndex / 12);
   const targetMonth = targetMonthIndex % 12;
   const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
   return new Date(Date.UTC(targetYear, targetMonth, Math.min(day, lastDay))).toISOString().slice(0, 10);
 }
 async function audit(db, id, actor, action, reason = null) {
-  await db.prepare(
-    "INSERT INTO subscription_admin_audit (id, subscription_id, actor_email, action, reason) VALUES (?, ?, ?, ?, ?)"
-  ).bind(crypto.randomUUID(), id, actor, action, reason).run();
+  await db.prepare("INSERT INTO subscription_admin_audit (id,subscription_id,actor_email,action,reason) VALUES (?,?,?,?,?)")
+    .bind(crypto.randomUUID(), id, actor, action, reason).run();
 }
 async function readBody(request) {
   const length = Number(request.headers.get("content-length") || 0);
@@ -86,147 +194,126 @@ async function readBody(request) {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid request body.");
   return body;
 }
-function cleanString(value, max = 200) {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
-}
+function cleanString(value, max = 200) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
 async function handleApi(request, env, actor) {
-  const url = new URL(request.url);
-  const path = url.pathname;
+  const url = new URL(request.url), path = url.pathname;
   if (!env.DB) return json({ error: "D1 database binding is not configured." }, 503);
-
+  if (request.method === "GET" && path === "/api/session") return json({ authenticated: true, email: actor });
   if (request.method === "GET" && path === "/api/summary") {
-    const row = await env.DB.prepare(`
-      SELECT COUNT(*) AS total,
-        SUM(CASE WHEN payment_status='pending_verification' THEN 1 ELSE 0 END) AS pending,
-        SUM(CASE WHEN payment_status='verified' THEN 1 ELSE 0 END) AS verified,
-        SUM(CASE WHEN activation_status='provisioned' AND subscription_end >= date('now') THEN 1 ELSE 0 END) AS active,
-        SUM(CASE WHEN activation_status='provisioned' AND subscription_end < date('now') THEN 1 ELSE 0 END) AS expired,
-        SUM(CASE WHEN payment_status='verified' AND activation_status='provisioning_required' THEN 1 ELSE 0 END) AS to_provision
-      FROM managed_subscriptions
-    `).first();
+    const row = await env.DB.prepare(`SELECT COUNT(*) AS total,
+      SUM(CASE WHEN payment_status='pending_verification' THEN 1 ELSE 0 END) AS pending,
+      SUM(CASE WHEN payment_status='verified' THEN 1 ELSE 0 END) AS verified,
+      SUM(CASE WHEN activation_status='provisioned' AND subscription_end >= date('now') THEN 1 ELSE 0 END) AS active,
+      SUM(CASE WHEN activation_status='provisioned' AND subscription_end < date('now') THEN 1 ELSE 0 END) AS expired,
+      SUM(CASE WHEN payment_status='verified' AND activation_status='provisioning_required' THEN 1 ELSE 0 END) AS to_provision
+      FROM managed_subscriptions`).first();
     return json(row || {});
   }
-
   if (request.method === "GET" && path === "/api/subscriptions") {
-    const status = url.searchParams.get("status");
-    const allowed = ["pending_verification", "verified", "rejected", "reversed"];
-    let query = `SELECT * FROM managed_subscriptions ORDER BY created_at DESC LIMIT 500`;
-    let result;
-    if (status && allowed.includes(status)) {
-      result = await env.DB.prepare(
-        "SELECT * FROM managed_subscriptions WHERE payment_status = ? ORDER BY created_at DESC LIMIT 500"
-      ).bind(status).all();
-    } else {
-      result = await env.DB.prepare(query).all();
-    }
+    const status = url.searchParams.get("status"), allowed = ["pending_verification","verified","rejected","reversed"];
+    const result = status && allowed.includes(status)
+      ? await env.DB.prepare("SELECT * FROM managed_subscriptions WHERE payment_status=? ORDER BY created_at DESC LIMIT 500").bind(status).all()
+      : await env.DB.prepare("SELECT * FROM managed_subscriptions ORDER BY created_at DESC LIMIT 500").all();
     return json({ subscriptions: result.results || [] });
   }
-
   if (request.method === "POST" && path === "/api/subscriptions") {
     const body = await readBody(request);
-    const customerName = cleanString(body.customer_name, 120);
-    const customerEmail = cleanString(body.customer_email, 254).toLowerCase();
-    const institution = cleanString(body.institution_name, 180);
-    const product = cleanString(body.product_key, 30);
-    const tier = cleanString(body.plan_tier, 20);
-    const months = Number(body.term_months);
-    const reference = cleanString(body.bank_transaction_reference, 100);
-    const depositDate = cleanString(body.deposit_date, 10);
-    const notes = cleanString(body.internal_notes, 1000);
-    const amount = PRICES[tier + ":" + months];
-    const parsedDepositDate = new Date(depositDate + "T00:00:00Z");
-    const validDepositDate = /^\d{4}-\d{2}-\d{2}$/.test(depositDate) && !Number.isNaN(parsedDepositDate.getTime()) && parsedDepositDate.toISOString().slice(0, 10) === depositDate;
-    if (!customerName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) ||
-        !PRODUCTS[product] || !amount || !reference ||
-        !validDepositDate) {
-      return json({ error: "Check customer, email, product, plan, term, deposit date and transaction reference." }, 400);
-    }
+    const name = cleanString(body.customer_name,120), email = cleanString(body.customer_email,254).toLowerCase();
+    const institution = cleanString(body.institution_name,180), product = cleanString(body.product_key,30);
+    const tier = cleanString(body.plan_tier,20), months = Number(body.term_months);
+    const reference = cleanString(body.bank_transaction_reference,100), depositDate = cleanString(body.deposit_date,10);
+    const notes = cleanString(body.internal_notes,1000), amount = PRICES[tier + ":" + months];
+    const parsed = new Date(depositDate + "T00:00:00Z");
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(depositDate) && !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0,10) === depositDate;
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !PRODUCTS[product] || !amount || !reference || !validDate)
+      return json({ error: "Check customer, email, product, plan, term, deposit date and transaction reference." },400);
     const id = crypto.randomUUID();
     try {
-      await env.DB.prepare(`
-        INSERT INTO managed_subscriptions
-        (id, customer_name, customer_email, institution_name, product_key, plan_tier, term_months,
-         amount_bdt, bank_transaction_reference, deposit_date, internal_notes, created_by)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).bind(id, customerName, customerEmail, institution || null, product, tier, months,
-        amount, reference, depositDate, notes || null, actor).run();
-      await audit(env.DB, id, actor, "created", "Payment recorded; verification pending.");
-      return json({ id, status: "pending_verification", amount_bdt: amount }, 201);
+      await env.DB.prepare(`INSERT INTO managed_subscriptions
+        (id,customer_name,customer_email,institution_name,product_key,plan_tier,term_months,amount_bdt,bank_transaction_reference,deposit_date,internal_notes,created_by)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,name,email,institution||null,product,tier,months,amount,reference,depositDate,notes||null,actor).run();
+      await audit(env.DB,id,actor,"created","Payment recorded; verification pending.");
+      return json({ id,status:"pending_verification",amount_bdt:amount },201);
     } catch (error) {
-      if (String(error).includes("UNIQUE")) return json({ error: "This bank transaction reference is already registered." }, 409);
+      if (String(error).includes("UNIQUE")) return json({ error:"This bank transaction reference is already registered." },409);
       throw error;
     }
   }
-
   const auditMatch = path.match(/^\/api\/subscriptions\/([0-9a-f-]+)\/audit$/i);
   if (request.method === "GET" && auditMatch) {
-    const events = await env.DB.prepare("SELECT actor_email, action, reason, created_at FROM subscription_admin_audit WHERE subscription_id = ? ORDER BY created_at DESC").bind(auditMatch[1]).all();
-    return json({ events: events.results || [] });
+    const events = await env.DB.prepare("SELECT actor_email,action,reason,created_at FROM subscription_admin_audit WHERE subscription_id=? ORDER BY created_at DESC")
+      .bind(auditMatch[1]).all();
+    return json({ events:events.results||[] });
   }
-
   const match = path.match(/^\/api\/subscriptions\/([0-9a-f-]+)\/(verify|reject|provision|reverse)$/i);
   if (request.method === "POST" && match) {
-    const [, id, action] = match;
-    const body = await readBody(request);
-    const reason = cleanString(body.reason, 500);
-    const current = await env.DB.prepare("SELECT * FROM managed_subscriptions WHERE id = ?").bind(id).first();
-    if (!current) return json({ error: "Subscription record not found." }, 404);
+    const [,id,action] = match, body = await readBody(request), reason = cleanString(body.reason,500);
+    const current = await env.DB.prepare("SELECT * FROM managed_subscriptions WHERE id=?").bind(id).first();
+    if (!current) return json({ error:"Subscription record not found." },404);
     const now = new Date().toISOString();
     if (action === "verify") {
-      if (current.payment_status !== "pending_verification") return json({ error: "Only pending payments can be verified." }, 409);
-      const start = new Date().toISOString().slice(0, 10);
-      const end = addMonthsClamped(start, current.term_months);
-      await env.DB.prepare(`
-        UPDATE managed_subscriptions SET payment_status='verified', activation_status='provisioning_required',
-          verified_by=?, verified_at=?, subscription_start=?, subscription_end=?, updated_at=? WHERE id=?
-      `).bind(actor, now, start, end, now, id).run();
-      await audit(env.DB, id, actor, "payment_verified", reason || "Bank credit independently verified.");
+      if (current.payment_status !== "pending_verification") return json({error:"Only pending payments can be verified."},409);
+      const start = now.slice(0,10), end = addMonthsClamped(start,current.term_months);
+      await env.DB.prepare(`UPDATE managed_subscriptions SET payment_status='verified',activation_status='provisioning_required',
+        verified_by=?,verified_at=?,subscription_start=?,subscription_end=?,updated_at=? WHERE id=?`)
+        .bind(actor,now,start,end,now,id).run();
+      await audit(env.DB,id,actor,"payment_verified",reason||"Bank credit independently verified.");
     } else if (action === "reject") {
-      if (current.payment_status !== "pending_verification") return json({ error: "Only pending payments can be rejected." }, 409);
-      if (!reason) return json({ error: "A rejection reason is required." }, 400);
-      await env.DB.prepare("UPDATE managed_subscriptions SET payment_status='rejected', updated_at=? WHERE id=?")
-        .bind(now, id).run();
-      await audit(env.DB, id, actor, "payment_rejected", reason);
+      if (current.payment_status !== "pending_verification") return json({error:"Only pending payments can be rejected."},409);
+      if (!reason) return json({error:"A rejection reason is required."},400);
+      await env.DB.prepare("UPDATE managed_subscriptions SET payment_status='rejected',updated_at=? WHERE id=?").bind(now,id).run();
+      await audit(env.DB,id,actor,"payment_rejected",reason);
     } else if (action === "provision") {
-      if (current.payment_status !== "verified" || current.activation_status !== "provisioning_required") {
-        return json({ error: "Only verified subscriptions awaiting provisioning can be marked provisioned." }, 409);
-      }
-      await env.DB.prepare(`
-        UPDATE managed_subscriptions SET activation_status='provisioned', access_provisioned_by=?,
-          access_provisioned_at=?, updated_at=? WHERE id=?
-      `).bind(actor, now, now, id).run();
-      await audit(env.DB, id, actor, "access_provisioned", reason || "Administrator confirmed access provisioning.");
+      if (current.payment_status !== "verified" || current.activation_status !== "provisioning_required")
+        return json({error:"Only verified subscriptions awaiting provisioning can be marked provisioned."},409);
+      await env.DB.prepare(`UPDATE managed_subscriptions SET activation_status='provisioned',access_provisioned_by=?,
+        access_provisioned_at=?,updated_at=? WHERE id=?`).bind(actor,now,now,id).run();
+      await audit(env.DB,id,actor,"access_provisioned",reason||"Administrator confirmed access provisioning.");
     } else if (action === "reverse") {
-      if (current.payment_status !== "verified") return json({ error: "Only verified payments can be marked reversed." }, 409);
-      if (!reason) return json({ error: "A reversal reason is required." }, 400);
-      await env.DB.prepare(`
-        UPDATE managed_subscriptions SET payment_status='reversed', activation_status='suspended', updated_at=? WHERE id=?
-      `).bind(now, id).run();
-      await audit(env.DB, id, actor, "payment_reversed", reason);
+      if (current.payment_status !== "verified") return json({error:"Only verified payments can be marked reversed."},409);
+      if (!reason) return json({error:"A reversal reason is required."},400);
+      await env.DB.prepare("UPDATE managed_subscriptions SET payment_status='reversed',activation_status='suspended',updated_at=? WHERE id=?").bind(now,id).run();
+      await audit(env.DB,id,actor,"payment_reversed",reason);
     }
-    return json({ success: true, id, action });
+    return json({success:true,id,action});
   }
-  return json({ error: "Not found." }, 404);
+  return json({error:"Not found."},404);
 }
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/")) {
-      if (request.method !== "GET" && request.method !== "POST") {
-        return json({ error: "Method not allowed." }, 405);
-      }
-      try {
-        const actor = await verifyAccessJwt(request, env);
-        return await handleApi(request, env, actor);
-      } catch (error) {
-        const message = String(error.message || error);
-        const status = message.includes("required") || message.includes("denied") ||
-          message.includes("expired") || message.includes("signature") ||
-          message.includes("issuer") || message.includes("audience") ? 403 : 500;
-        return json({ error: status === 403 ? message : "Subscription manager service error." }, status);
-      }
+    const url = new URL(request.url), path = url.pathname;
+    if (request.method !== "GET" && request.method !== "POST" && path.startsWith("/auth/"))
+      return json({error:"Method not allowed."},405);
+    if (path === "/auth/login" && request.method === "GET") return startLogin(request,env);
+    if (path === "/auth/callback" && request.method === "GET") return finishLogin(request,env);
+    if (path === "/auth/logout" && request.method === "POST") {
+      const session = await getSession(request,env);
+      if (session) return logout(request,env,session);
+      const headers = new Headers({ "cache-control": "no-store" });
+      headers.append("set-cookie", clearCookie("__Host-rtn_admin"));
+      headers.append("set-cookie", clearCookie("__Host-rtn_csrf", false));
+      return new Response(null, { status: 204, headers });
     }
-    if (!env.ASSETS) return new Response("Admin interface assets are not configured.", { status: 503 });
-    return env.ASSETS.fetch(request);
+    const session = await getSession(request,env);
+    if (!session) {
+      if (path.startsWith("/api/")) return json({error:"Authentication required."},401);
+      if (path === "/") return new Response(
+        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Owner sign-in</title><body style="font:16px Arial;max-width:520px;margin:12vh auto;padding:24px;color:#18344f"><h1>RegTech Nexus AI</h1><h2>Pro Subscription Manager</h2><p>Owner authentication is required.</p><a href="/auth/login">Continue with Google</a></body></html>',
+        {status:200,headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","content-security-policy":"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'","x-content-type-options":"nosniff","referrer-policy":"no-referrer"}});
+      return new Response("Authentication required.",{status:401,headers:{"cache-control":"no-store"}});
+    }
+    if (path.startsWith("/api/")) {
+      if (request.method !== "GET" && request.method !== "POST") return json({error:"Method not allowed."},405);
+      if (request.method === "POST" && !await requireCsrf(request,session)) return json({error:"CSRF validation failed."},403);
+      try { return await handleApi(request,env,session.owner_email); }
+      catch { return json({error:"Subscription manager service error."},500); }
+    }
+    if (path !== "/" || !env.ASSETS) return new Response("Not found.",{status:404});
+    const response = await env.ASSETS.fetch(new Request(new URL("/index.html",url),request));
+    const headers = new Headers(response.headers);
+    headers.set("cache-control","no-store");
+    headers.set("content-security-policy","default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'");
+    headers.set("x-content-type-options","nosniff"); headers.set("referrer-policy","no-referrer");
+    return new Response(response.body,{status:response.status,headers});
   }
 };
