@@ -22,7 +22,7 @@
 <div class="card"><div class="metric" id="count-total">—</div><div class="metric-label">Total records</div></div>
 <div class="card"><div class="metric" id="count-pending">—</div><div class="metric-label">Awaiting verification</div></div>
 <div class="card"><div class="metric" id="count-provision">—</div><div class="metric-label">Verified · provisioning required</div></div>
-<div class="card"><div class="metric" id="count-active">—</div><div class="metric-label">Provisioned · in term</div></div>
+<div class="card"><div class="metric" id="count-active">—</div><div class="metric-label">Provisioned · in term</div></div><div class="card"><div class="metric" id="count-expired">—</div><div class="metric-label">Expired subscriptions</div></div>
 </section>
 <div class="layout">
 <section class="panel">
@@ -69,16 +69,18 @@ function render(){
  const shown=records.filter(r=>(!filter||r.payment_status===filter)&&(!q||[r.customer_name,r.customer_email,r.institution_name,r.bank_transaction_reference,productName(r.product_key)].join(' ').toLowerCase().includes(q)));
  $('records').innerHTML=shown.length?shown.map(r=>{
   const actions=[];
+  const effectiveActivation=(r.activation_status==='provisioned' && r.subscription_end && r.subscription_end < new Date().toISOString().slice(0,10))?'expired':r.activation_status;
   if(r.payment_status==='pending_verification'){actions.push('<button class="btn small" data-action="verify" data-id="'+r.id+'">Verify</button>','<button class="btn danger small" data-action="reject" data-id="'+r.id+'">Reject</button>');}
   if(r.payment_status==='verified'&&r.activation_status==='provisioning_required')actions.push('<button class="btn small" data-action="provision" data-id="'+r.id+'">Mark provisioned</button>');
   if(r.payment_status==='verified')actions.push('<button class="btn danger small" data-action="reverse" data-id="'+r.id+'">Reverse</button>');
+  actions.push('<button class="btn secondary small" data-action="audit" data-id="'+r.id+'">Audit</button>');
   return '<tr><td><strong>'+escapeHtml(r.customer_name)+'</strong><br><span class="muted">'+escapeHtml(r.customer_email)+'</span><br>'+escapeHtml(productName(r.product_key))+(r.institution_name?'<br>'+escapeHtml(r.institution_name):'')+'</td><td>'+escapeHtml(r.plan_tier.toUpperCase())+'<br>'+r.term_months+' months</td><td><strong>'+money(r.amount_bdt)+'</strong></td><td>'+escapeHtml(r.bank_transaction_reference)+'<br><span class="muted">Deposit: '+dateText(r.deposit_date)+'</span></td><td><span class="status '+r.payment_status+'">'+escapeHtml(r.payment_status.replaceAll('_',' '))+'</span></td><td><span class="status '+r.activation_status+'">'+escapeHtml(r.activation_status.replaceAll('_',' '))+'</span><br><span class="muted">'+dateText(r.subscription_start)+' – '+dateText(r.subscription_end)+'</span></td><td>'+r.term_months+' months</td><td><div class="actions">'+actions.join('')+'</div></td></tr>';
  }).join(''):'<tr><td colspan="8" class="empty">No matching records.</td></tr>';
 }
 async function load(){
  try{
   const [summary,list]=await Promise.all([api('/api/summary'),api('/api/subscriptions'+($('filter').value?'?status='+encodeURIComponent($('filter').value):''))]);
-  $('count-total').textContent=summary.total||0;$('count-pending').textContent=summary.pending||0;$('count-provision').textContent=summary.to_provision||0;$('count-active').textContent=summary.active||0;
+  $('count-total').textContent=summary.total||0;$('count-pending').textContent=summary.pending||0;$('count-provision').textContent=summary.to_provision||0;$('count-active').textContent=summary.active||0;$('count-expired').textContent=summary.expired||0;
   records=list.subscriptions||[];render();
  }catch(e){$('records').innerHTML='<tr><td colspan="8" class="empty">'+escapeHtml(e.message)+'</td></tr>';msg(e.message,'error');}
 }
@@ -90,6 +92,7 @@ $('record-form').addEventListener('submit',async e=>{
 $('records').addEventListener('click',async e=>{
  const b=e.target.closest('button[data-action]');if(!b)return;
  const action=b.dataset.action,id=b.dataset.id;
+ if(action==='audit'){try{const a=await api('/api/subscriptions/'+id+'/audit');alert((a.events||[]).map(x=>x.created_at+' · '+x.actor_email+' · '+x.action+(x.reason?' · '+x.reason:'')).join('\n')||'No audit events found.');}catch(err){msg(err.message,'error');}return;}
  const prompts={verify:'Optional note confirming the bank-statement check:',reject:'Required reason for rejecting this payment:',provision:'Optional note about access provisioning:',reverse:'Required reason for marking this payment reversed:'};
  const reason=window.prompt(prompts[action]);if(reason===null)return;
  if((action==='reject'||action==='reverse')&&!reason.trim()){msg('A reason is required for this action.','error');return;}
