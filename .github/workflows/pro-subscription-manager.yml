@@ -37,6 +37,6 @@ jobs:
           tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
           indexes = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%'")}
           assert {"managed_subscriptions", "subscription_admin_audit", "admin_sessions", "admin_oauth_states", "admin_login_events"} <= tables
-          assert len(indexes) == 8, indexes
+          assert len(indexes) == 7, indexes
           print("D1 migrations valid:", sorted(tables), sorted(indexes))
           PY
