@@ -1,0 +1,8 @@
+{
+  "name": "regtech-pro-subscription-admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check src/index.js"
+  }
+}
