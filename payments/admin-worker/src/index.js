@@ -134,9 +134,11 @@ async function handleApi(request, env, actor) {
     const depositDate = cleanString(body.deposit_date, 10);
     const notes = cleanString(body.internal_notes, 1000);
     const amount = PRICES[tier + ":" + months];
+    const parsedDepositDate = new Date(depositDate + "T00:00:00Z");
+    const validDepositDate = /^\d{4}-\d{2}-\d{2}$/.test(depositDate) && !Number.isNaN(parsedDepositDate.getTime()) && parsedDepositDate.toISOString().slice(0, 10) === depositDate;
     if (!customerName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) ||
         !PRODUCTS[product] || !amount || !reference ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(depositDate)) {
+        !validDepositDate) {
       return json({ error: "Check customer, email, product, plan, term, deposit date and transaction reference." }, 400);
     }
     const id = crypto.randomUUID();
