@@ -1,0 +1,40 @@
+name: Pro Subscription Manager Checks
+
+on:
+  pull_request:
+    paths:
+      - "payments/admin-worker/**"
+      - ".github/workflows/pro-subscription-manager.yml"
+  push:
+    branches: [main]
+    paths:
+      - "payments/admin-worker/**"
+      - ".github/workflows/pro-subscription-manager.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Worker JavaScript syntax
+        working-directory: payments/admin-worker
+        run: npm test
+      - name: Validate D1 migration with SQLite
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect(":memory:")
+          db.executescript(Path("payments/admin-worker/migrations/0001_subscription_manager.sql").read_text())
+          tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          indexes = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%'")}
+          assert {"managed_subscriptions", "subscription_admin_audit"} <= tables
+          assert len(indexes) == 4, indexes
+          print("D1 migration valid:", sorted(tables), sorted(indexes))
+          PY
