@@ -1,6 +1,6 @@
 # Pro Subscription Manager — owner-only OIDC staging implementation
 
-Status: authentication revision prepared on an isolated feature branch; **not deployed**. No Cloudflare resources, DNS records, secrets, or database migrations have been created or changed.
+Status: source implementation and isolated staging deployment configuration prepared on a feature branch; **not deployed**. The dedicated D1 database and its two schema migrations were manually created and verified in the Cloudflare dashboard on 2026-11-30. No Worker deployment, DNS change, custom-domain route, or OAuth secret configuration has been performed.
 
 ## Purpose
 
@@ -20,7 +20,7 @@ The manager supports customer/payment recording, server-side plan-price validati
 - All routes, including the static admin interface, must pass through the Worker authentication middleware. The asset binding is configured with run_worker_first = ["/*"].
 - No Google password, refresh token or long-lived Google access token is stored.
 
-## Required staging configuration — not yet supplied or configured
+## Required staging configuration
 
 Worker variables:
 - GOOGLE_CLIENT_ID
@@ -36,14 +36,33 @@ https://subscription-admin-staging.regtechnexusai.com/auth/callback
 
 The Google OAuth project must request only openid email scopes. Do not enable unrelated Google APIs. The owner email and stable sub must be confirmed from a verified owner login before staging can be configured. Do not infer the owner's Google identity from a repository email or profile.
 
-## Database
+## Cloudflare staging configuration
 
-Existing migration 0001_subscription_manager.sql remains unchanged. New additive migration 0002_admin_authentication.sql adds:
-- admin_sessions — hashed session and CSRF tokens, owner identity, expiry and revocation.
-- admin_oauth_states — short-lived OAuth state, nonce and PKCE verifier.
-- admin_login_events — minimal successful/denied login and logout events.
+The committed `wrangler.toml` configures:
+- Worker name: `regtech-pro-subscription-admin`
+- Entry point: `src/index.js`
+- Static assets directory: `./public`, binding: `ASSETS`
+- Worker-first handling for all paths: `run_worker_first = ["/*"]`
+- D1 binding: `DB`
+- D1 database: `regtech-pro-subscription-admin`
+- D1 database ID: `786bdb2b-9603-4f10-8bb0-80fa671f7e1b`
+- D1 migration directory: `migrations`
+- workers.dev enabled for isolated staging verification; preview URLs disabled.
 
-The new migration has **not** been applied to the existing D1 database. Validate against a disposable local database first. OAuth state rows older than 15 minutes are cleaned when a new login starts; session expiry and revocation are enforced during requests.
+The Cloudflare Workers Builds root/path setting must point to the repository subdirectory `payments/admin-worker` (relative to the repository root). Do not connect this project to the main website root or the Finance Operations Toolkit project.
+
+Do not add OAuth secrets to this file or commit them. Configure the three non-secret variables and the encrypted GOOGLE_CLIENT_SECRET in the Worker environment. GOOGLE_OWNER_SUB remains pending until obtained from a verified owner Google sign-in.
+
+## Database and migration tracking
+
+The dedicated D1 database was manually initialized in the Cloudflare SQL Console on 2026-11-30. Both migration files were executed successfully, and the following application tables were verified:
+- managed_subscriptions
+- subscription_admin_audit
+- admin_sessions
+- admin_oauth_states
+- admin_login_events
+
+The manual SQL Console execution did not initialize Wrangler's `d1_migrations` tracking metadata. Both migration files use `CREATE TABLE IF NOT EXISTS` and `CREATE INDEX IF NOT EXISTS` for their schema objects. Before deploying, inspect Wrangler's migration status against the selected D1 database. If Wrangler reports both migrations as pending because they were applied manually, confirm the migration files remain idempotent, then allow Wrangler to execute them once so the migration history is recorded. Do not use destructive SQL or drop existing tables. Re-run the table inventory after migration tracking is initialized.
 
 ## Subscription price matrix
 
@@ -78,7 +97,7 @@ The amount is calculated server-side. The browser cannot submit a custom amount.
 ## Tests and deployment gates
 
 Before staging:
-1. Run npm test and validate the SQL migration against a disposable SQLite database.
+1. Run npm test and validate the SQL migration against a disposable local database.
 2. Test OIDC signature, issuer, audience, expiry, nonce, state, PKCE and owner identity checks.
 3. Test unauthenticated access to the root page, static assets and all API endpoints.
 4. Test CSRF rejection, session expiry, inactivity timeout, logout revocation and cookie attributes.
@@ -86,11 +105,11 @@ Before staging:
 6. Confirm no existing ICMS, MD/CEO, public payment or other product files are changed.
 7. Review the GitHub Actions results and PR diff.
 
-Deployment requires a separate owner approval. Do not apply migration 0002, configure DNS, create a Worker route, add secrets, or deploy as part of this source-code phase.
+Deployment requires a separate owner approval. Do not configure DNS, create a custom-domain route, add OAuth secrets, or deploy without explicit deployment approval.
 
 ## Important limitations
 
 - No payment gateway, bank feed, automatic reconciliation, invoice, customer portal, email, reminder scheduler or automatic product entitlement integration.
 - No production deployment or production data.
-- Owner identity and Google OAuth client configuration remain pending.
+- Owner identity and Google OAuth client secret configuration remain pending.
 - This is a source-code implementation, not a live or production-ready service.
