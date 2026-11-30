@@ -100,6 +100,7 @@ async function handleApi(request, env, actor) {
         SUM(CASE WHEN payment_status='pending_verification' THEN 1 ELSE 0 END) AS pending,
         SUM(CASE WHEN payment_status='verified' THEN 1 ELSE 0 END) AS verified,
         SUM(CASE WHEN activation_status='provisioned' AND subscription_end >= date('now') THEN 1 ELSE 0 END) AS active,
+        SUM(CASE WHEN activation_status='provisioned' AND subscription_end < date('now') THEN 1 ELSE 0 END) AS expired,
         SUM(CASE WHEN payment_status='verified' AND activation_status='provisioning_required' THEN 1 ELSE 0 END) AS to_provision
       FROM managed_subscriptions
     `).first();
@@ -153,6 +154,12 @@ async function handleApi(request, env, actor) {
       if (String(error).includes("UNIQUE")) return json({ error: "This bank transaction reference is already registered." }, 409);
       throw error;
     }
+  }
+
+  const auditMatch = path.match(/^\/api\/subscriptions\/([0-9a-f-]+)\/audit$/i);
+  if (request.method === "GET" && auditMatch) {
+    const events = await env.DB.prepare("SELECT actor_email, action, reason, created_at FROM subscription_admin_audit WHERE subscription_id = ? ORDER BY created_at DESC").bind(auditMatch[1]).all();
+    return json({ events: events.results || [] });
   }
 
   const match = path.match(/^\/api\/subscriptions\/([0-9a-f-]+)\/(verify|reject|provision|reverse)$/i);
