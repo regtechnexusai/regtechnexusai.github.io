@@ -39,20 +39,18 @@ jobs:
               with urllib.request.urlopen(req, timeout=20) as response:
                   return response.geturl()
 
-          checked = 0
-          refreshed = 0
+          stats = {"checked": 0, "refreshed": 0}
           failures = []
 
           def replace(match):
-              nonlocal checked, refreshed
               url = match.group(1)
-              checked += 1
+              stats["checked"] += 1
               try:
                   resolved = final_url(url)
                   # Follow only genuine redirects to another stable HTTP(S) URL.
                   # Never invent a new source; preserve the official destination.
                   if resolved.startswith(("https://", "http://")) and resolved != url:
-                      refreshed += 1
+                      stats["refreshed"] += 1
                       return f'href="{resolved}"'
               except Exception as exc:
                   failures.append(f"{url} :: {type(exc).__name__}")
@@ -71,11 +69,15 @@ jobs:
               )
               path.write_text(html, encoding="utf-8")
 
-          print(f"Checked: {checked}; refreshed redirects: {refreshed}; failures: {len(failures)}")
+          print(
+              f"Checked: {stats['checked']}; "
+              f"refreshed redirects: {stats['refreshed']}; "
+              f"failures: {len(failures)}"
+          )
           for item in failures:
               print(f"WARNING: {item}")
 
-          if refreshed:
+          if stats["refreshed"]:
               print("Official source redirects detected and applied.")
           elif not failures:
               print("No link changes required.")
