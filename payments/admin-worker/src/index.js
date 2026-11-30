@@ -171,11 +171,10 @@ async function logout(request, env, session) {
   await env.DB.prepare("UPDATE admin_sessions SET revoked_at=? WHERE id=?")
     .bind(new Date().toISOString(), session.id).run();
   await logEvent(env.DB, "logout", session.owner_email, null);
-  return new Response(null, { status: 204, headers: {
-    "cache-control": "no-store",
-    "set-cookie": clearCookie("__Host-rtn_admin"),
-    "set-cookie-2": clearCookie("__Host-rtn_csrf", false)
-  }});
+  const headers = new Headers({ "cache-control": "no-store" });
+  headers.append("set-cookie", clearCookie("__Host-rtn_admin"));
+  headers.append("set-cookie", clearCookie("__Host-rtn_csrf", false));
+  return new Response(null, { status: 204, headers });
 }
 function addMonthsClamped(isoDate, months) {
   const [year, month, day] = isoDate.split("-").map(Number);
@@ -289,9 +288,11 @@ export default {
     if (path === "/auth/callback" && request.method === "GET") return finishLogin(request,env);
     if (path === "/auth/logout" && request.method === "POST") {
       const session = await getSession(request,env);
-      return session ? logout(request,env,session) : new Response(null,{status:204,headers:{
-        "set-cookie":clearCookie("__Host-rtn_admin"),"set-cookie-2":clearCookie("__Host-rtn_csrf",false),"cache-control":"no-store"
-      }});
+      if (session) return logout(request,env,session);
+      const headers = new Headers({ "cache-control": "no-store" });
+      headers.append("set-cookie", clearCookie("__Host-rtn_admin"));
+      headers.append("set-cookie", clearCookie("__Host-rtn_csrf", false));
+      return new Response(null, { status: 204, headers });
     }
     const session = await getSession(request,env);
     if (!session) {
