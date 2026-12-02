@@ -41,4 +41,5 @@ assert.match(farm, /https:\/\/mukulagri\.com\//);
 assert.doesNotMatch(farm, /href=["']\/mukul\/knowledge\//i);
 assert.doesNotMatch(farm, /href=["']\/mukul\/(?:#|index\.html)/i);
 assert.match(farm, /#export/);
+assert.match(read('mukul/farm-records/service-worker.js'), /mukul-farm-records-v0\\.8/);
 console.log('MUKUL legacy retirement static regression passed: transition landing is noindex; knowledge/international pages retired; Farm Records remains read/print/CSV export only.');
