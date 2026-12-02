@@ -1,4 +1,4 @@
-name: MUKUL visual and interaction regression
+name: MUKUL legacy retirement regression
 
 on:
   pull_request:
@@ -14,7 +14,7 @@ on:
       - "seo-config.json"
       - "sitemap.xml"
   push:
-    branches: [main, mukul-expansion-staging]
+    branches: [main, mukul-expansion-staging, mukul-legacy-retirement-staging-20261202]
     paths:
       - "mukul/**"
       - ".github/workflows/mukul-visual-regression.yml"
