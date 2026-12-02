@@ -362,15 +362,14 @@ for rel,(heading,required) in institutional_pages.items():
   if "YOUR_FORM_ID" in content or "formspree.io/f/" in content:
    add("HIGH",rel,"Placeholder or unconfigured form endpoint must not be published.")
 
-# Portfolio-specific structural checks: validate the current five published projects.
-# Keep this list explicit so adding/removing a project requires an intentional test update.
+# Portfolio-specific structural checks: validate the current four RegTech-owned projects.
+# MUKUL is an independently branded product and is intentionally absent from this portfolio.
 portfolio_path=ROOT/"creations"/"index.html"
 if portfolio_path.exists():
  portfolio=portfolio_path.read_text(encoding="utf-8",errors="replace")
  cards=portfolio.count('class="creation-card"')
  expected_projects={
   'href="/"':"RegTech Nexus AI",
-  'href="/mukul/"':"MUKUL Agriculture Hub",
   'href="https://traveltoknow.com.bd/"':"Travel To Know",
   'href="/gaas/"':"AlfiQ GaaS",
   'href="/banking-learning/digital-trade-finance/"':"Digital Trade Finance Transformation",
