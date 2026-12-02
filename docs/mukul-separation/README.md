@@ -124,7 +124,7 @@ The available web page retrieval could not access the MUKUL domain or its propos
 | Additional local preferences | Knowledge quiz: `mukulQuizProgressV1`; International: `mukul-international-language` | Origin-scoped preferences/progress will not follow the new domain |
 | Static CI trigger | `.github/workflows/regulatory-source-regression.yml` runs on pull requests and manual dispatch | Workflow definition exists in the baseline |
 | Staging CI evidence | Queried both the earlier staging commit `2bc724e66989d72a064179f4fa42ac945682a866` and the latest preflight commit `f2c7b50e635d4f3af124c08e4b3f006c34be246f` for pull-request workflow runs and combined status | No runs and no status checks were returned; regression is **not yet passed** |
-| Branch isolation | Compared `main` with `mukul-separation-staging-20261202` | 3 commits ahead, 0 behind; only this migration README is changed (151 additions) |
+| Branch isolation | Compared `main` with `mukul-separation-staging-20261202` | 4 commits ahead, 0 behind; only this migration README is changed (151 additions) |
 
 ### Explicit regression status
 
