@@ -6,6 +6,13 @@ on:
       - "mukul/**"
       - ".github/workflows/mukul-visual-regression.yml"
       - "tests/mukul/**"
+      - "index.html"
+      - "creations/index.html"
+      - "banking-learning/digital-trade-finance/index.html"
+      - "fintech-intelligence-hub/digital-bank-readiness/index.html"
+      - "llms.txt"
+      - "seo-config.json"
+      - "sitemap.xml"
   push:
     branches: [main, mukul-expansion-staging]
     paths:
@@ -40,6 +47,8 @@ jobs:
           done
           cat /tmp/mukul-server.log
           exit 1
+      - name: Check staged separation and Farm Records preservation
+        run: node tests/mukul/separation-regression.cjs
       - name: Check bilingual UI and capture screenshots
         run: node tests/mukul/visual-regression.cjs
       - name: Upload verification screenshots

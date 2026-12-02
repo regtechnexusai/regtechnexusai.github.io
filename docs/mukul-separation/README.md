@@ -149,3 +149,40 @@ The available web page retrieval could not access the MUKUL domain or its propos
 ### Current disposition
 
 This pass completed source-level checks and updated this migration record only. No application code, redirect, SEO/navigation configuration, service-worker behaviour, DNS, production branch, or deployment was changed. The separation is **not release-ready** while destination verification, Farm Records portability, and executable regression evidence remain outstanding.
+
+
+## Staged application separation implementation — 2026-12-02
+
+**Branch:** `mukul-separation-app-staging-20261202`  
+**Release status:** Staging only; not production-approved.
+
+### Changes staged on the RegTech Nexus AI repository
+
+- Removed MUKUL internal navigation links from the RegTech homepage and the Digital Trade Finance and Digital Bank Readiness pages.
+- Removed the MUKUL portfolio card from Digital Creations; the portfolio regression inventory now expects four RegTech-owned projects.
+- Removed the old RegTech-hosted MUKUL URL from `llms.txt`, `sitemap.xml`, and `seo-config.json`.
+- Added `tests/mukul/separation-regression.cjs` to check navigation/portfolio/SEO separation and protect legacy routes and Farm Records local data.
+- Expanded the MUKUL Playwright workflow path filters so relevant RegTech separation changes trigger both the separation checks and the existing bilingual/mobile/desktop MUKUL browser suite.
+
+### Deliberately not changed
+
+- No file under `mukul/` has been removed or redirected in this phase. The legacy application remains available during the migration window to avoid stranding local Farm Records data.
+- No calculator, algorithm, ICMS, TradeGuard, PayScale, MD/CEO KPI, or unrelated RegTech product logic was changed.
+- No production branch, DNS, Cloudflare, deployment configuration, or `mukulagri.com` repository/content was changed.
+
+### Blocking items before full route retirement
+
+- The live `mukulagri.com` pages could not be retrieved by the available verification service. HTTP status, final URL, canonical, content parity, and mobile rendering remain unverified.
+- The independent MUKUL repository was not found among the connected GitHub repositories; this phase does not add an import/restore feature to the independent Farm Records application.
+- The legacy Farm Records app currently has CSV export and stores data under origin-scoped `localStorage.mukulFarmRecord`. A tested structured export/import round-trip across the two domains is still required before redirecting or removing the legacy Farm Records route.
+- The Knowledge quiz and International preferences are also origin-scoped; their migration/retention policy must be settled before route retirement.
+- A full MUKUL route redirect map cannot be implemented safely until every destination route is verified. No redirect has been added.
+
+### Required CI evidence
+
+The pull request is configured to run:
+1. Repository static regression via `.github/workflows/regulatory-source-regression.yml`.
+2. Staged separation assertions via `tests/mukul/separation-regression.cjs`.
+3. The existing Playwright MUKUL visual/interaction suite, including Farm Records save/CSV export, bilingual controls, mobile overflow, and route smoke checks.
+
+CI results must be inspected after the PR is opened. No test is marked passed in this record before GitHub Actions reports success.
