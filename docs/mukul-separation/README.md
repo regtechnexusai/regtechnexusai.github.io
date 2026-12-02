@@ -109,3 +109,43 @@ Before redirecting Farm Records:
 ## Live-domain verification limitation
 
 The available web page retrieval could not access the MUKUL domain or its proposed destination pages during this preparation pass. Therefore the candidate destination paths remain unverified. Do not create live redirect rules until direct HTTP status, final URL, canonical URL, page title/content equivalence, and mobile rendering are confirmed for every destination.
+
+
+## Regression and migration preflight — 2026-12-02
+
+### Verified from source
+
+| Control | Evidence | Result |
+|---|---|---|
+| Farm Records persistence | `mukul/farm-records/index.html` reads/writes `localStorage.mukulFarmRecord` | Origin-scoped; not transferred to `mukulagri.com` |
+| Farm Records export | Existing UI generates `mukul-farm-record.csv` from the stored record | CSV export exists; no JSON export/import path was found in the inspected page |
+| Farm Records service worker | `mukul/farm-records/service-worker.js` registers under the Farm Records path and uses cache `mukul-farm-records-v0.7` | Cache and service-worker retirement require a separately tested transition |
+| Service-worker cache activation | Deletes older cache names beginning `mukul-farm-records-`, then claims clients | Does not itself migrate user data; do not rely on cache cleanup as data transfer |
+| Additional local preferences | Knowledge quiz: `mukulQuizProgressV1`; International: `mukul-international-language` | Origin-scoped preferences/progress will not follow the new domain |
+| Static CI trigger | `.github/workflows/regulatory-source-regression.yml` runs on pull requests and manual dispatch | Workflow definition exists in the baseline |
+| Staging CI evidence | Queried commit `2bc724e66989d72a064179f4fa42ac945682a866` for pull-request workflow runs and combined status | No runs and no status checks were returned; regression is **not yet passed** |
+| Branch isolation | Compared `main` with `mukul-separation-staging-20261202` | 2 commits ahead, 0 behind; only this migration README is changed (111 additions) |
+
+### Explicit regression status
+
+- **Repository static regression:** Not executed on the staging commit; no GitHub Actions run or status check is available.
+- **MUKUL browser regression:** Not executed in this pass. The existing `tests/mukul/visual-regression.cjs` suite exercises the legacy application, including desktop/mobile layouts, bilingual UI, crop guidance, Farm Records save/CSV export, and privacy-page loading. It does not prove the independent domain is equivalent.
+- **Live destination checks:** The following URLs could not be retrieved by the available page-verification service; HTTP status, final URL, canonical URL, page title/content, and mobile rendering remain unverified:
+  - `https://mukulagri.com/`
+  - `https://mukulagri.com/mukul-agri/knowledge/`
+  - `https://mukulagri.com/mukul-agri/farm-records/`
+  - `https://mukulagri.com/mukul-agri/international/`
+  - `https://mukulagri.com/mukul-agri/farm-records/privacy.html`
+  - `https://mukulagri.com/mukul-agri/farm-records/source-register.html`
+
+### Release blockers and required completion evidence
+
+1. **Farm Records data portability:** Existing functionality exports CSV only. Before redirecting the old Farm Records URL, add and test a clearly labelled structured export (preferably JSON preserving field names and `_savedAt`) and an import/restore path on the independent site, or provide another verified user-controlled migration method. Test a representative record round-trip. Do not claim automatic migration.
+2. **Destination route parity:** Confirm every new-domain target exists and serves the correct page. Specifically map the two quiz routes and the privacy/source-register routes; do not redirect them to an unrelated homepage.
+3. **CI:** Obtain a successful run of the repository static regression workflow against the proposed code branch. Obtain a successful browser run against both the legacy/staging routes and the independent-domain routes.
+4. **Unrelated platform regression:** Confirm homepage, ICMS, TradeGuard, PayScale, MD/CEO KPI, Policy Gap Analyzer, Student Hub, SEO metadata, deployment assembly and workflows remain unchanged and pass the existing tests.
+5. **Release governance:** Keep all redirect, navigation/SEO removal, service-worker retirement, deployment and deletion changes in staging until the owner approves production release.
+
+### Current disposition
+
+This pass completed source-level checks and updated this migration record only. No application code, redirect, SEO/navigation configuration, service-worker behaviour, DNS, production branch, or deployment was changed. The separation is **not release-ready** while destination verification, Farm Records portability, and executable regression evidence remain outstanding.
