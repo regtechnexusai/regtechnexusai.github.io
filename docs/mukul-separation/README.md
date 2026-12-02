@@ -94,3 +94,18 @@ Before redirecting Farm Records:
 - Staging branch created from `main`.
 - This document records the migration controls and known initial inventory.
 - No application files, production configuration, DNS, live routes, or production branch have been modified.
+
+
+## Additional findings from targeted source search
+
+- Farm Records explicitly reads and writes `localStorage` key `mukulFarmRecord`; the browser regression suite also asserts the stored record. This confirms that data is origin-scoped and will not automatically follow users to the new domain.
+- Farm Records includes `mukul/farm-records/service-worker.js`, with cache name `mukul-farm-records-v0.7` and a precache list containing relative Farm Records assets and `/mukul/shared-shell.css`. Its activation logic must be inspected in full before defining retirement behaviour.
+- The Knowledge quiz uses local progress persistence key `mukulQuizProgressV1`.
+- The International page uses local preference key `mukul-international-language`.
+- The old site includes additional public/legal paths `/mukul/farm-records/privacy.html` and `/mukul/farm-records/source-register.html`, plus Knowledge quiz paths `/mukul/knowledge/quiz.html` and `/mukul/knowledge/crop-quizzes.html`.
+- Additional RegTech references were found in `fintech-intelligence-hub/digital-bank-readiness/index.html`, in addition to the previously listed homepage, Creations page and Digital Trade Finance page.
+- Historical visual-standard snapshots exist under `mukul/standards/visual-standard-2026-10-25/`. These are archival snapshots and should not be treated as active public routes or blindly deleted.
+
+## Live-domain verification limitation
+
+The available web page retrieval could not access the MUKUL domain or its proposed destination pages during this preparation pass. Therefore the candidate destination paths remain unverified. Do not create live redirect rules until direct HTTP status, final URL, canonical URL, page title/content equivalence, and mobile rendering are confirmed for every destination.
