@@ -15,7 +15,7 @@ const path = require('node:path');
   const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
   if(!response||!response.ok())throw new Error('Cleanup bridge failed to load: '+route);
   if(await page.locator('meta[name="robots"]').getAttribute('content')!=='noindex,nofollow')throw new Error('Cleanup page must be noindex: '+route);
-  await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('cleared'));
+  await page.waitForFunction(()=>{const s=document.querySelector('#status')?.textContent||'';return s.includes('cleared')||s.includes('পরিষ্কার করা হয়েছে')});
   const remaining=await page.evaluate(()=>['mukulFarmRecord','mukulQuizProgressV1','mukul-international-language'].filter(k=>localStorage.getItem(k)!==null));
   if(remaining.length)throw new Error('Legacy browser data remains: '+remaining.join(','));
   if(!(await page.locator('a[href="https://mukulagri.com/"]').count()))throw new Error('Independent MUKUL Agri link missing');
