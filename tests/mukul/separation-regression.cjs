@@ -29,6 +29,9 @@ for (const rel of ['mukul/knowledge/index.html','mukul/knowledge/quiz.html','muk
   assert.ok(!exists(rel), rel + ' should be retired from the public site');
 }
 for (const rel of ['mukul/farm-records/index.html','mukul/farm-records/privacy.html','mukul/farm-records/source-register.html','mukul/farm-records/service-worker.js']) assert.ok(exists(rel), rel + ' is required for legacy data access');
+for (const rel of ['mukul/farm-records/index.html','mukul/farm-records/privacy.html','mukul/farm-records/source-register.html']) {
+  assert.match(read(rel), /name="robots" content="noindex,nofollow"/i, rel + ' must not be indexed');
+}
 const farm = read('mukul/farm-records/index.html');
 assert.match(farm, /localStorage\.getItem\('mukulFarmRecord'\)/);
 assert.match(farm, /mukul-farm-record\.csv/);
