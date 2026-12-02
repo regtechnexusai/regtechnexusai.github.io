@@ -26,7 +26,6 @@
 - [PayScale 2026 Calculator](https://regtechnexusai.com/payscale-2026/): Compensation calculation tool.
 - [Derivatives Risk and Compliance](https://regtechnexusai.com/derivatives/): Derivatives risk, regulation and control-learning resources.
 - [Student Knowledge Hub](https://regtechnexusai.com/student/): Educational resources and student learning tools.
-- [MUKUL Agriculture Hub](https://regtechnexusai.com/mukul/): Bangladesh-focused agriculture information and farmer-support resources.
 
 ## How to interpret outputs
 
