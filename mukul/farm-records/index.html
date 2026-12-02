@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#176b45"><meta name="description" content="MUKUL — bilingual, local-first farm and soil-test records for Bangladesh. No disease diagnosis or fertilizer/pesticide dosage estimates.">
-<meta name="robots" content="index,follow"><link rel="canonical" href="https://regtechnexusai.com/mukul/farm-records/">
+<meta name="robots" content="noindex,nofollow">
 <meta property="og:title" content="MUKUL | Farm Records"><meta property="og:description" content="Keep farm and soil-test records on this device."><meta property="og:url" content="https://regtechnexusai.com/mukul/farm-records/">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/mukul-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
 <title>MUKUL (মুকুল) | Farm Records</title>
@@ -44,25 +44,21 @@
 @media(max-width:420px){.brand-logo{width:130px}.site-header .brand{max-width:45%}.header-inner{gap:8px}.header-actions .language-select{max-width:86px;font-size:11px}.footer-grid{grid-template-columns:1fr}}
 @media print{.site-header,.site-footer,.notice,.hero,.links,.foot,.status,.grid>section.panel,.grid>aside.panel>:not(.report-panel){display:none!important}.wrap{max-width:none;padding:0}.grid{display:block}.grid>aside.panel{display:block!important;box-shadow:none;border:0;padding:0}.report-panel{display:block!important;margin-top:0;border-top:0}.report-block{break-inside:avoid;background:white}}
 
+
+/* Temporary legacy export mode: preserve read/print/CSV access; disable further edits and deletion. */
+.legacy-export-only .grid>section.panel{display:none!important}
+.legacy-export-only #clear-form,.legacy-export-only #delete{display:none!important}
+.legacy-export-only .notice{display:block!important}
 </style>
 <link rel="stylesheet" href="/mukul/shared-shell.css?v=20261025-5">
 </head>
-<body>
+<body class="legacy-export-only">
 <a class="skip" href="#main">মূল অংশে যান / Skip to content</a>
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="/mukul/" aria-label="MUKUL Agriculture Hub home"><img class="brand-logo" src="/mukul/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub — Smarter Farming, Healthier Tomorrow" width="400" height="154" decoding="async"></a>
     <button class="menu-toggle" type="button" aria-label="Open menu" data-bn="মেনু খুলুন" data-en="Open menu" aria-expanded="false" aria-controls="main-nav">☰</button>
-    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-      <a href="/mukul/#mission" data-bn="আমাদের লক্ষ্য" data-en="Our mission">আমাদের লক্ষ্য</a>
-      <a href="/mukul/#platform" data-bn="প্ল্যাটফর্ম" data-en="Platform">প্ল্যাটফর্ম</a>
-      <a href="/mukul/#market" data-bn="বাজার" data-en="Market">বাজার</a>
-      <a href="/mukul/#knowledge" data-bn="জ্ঞান" data-en="Knowledge">জ্ঞান</a>
-      <a href="/mukul/knowledge/" data-bn="শেখার গাইড" data-en="Learning guides">শেখার গাইড</a>
-      <a href="/mukul/farm-records/" aria-current="page" data-bn="জমির রেকর্ড" data-en="Farm records">জমির রেকর্ড</a>
-      <a href="/mukul/#trade" data-bn="আন্তর্জাতিক বাণিজ্য" data-en="Global trade">আন্তর্জাতিক বাণিজ্য</a>
-      <a href="/mukul/#sources" data-bn="তথ্যসূত্র" data-en="Sources">তথ্যসূত্র</a>
-    </nav>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation"><a href="/mukul/farm-records/" aria-current="page">Farm Records export</a><a href="https://mukulagri.com/" target="_blank" rel="noopener noreferrer">MUKUL website</a></nav>
     <div class="header-actions">
       <label class="skip-link" for="language" data-bn="ভাষা নির্বাচন" data-en="Choose language">ভাষা নির্বাচন</label>
       <select id="language" class="language-select" aria-label="Choose language / ভাষা নির্বাচন"><option value="bn">বাংলা</option><option value="en">English</option></select>
@@ -70,7 +66,7 @@
   </div>
 </header>
 <main id="main" class="wrap">
-<div class="notice"><strong data-bn="নিরাপত্তা ও সীমা:" data-en="Safety and limitations:">নিরাপত্তা ও সীমা:</strong> <span data-bn="এটি প্রোটোটাইপ। রোগ নির্ণয় করে না এবং সার বা কীটনাশকের মাত্রা অনুমান করে না।" data-en="This is a prototype. It does not diagnose disease or estimate fertilizer/pesticide dosages.">এটি প্রোটোটাইপ। রোগ নির্ণয় করে না এবং সার বা কীটনাশকের মাত্রা অনুমান করে না।</span> <a href="privacy.html" data-bn="গোপনীয়তা পড়ুন" data-en="Read privacy notice">গোপনীয়তা পড়ুন</a></div>
+<div class="notice"><strong>Legacy export only:</strong> This page is retained temporarily so you can access records saved in this browser and download a CSV copy. Records are stored under this domain and will not automatically appear on mukulagri.com. Export your data before clearing browser data. New MUKUL services are available at <a href="https://mukulagri.com/" target="_blank" rel="noopener noreferrer">mukulagri.com</a>.</div>
 <section class="hero"><p class="small" data-bn="বাংলাদেশের কৃষকদের জন্য · বিনামূল্যের প্রাথমিক নমুনা" data-en="For farmers in Bangladesh · free initial prototype">বাংলাদেশের কৃষকদের জন্য · বিনামূল্যের প্রাথমিক নমুনা</p><h2 data-bn="আপনার জমির তথ্য এক জায়গায় রাখুন" data-en="Keep your farm records in one place">আপনার জমির তথ্য এক জায়গায় রাখুন</h2><p data-bn="জমি ও ফসলের তথ্য এবং পরীক্ষাগারের মাটির ফল নথিভুক্ত করুন। সারাংশ প্রিন্ট বা CSV হিসেবে রপ্তানি করুন।" data-en="Record farm details and laboratory soil-test results. Print a summary or export it as CSV.">জমি ও ফসলের তথ্য এবং পরীক্ষাগারের মাটির ফল নথিভুক্ত করুন। সারাংশ প্রিন্ট বা CSV হিসেবে রপ্তানি করুন।</p></section>
 <div class="grid"><section class="panel"><h3 data-bn="জমি ও ফসলের তথ্য" data-en="Farm and crop details">জমি ও ফসলের তথ্য</h3>
 <form id="farm-form"><div class="fields">
@@ -91,7 +87,7 @@
   <div class="footer-brand"><a class="footer-logo-link" href="/mukul/" aria-label="MUKUL Agriculture Hub home"><img class="footer-logo" src="/mukul/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub — Smarter Farming, Healthier Tomorrow" width="400" height="132"></a><p data-en="Agricultural knowledge, farm records and responsible decision support." data-bn="কৃষিজ্ঞান, জমির রেকর্ড এবং দায়িত্বশীল সিদ্ধান্ত সহায়তা।">Agricultural knowledge, farm records and responsible decision support.</p><p>Project initiative by <a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer"><strong>RegTech Nexus AI</strong></a></p></div>
   <div class="footer-col"><h3 data-en="Platform" data-bn="প্ল্যাটফর্ম">Platform</h3><a href="/mukul/#platform">Platform</a><a href="/mukul/#market">Market</a><a href="/mukul/farm-records/">Farm records</a><a href="/mukul/#trade">Global trade</a></div>
   <div class="footer-col"><h3 data-en="Principles" data-bn="নীতিমালা">Principles</h3><a href="/mukul/#sources">Trusted sources</a><a href="/mukul/farm-records/source-register.html">Source verification register</a><a href="/mukul/farm-records/privacy.html">Privacy and limitations</a></div>
-  <div class="footer-col"><h3 data-en="Knowledge" data-bn="জ্ঞান">Knowledge</h3><a href="/mukul/#knowledge">Knowledge hub</a><a href="/mukul/knowledge/">Learning guides</a><a href="/mukul/#mission">Our mission</a><a href="/mukul/#sources">Evidence and references</a></div>
+  <div class="footer-col"><h3 data-en="Knowledge" data-bn="জ্ঞান">Knowledge</h3><a href="/mukul/#knowledge">Knowledge hub</a><a href="/mukul/#mission">Our mission</a><a href="/mukul/#sources">Evidence and references</a></div>
   <div class="footer-col"><h3 data-en="Connect" data-bn="যোগাযোগ">Connect</h3><a href="mailto:info@regtechnexusai.com">Email the project team</a><a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer">RegTech Nexus AI ↗</a><p>Prototype. Not a substitute for professional agricultural advice.</p></div>
  </div>
  <div class="footer-bottom"><span>© <span id="year">2026</span> MUKUL · Project concept and prototype</span><span>Verify local guidance; this platform does not diagnose disease or prescribe input dosages.</span><span class="footer-legal-links"><a href="/mukul/farm-records/privacy.html">Privacy</a><a href="/mukul/farm-records/source-register.html">Source register</a><a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer">RegTech Nexus AI</a></span></div>
