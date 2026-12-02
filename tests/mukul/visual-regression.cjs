@@ -6,6 +6,7 @@ const path = require('node:path');
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 1365, height: 900 }, acceptDownloads: true, serviceWorkers: 'block' });
   const page = await context.newPage();
+  fs.mkdirSync(path.join(process.cwd(), 'artifacts'), { recursive: true });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   const base = 'http://127.0.0.1:4173';
