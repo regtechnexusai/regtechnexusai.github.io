@@ -47,7 +47,7 @@ jobs:
           done
           cat /tmp/mukul-server.log
           exit 1
-      - name: Check staged separation and Farm Records preservation
+      - name: Check staged separation and device-local legacy data cleanup
         run: node tests/mukul/separation-regression.cjs
       - name: Check bilingual UI and capture screenshots
         run: node tests/mukul/visual-regression.cjs
