@@ -5,35 +5,41 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#174c35">
+<meta http-equiv="Cache-Control" content="no-store">
 <title>MUKUL has moved | MUKUL Agriculture</title>
-<meta name="description" content="MUKUL Agriculture has moved to its independent website. Legacy Farm Records export remains temporarily available.">
 <style>
-:root{color-scheme:light;--green:#174c35;--green2:#246b49;--ink:#172820;--muted:#607168;--line:#dce6df;--soft:#f4f8f2}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f4f8f2,#fff 55%,#edf5e8);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
-main{width:min(100%,760px);background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(24px,5vw,48px);box-shadow:0 18px 50px #174c3512}
-.eyebrow{color:var(--green2);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
-h1{font-size:clamp(32px,6vw,48px);line-height:1.12;color:var(--green);margin:12px 0}
-p{color:var(--muted);margin:12px 0}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0}
-a.button{display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:800}
-a.secondary{background:#fff;color:var(--green);border:1px solid #b8cbbd}
-.notice{padding:16px;border-radius:14px;background:#fff8e8;border:1px solid #f0dfb2;color:#6a5731;font-size:14px;margin-top:22px}
-footer{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-a:focus-visible{outline:3px solid #d59b2a;outline-offset:3px}
+:root{color-scheme:light;--green:#174c35;--ink:#172820;--muted:#607168;--line:#dce6df}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#f4f8f2,#fff 55%,#edf5e8);font:16px/1.65 system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink)}
+main{width:min(100%,720px);padding:clamp(24px,5vw,48px);background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 50px #174c3512}
+h1{margin:10px 0;color:var(--green);font-size:clamp(30px,6vw,46px);line-height:1.15}
+p{color:var(--muted)}.status{padding:14px;border-radius:12px;background:#edf7ed;color:#174c35;font-weight:700}
+a{display:inline-block;margin-top:18px;padding:13px 18px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:800}
+small{display:block;margin-top:20px;color:var(--muted)}
 </style>
 </head>
 <body>
 <main>
-<div class="eyebrow">Independent website</div>
+<p><strong>MUKUL · MIGRATION</strong></p>
 <h1>MUKUL has moved</h1>
-<p lang="bn">মুকুল এখন নিজস্ব ওয়েবসাইটে স্থানান্তরিত হয়েছে। নতুন ওয়েবসাইটে প্রবেশ করুন।</p>
-<p>MUKUL Agriculture now operates independently. Visit the current website for its latest information and services.</p>
-<div class="actions">
-<a class="button" href="https://mukulagri.com/" target="_blank" rel="noopener noreferrer">Visit mukulagri.com</a>
-<a class="button secondary" href="/mukul/farm-records/">Access legacy Farm Records export</a>
-</div>
-<div class="notice"><strong>Legacy data notice:</strong> Farm Records created on this domain are stored in this browser and do not automatically transfer to mukulagri.com. The legacy export page is temporarily retained so you can review and download existing records as CSV. Do not clear this browser's site data before exporting.</div>
-<footer>RegTech Nexus AI and MUKUL are separate websites. This transition page is not part of the independent MUKUL application.</footer>
+<p>The legacy Farm Records prototype has been retired. This page removes its demo records, quiz progress and legacy cached files from this browser on this device.</p>
+<p class="status" id="status" role="status" aria-live="polite">Cleaning legacy demo data…</p>
+<a href="https://mukulagri.com/">Open MUKUL Agri</a>
+<small>Visit this page once on each device/browser to clear its local data. Any CSV/PDF files previously downloaded must be deleted separately.</small>
 </main>
+<script>
+(async()=>{
+ const keys=['mukulFarmRecord','mukulQuizProgressV1','mukul-international-language'];
+ for(const key of keys){try{localStorage.removeItem(key);sessionStorage.removeItem(key)}catch(e){}}
+ try{
+  const names=await caches.keys();
+  await Promise.all(names.filter(name=>name.startsWith('mukul-farm-records-')).map(name=>caches.delete(name)));
+ }catch(e){}
+ try{
+  const regs=await navigator.serviceWorker.getRegistrations();
+  await Promise.all(regs.filter(reg=>reg.scope.includes('/mukul/farm-records/')).map(reg=>reg.unregister()));
+ }catch(e){}
+ document.getElementById('status').textContent='Legacy MUKUL demo data and cache have been cleared from this browser.';
+})();
+</script>
 </body>
 </html>
