@@ -10,15 +10,19 @@ const regtechPages = ['index.html','creations/index.html','banking-learning/digi
 for (const rel of regtechPages) {
   const html = read(rel);
   assert.doesNotMatch(html, /href=["']\/mukul\//i, rel + ' still links to legacy MUKUL');
-  assert.doesNotMatch(html, /MUKUL Agriculture(?: Hub| Platform)?/i, rel + ' still advertises MUKUL as a RegTech-owned product');
+  if (rel !== 'creations/index.html') {
+    assert.doesNotMatch(html, /MUKUL Agriculture(?: Hub| Platform)?/i, rel + ' unexpectedly advertises the independent MUKUL brand');
+  }
 }
 assert.doesNotMatch(read('llms.txt'), /regtechnexusai\.com\/mukul\//i);
 assert.doesNotMatch(read('sitemap.xml'), /regtechnexusai\.com\/mukul\//i);
 const seo = JSON.parse(read('seo-config.json'));
 assert.ok(!Object.prototype.hasOwnProperty.call(seo.pages || {}, 'mukul/index.html'));
 const portfolio = read('creations/index.html');
-assert.equal((portfolio.match(/class="creation-card"/g) || []).length, 4);
-for (const title of ['RegTech Nexus AI','Travel To Know','AlfiQ GaaS','Digital Trade Finance Transformation']) assert.ok(portfolio.includes(title));
+assert.equal((portfolio.match(/class="creation-card"/g) || []).length, 5);
+for (const title of ['RegTech Nexus AI','Travel To Know','AlfiQ GaaS','Digital Trade Finance Transformation','MUKUL Agriculture Hub']) assert.ok(portfolio.includes(title));
+assert.match(portfolio, /href="https:\/\/mukulagri\.com\//i, 'MUKUL must link to its independent domain');
+assert.doesNotMatch(portfolio, /href=["']\/mukul\//i, 'Creation Page must not link to the retired legacy MUKUL app route');
 
 for (const rel of ['mukul/index.html','mukul/farm-records/index.html']) {
   const html = read(rel);
