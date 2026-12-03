@@ -254,25 +254,30 @@ async function handleApi(request, env, actor) {
     if (action === "verify") {
       if (current.payment_status !== "pending_verification") return json({error:"Only pending payments can be verified."},409);
       const start = now.slice(0,10), end = addMonthsClamped(start,current.term_months);
-      await env.DB.prepare(`UPDATE managed_subscriptions SET payment_status='verified',activation_status='provisioning_required',
-        verified_by=?,verified_at=?,subscription_start=?,subscription_end=?,updated_at=? WHERE id=?`)
+      const transition = await env.DB.prepare(`UPDATE managed_subscriptions SET payment_status='verified',activation_status='provisioning_required',
+        verified_by=?,verified_at=?,subscription_start=?,subscription_end=?,updated_at=?
+        WHERE id=? AND payment_status='pending_verification'`)
         .bind(actor,now,start,end,now,id).run();
+      if (!transition.meta?.changes) return json({error:"Payment status changed before verification completed. Refresh the register."},409);
       await audit(env.DB,id,actor,"payment_verified",reason||"Bank credit independently verified.");
     } else if (action === "reject") {
       if (current.payment_status !== "pending_verification") return json({error:"Only pending payments can be rejected."},409);
       if (!reason) return json({error:"A rejection reason is required."},400);
-      await env.DB.prepare("UPDATE managed_subscriptions SET payment_status='rejected',updated_at=? WHERE id=?").bind(now,id).run();
+      const transition = await env.DB.prepare("UPDATE managed_subscriptions SET payment_status='rejected',updated_at=? WHERE id=? AND payment_status='pending_verification'").bind(now,id).run();
+      if (!transition.meta?.changes) return json({error:"Payment status changed before rejection completed. Refresh the register."},409);
       await audit(env.DB,id,actor,"payment_rejected",reason);
     } else if (action === "provision") {
       if (current.payment_status !== "verified" || current.activation_status !== "provisioning_required")
         return json({error:"Only verified subscriptions awaiting provisioning can be marked provisioned."},409);
-      await env.DB.prepare(`UPDATE managed_subscriptions SET activation_status='provisioned',access_provisioned_by=?,
-        access_provisioned_at=?,updated_at=? WHERE id=?`).bind(actor,now,now,id).run();
+      const transition = await env.DB.prepare(`UPDATE managed_subscriptions SET activation_status='provisioned',access_provisioned_by=?,
+        access_provisioned_at=?,updated_at=? WHERE id=? AND payment_status='verified' AND activation_status='provisioning_required'`).bind(actor,now,now,id).run();
+      if (!transition.meta?.changes) return json({error:"Activation status changed before provisioning was recorded. Refresh the register."},409);
       await audit(env.DB,id,actor,"access_provisioned",reason||"Administrator confirmed access provisioning.");
     } else if (action === "reverse") {
       if (current.payment_status !== "verified") return json({error:"Only verified payments can be marked reversed."},409);
       if (!reason) return json({error:"A reversal reason is required."},400);
-      await env.DB.prepare("UPDATE managed_subscriptions SET payment_status='reversed',activation_status='suspended',updated_at=? WHERE id=?").bind(now,id).run();
+      const transition = await env.DB.prepare("UPDATE managed_subscriptions SET payment_status='reversed',activation_status='suspended',updated_at=? WHERE id=? AND payment_status='verified'").bind(now,id).run();
+      if (!transition.meta?.changes) return json({error:"Payment status changed before reversal completed. Refresh the register."},409);
       await audit(env.DB,id,actor,"payment_reversed",reason);
     }
     return json({success:true,id,action});
