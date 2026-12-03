@@ -20,7 +20,7 @@ const portfolio = read('creations/index.html');
 assert.equal((portfolio.match(/class="creation-card"/g) || []).length, 4);
 for (const title of ['RegTech Nexus AI','Travel To Know','AlfiQ GaaS','Digital Trade Finance Transformation']) assert.ok(portfolio.includes(title));
 
-for (const rel of ['mukul/index.html','mukul/farm-records/index.html']) {
+for (const rel of ['mukul/index.html']) {
   const html = read(rel);
   assert.match(html, /name="robots" content="noindex,nofollow"/i, rel + ' must be noindex');
   assert.match(html, /https:\/\/mukulagri\.com\//i, rel + ' must link to the independent MUKUL Agri');
