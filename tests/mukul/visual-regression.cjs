@@ -11,7 +11,7 @@ const path = require('node:path');
   localStorage.setItem('mukulQuizProgressV1','{"dummy":true}');
   localStorage.setItem('mukul-international-language','bn');
  });
- for(const route of ['/mukul/','/mukul/farm-records/']){
+ for(const route of ['/mukul/']){
   const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
   if(!response||!response.ok())throw new Error('Cleanup bridge failed to load: '+route);
   if(await page.locator('meta[name="robots"]').getAttribute('content')!=='noindex,nofollow')throw new Error('Cleanup page must be noindex: '+route);
@@ -26,5 +26,5 @@ const path = require('node:path');
  }
  if(errors.length)throw new Error('Browser errors: '+errors.join(';'));
  await browser.close();
- console.log('MUKUL retirement browser regression passed: both cleanup routes remove all legacy keys and render on mobile.');
+ console.log('MUKUL retirement browser regression passed: the single cleanup landing page removes legacy keys and renders on mobile; retired routes are absent.');
 })().catch(e=>{console.error(e);process.exit(1)});
