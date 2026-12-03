@@ -25,6 +25,8 @@ jobs:
       - name: Check Worker JavaScript syntax
         working-directory: payments/admin-worker
         run: npm test
+      - name: Test atomic subscription state transitions
+        run: python -m unittest discover -s payments/admin-worker/tests -v
       - name: Validate D1 migration with SQLite
         run: |
           python - <<'PY'
