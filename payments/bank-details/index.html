@@ -9,6 +9,23 @@
 <link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="/site-wide-shell.css?v=20261015-v1"><script src="/site-wide-shell.js?v=20261015-v1" defer></script>
 <style>
 :root{--ink:#102b49;--blue:#075ba9;--teal:#087f8c;--muted:#587087;--line:#d9e5ef}*{box-sizing:border-box}body{margin:0;background:#f5f9fc;color:var(--ink);font-family:Arial,sans-serif}.wrap{max-width:980px;margin:auto;padding:38px 20px 72px}.hero{padding:clamp(26px,5vw,48px);border:1px solid #d4e7ef;border-radius:24px;background:linear-gradient(130deg,#eaf4ff,#e6f6f3)}.eyebrow{font-size:12px;letter-spacing:.14em;font-weight:800;color:var(--blue)}h1{font-size:clamp(32px,5vw,48px);margin:12px 0;color:var(--ink)}.lead{color:#38546d;line-height:1.65;font-size:17px;max-width:760px}.panel{margin-top:20px;background:white;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 24px #163b5b0b}.tag{display:inline-block;padding:6px 10px;border-radius:99px;background:#eaf4ff;color:var(--blue);font-size:12px;font-weight:800}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}.summary div{padding:14px;border-radius:12px;background:#f4f8fc}.summary small{display:block;color:var(--muted);margin-bottom:5px}.summary strong{font-size:17px;overflow-wrap:anywhere}.bank-table{width:100%;border-collapse:collapse;margin-top:14px}.bank-table th,.bank-table td{padding:14px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}.bank-table th{width:34%;color:#38546d;font-weight:700}.bank-table td{font-weight:700;overflow-wrap:anywhere}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.btn{display:inline-block;padding:12px 17px;border-radius:10px;background:var(--blue);color:white;text-decoration:none;font-weight:800;border:0;cursor:pointer}.btn.alt{background:white;color:var(--blue);border:1px solid var(--blue)}.notice{border-left:4px solid #d18a24;background:#fff8e9;padding:18px 20px;border-radius:10px;color:#664b1d;line-height:1.65}.muted{color:var(--muted);line-height:1.65}.back{display:inline-block;color:var(--blue);font-weight:700;text-decoration:none;margin-bottom:16px}.foot{font-size:13px;color:var(--muted);line-height:1.6;margin-top:24px}@media(max-width:600px){.wrap{padding:22px 14px 52px}.panel{padding:18px}.bank-table th,.bank-table td{padding:12px 7px;font-size:14px}.bank-table th{width:39%}}
+
+/* Payment-page exception: this pale hero must not inherit the global dark-hero typography. */
+body:not(.homepage-redesign) main.wrap > .hero h1{
+ color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;
+ font-family:Arial,sans-serif!important;font-size:clamp(32px,5vw,48px)!important;
+ line-height:1.12!important;letter-spacing:normal!important;max-width:100%!important;
+ margin:12px 0!important;text-shadow:none!important;overflow-wrap:normal;
+}
+body:not(.homepage-redesign) main.wrap > .hero p.lead{
+ color:#38546d!important;-webkit-text-fill-color:#38546d!important;
+ font-size:17px!important;line-height:1.65!important;max-width:760px!important;
+ margin:0!important;opacity:1!important;
+}
+body:not(.homepage-redesign) main.wrap > .hero .eyebrow{
+ color:var(--blue)!important;-webkit-text-fill-color:var(--blue)!important;
+ margin-bottom:0!important;opacity:1!important;
+}
 </style>
 </head>
 <body><main class="wrap">
