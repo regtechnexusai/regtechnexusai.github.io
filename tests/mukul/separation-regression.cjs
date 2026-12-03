@@ -33,7 +33,10 @@ for (const rel of ['mukul/index.html','mukul/farm-records/index.html']) {
   assert.match(html, /getRegistrations\(\)/, rel + ' must unregister legacy service worker');
   assert.match(html, /mukul-farm-records-/, rel + ' must target only legacy cache');
 }
-for (const rel of ['mukul/farm-records/index.html','mukul/farm-records/privacy.html','mukul/farm-records/service-worker.js','mukul/farm-records/source-register.html','mukul/knowledge/index.html','mukul/knowledge/quiz.html','mukul/knowledge/crop-quizzes.html','mukul/international/index.html']) {
+// The farm-records index is intentionally retained as a noindex cleanup bridge
+// that clears device-local demo data and redirects users to mukulagri.com.
+// It is validated above and must not be included in the retired-route absence list.
+for (const rel of ['mukul/farm-records/privacy.html','mukul/farm-records/service-worker.js','mukul/farm-records/source-register.html','mukul/knowledge/index.html','mukul/knowledge/quiz.html','mukul/knowledge/crop-quizzes.html','mukul/international/index.html']) {
   assert.ok(!exists(rel), rel + ' should be retired');
 }
 console.log('MUKUL full-retirement static regression passed: old app routes removed and device-local cleanup bridge installed.');
