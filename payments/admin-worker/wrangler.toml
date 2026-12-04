@@ -17,3 +17,7 @@ binding = "DB"
 database_name = "regtech-pro-subscription-admin"
 database_id = "786bdb2b-9603-4f10-8bb0-80fa671f7e1b"
 migrations_dir = "migrations"
+
+[[previews.d1_databases]]
+binding = "DB"
+database_id = "786bdb2b-9603-4f10-8bb0-80fa671f7e1b"
