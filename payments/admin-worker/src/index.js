@@ -183,7 +183,7 @@ function addMonthsClamped(isoDate, months) {
   const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
   return new Date(Date.UTC(targetYear, targetMonth, Math.min(day, lastDay))).toISOString().slice(0, 10);
 }
-async function mutateWithAudit(db, mutation, id, actor, action, reason = null) {
+export async function mutateWithAudit(db, mutation, id, actor, action, reason = null) {
   // D1 batch executes both statements in one transaction. The audit INSERT is
   // conditional on the immediately preceding guarded UPDATE changing one row.
   // If the audit insert fails, D1 rolls back the mutation as well.
