@@ -1,50 +1,104 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
 import { mutateWithAudit } from "../src/index.js";
 
-function fakeDb(changes = 1, failBatch = false) {
-  const prepared = [];
+function sqliteD1({ rejectAudit = false } = {}) {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(`
+    CREATE TABLE managed_subscriptions (
+      id TEXT PRIMARY KEY,
+      payment_status TEXT NOT NULL
+    );
+    CREATE TABLE subscription_admin_audit (
+      id TEXT PRIMARY KEY,
+      subscription_id TEXT NOT NULL,
+      actor_email TEXT NOT NULL,
+      action TEXT NOT NULL,
+      reason TEXT,
+      CHECK (${rejectAudit ? "action <> 'payment_verified'" : "1 = 1"})
+    );
+    INSERT INTO managed_subscriptions (id, payment_status)
+    VALUES ('sub-1', 'pending_verification');
+  `);
   return {
-    prepared,
     prepare(sql) {
-      const statement = {
-        sql,
-        values: null,
-        bind(...values) { this.values = values; return this; }
+      let values = [];
+      return {
+        bind(...args) { values = args; return this; },
+        run() { return sqlite.prepare(sql).run(...values); },
+        first() { return sqlite.prepare(sql).get(...values); },
+        all() { return { results: sqlite.prepare(sql).all(...values) }; },
+        _execute() { return sqlite.prepare(sql).run(...values); }
       };
-      prepared.push(statement);
-      return statement;
     },
     async batch(statements) {
-      assert.equal(statements.length, 2);
-      if (failBatch) throw new Error("simulated audit insert failure");
-      return [{ meta: { changes } }, { meta: { changes: changes ? 1 : 0 } }];
-    }
+      sqlite.exec("BEGIN");
+      try {
+        const results = statements.map(statement => {
+          const result = statement._execute();
+          return { meta: { changes: Number(result.changes || 0) } };
+        });
+        sqlite.exec("COMMIT");
+        return results;
+      } catch (error) {
+        sqlite.exec("ROLLBACK");
+        throw error;
+      }
+    },
+    getSubscription() {
+      return sqlite.prepare("SELECT * FROM managed_subscriptions WHERE id='sub-1'").get();
+    },
+    getAuditCount() {
+      return sqlite.prepare("SELECT COUNT(*) AS count FROM subscription_admin_audit").get().count;
+    },
+    close() { sqlite.close(); }
   };
 }
 
-test("atomic transition batches guarded mutation and conditional audit insert", async () => {
-  const db = fakeDb(1);
-  const mutation = db.prepare("UPDATE managed_subscriptions SET payment_status=? WHERE id=?").bind("verified", "sub-1");
-  const committed = await mutateWithAudit(db, mutation, "sub-1", "owner@example.com", "payment_verified", "bank checked");
-  assert.equal(committed, true);
-  assert.match(db.prepared[1].sql, /INSERT INTO subscription_admin_audit/);
-  assert.match(db.prepared[1].sql, /SELECT \?,\?,\?,\?,\? WHERE changes\(\) = 1/);
-  assert.deepEqual(db.prepared[1].values.slice(1), ["sub-1", "owner@example.com", "payment_verified", "bank checked"]);
+test("commits the guarded state change and its audit event together", async () => {
+  const db = sqliteD1();
+  try {
+    const mutation = db.prepare(
+      "UPDATE managed_subscriptions SET payment_status=? WHERE id=? AND payment_status='pending_verification'"
+    ).bind("verified", "sub-1");
+    const committed = await mutateWithAudit(db, mutation, "sub-1", "owner@example.com", "payment_verified", "bank checked");
+    assert.equal(committed, true);
+    assert.equal(db.getSubscription().payment_status, "verified");
+    assert.equal(db.getAuditCount(), 1);
+  } finally {
+    db.close();
+  }
 });
 
-test("does not report a transition when guarded update changed no row", async () => {
-  const db = fakeDb(0);
-  const mutation = db.prepare("UPDATE managed_subscriptions SET payment_status=? WHERE id=?").bind("verified", "sub-1");
-  const committed = await mutateWithAudit(db, mutation, "sub-1", "owner@example.com", "payment_verified");
-  assert.equal(committed, false);
+test("does not create an audit event when the guarded update changes no row", async () => {
+  const db = sqliteD1();
+  try {
+    const mutation = db.prepare(
+      "UPDATE managed_subscriptions SET payment_status=? WHERE id=? AND payment_status='already_changed'"
+    ).bind("verified", "sub-1");
+    const committed = await mutateWithAudit(db, mutation, "sub-1", "owner@example.com", "payment_verified");
+    assert.equal(committed, false);
+    assert.equal(db.getSubscription().payment_status, "pending_verification");
+    assert.equal(db.getAuditCount(), 0);
+  } finally {
+    db.close();
+  }
 });
 
-test("propagates batch failure so caller cannot report success without audit", async () => {
-  const db = fakeDb(1, true);
-  const mutation = db.prepare("UPDATE managed_subscriptions SET payment_status=? WHERE id=?").bind("verified", "sub-1");
-  await assert.rejects(
-    mutateWithAudit(db, mutation, "sub-1", "owner@example.com", "payment_verified"),
-    /simulated audit insert failure/
-  );
+test("rolls back the state mutation if the audit insert fails", async () => {
+  const db = sqliteD1({ rejectAudit: true });
+  try {
+    const mutation = db.prepare(
+      "UPDATE managed_subscriptions SET payment_status=? WHERE id=? AND payment_status='pending_verification'"
+    ).bind("verified", "sub-1");
+    await assert.rejects(
+      mutateWithAudit(db, mutation, "sub-1", "owner@example.com", "payment_verified"),
+      /constraint failed/i
+    );
+    assert.equal(db.getSubscription().payment_status, "pending_verification");
+    assert.equal(db.getAuditCount(), 0);
+  } finally {
+    db.close();
+  }
 });
