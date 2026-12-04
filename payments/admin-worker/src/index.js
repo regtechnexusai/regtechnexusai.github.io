@@ -258,7 +258,7 @@ async function handleApi(request, env, actor) {
     const name = cleanString(body.customer_name,120), email = cleanString(body.customer_email,254).toLowerCase();
     const institution = cleanString(body.institution_name,180), product = cleanString(body.product_key,30);
     const tier = cleanString(body.plan_tier,20), months = Number(body.term_months), note = cleanString(body.note,500);
-    if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !PRODUCTS[product] ||
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !PRODUCTS[product] ||
         !["pro","enterprise"].includes(tier) || ![6,12].includes(months))
       return json({error:"Enter a valid customer, email, product, plan and 6- or 12-month term."},400);
     const id = crypto.randomUUID();
@@ -270,7 +270,7 @@ async function handleApi(request, env, actor) {
     ]);
     return json({success:true,id,status:"pending"},201);
   }
-  const accessMatch = path.match(/^\\/api\\/access-requests\\/([0-9a-f-]+)\\/(approve|reject|revoke)$/i);
+  const accessMatch = path.match(/^\/api\/access-requests\/([0-9a-f-]+)\/(approve|reject|revoke)$/i);
   if (request.method === "POST" && accessMatch) {
     const [,id,action] = accessMatch, body = await readBody(request), reason = cleanString(body.reason,500);
     const current = await env.DB.prepare("SELECT * FROM pro_access_requests WHERE id=?").bind(id).first();
