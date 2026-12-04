@@ -108,7 +108,7 @@ async function verifyGoogleIdToken(idToken, env, expectedNonce) {
 async function startLogin(request, env) {
   if (!configured(env)) return json({ error: "Owner authentication is not configured. Staging setup is incomplete." }, 503);
   const state = randomToken(32), nonce = randomToken(32), verifier = randomToken(48);
-  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   await env.DB.prepare("DELETE FROM admin_oauth_states WHERE created_at < datetime('now','-15 minutes')").run();
   await env.DB.prepare("INSERT INTO admin_oauth_states (state_hash,nonce,code_verifier) VALUES (?,?,?)")
     .bind(await sha256(state), nonce, verifier).run();
