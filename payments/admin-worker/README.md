@@ -113,3 +113,21 @@ Deployment requires a separate owner approval. Do not configure DNS, create a cu
 - No production deployment or production data.
 - Owner identity and Google OAuth client secret configuration remain pending.
 - This is a source-code implementation, not a live or production-ready service.
+
+
+## Manual Pro access approval (separate from payment)
+
+The administrator dashboard includes a **Manual Pro access approvals** register.
+An administrator can create a pending request for ICMS Toolkit Pro or MD/CEO
+KPI Calculator Pro, select Pro/Enterprise and a 6- or 12-month term, then
+approve, reject, or revoke the request. This workflow does not collect or
+require bank-transfer details and is stored separately from payment records.
+
+Apply migration `0003_manual_pro_access_approval.sql` to the **staging D1
+database first** before deploying the updated Worker. The dashboard uses the
+existing owner-authenticated session and CSRF protection.
+
+Important scope boundary: this records an administrator's access decision and
+term. It is not yet an authentication/entitlement enforcement layer for
+calculator assets hosted on public GitHub Pages. Do not describe approval as
+technical protection of public static files.
