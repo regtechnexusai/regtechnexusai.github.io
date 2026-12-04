@@ -52,6 +52,22 @@
 <p class="smallprint">Payment verification, rejection, reversal and provisioning actions are administrator-only and recorded in the audit log. Subscription end dates are calculated from the verification date, not the deposit screenshot date.</p>
 </section>
 </div>
+
+<section class="panel" style="margin-top:20px" id="manual-pro-approval">
+ <div class="toolbar"><div><h2 style="margin:0">Manual Pro access approvals</h2><p class="muted">Create an access request and approve or reject it directly. This register is separate from payment records.</p></div><button class="btn secondary" id="access-refresh" type="button">Refresh approvals</button></div>
+ <form id="access-form" class="row2" style="align-items:end">
+  <div class="field"><label for="access-name">Customer name *</label><input id="access-name" maxlength="120" required></div>
+  <div class="field"><label for="access-email">Customer email *</label><input id="access-email" type="email" maxlength="254" required></div>
+  <div class="field"><label for="access-institution">Institution (optional)</label><input id="access-institution" maxlength="180"></div>
+  <div class="field"><label for="access-product">Product *</label><select id="access-product"><option value="icms_pro">ICMS Toolkit Pro</option><option value="mdceo_pro">MD/CEO KPI Calculator Pro</option></select></div>
+  <div class="field"><label for="access-tier">Plan *</label><select id="access-tier"><option value="pro">Pro</option><option value="enterprise">Enterprise</option></select></div>
+  <div class="field"><label for="access-term">Term *</label><select id="access-term"><option value="6">6 months</option><option value="12">12 months</option></select></div>
+  <div class="field"><label for="access-note">Internal note (optional)</label><input id="access-note" maxlength="500"></div>
+  <div class="field"><button class="btn" type="submit">Create pending approval</button></div>
+ </form>
+ <div class="table-wrap"><table style="min-width:760px"><thead><tr><th>Customer / product</th><th>Plan</th><th>Status</th><th>Access term</th><th>Decision / actions</th></tr></thead><tbody id="access-records"><tr><td colspan="5" class="empty">Loading access requests…</td></tr></tbody></table></div>
+ <p class="smallprint">Approval records the administrator’s decision and access period. It does not by itself secure or unlock files hosted on public static pages.</p>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -102,6 +118,38 @@ $('records').addEventListener('click',async e=>{
  b.disabled=true;
  try{await api('/api/subscriptions/'+id+'/'+action,{method:'POST',body:JSON.stringify({reason})});msg('Action recorded: '+action.replaceAll('_',' '));await load();}catch(err){msg(err.message,'error');b.disabled=false;}
 });
+
+function accessProductName(k){return k==='icms_pro'?'ICMS Toolkit Pro':'MD/CEO KPI Calculator Pro';}
+async function loadAccess(){
+ try{
+  const data=await api('/api/access-requests');
+  const rows=data.requests||[];
+  $('access-records').innerHTML=rows.length?rows.map(r=>{
+   const actions=[];
+   if(r.status==='pending')actions.push('<button class="btn small" data-access-action="approve" data-id="'+r.id+'">Approve access</button>','<button class="btn danger small" data-access-action="reject" data-id="'+r.id+'">Reject</button>');
+   if(r.status==='approved')actions.push('<button class="btn danger small" data-access-action="revoke" data-id="'+r.id+'">Revoke access</button>');
+   return '<tr><td><strong>'+escapeHtml(r.customer_name)+'</strong><br>'+escapeHtml(r.customer_email)+'<br><span class="muted">'+escapeHtml(accessProductName(r.product_key))+(r.institution_name?' · '+escapeHtml(r.institution_name):'')+'</span></td><td>'+escapeHtml(r.plan_tier.toUpperCase())+'<br>'+r.term_months+' months</td><td><span class="status '+escapeHtml(r.status)+'">'+escapeHtml(r.status)+'</span></td><td>'+dateText(r.starts_at)+' – '+dateText(r.expires_at)+'</td><td><div class="actions">'+actions.join('')+'</div>'+(r.decision_note?'<small class="muted">'+escapeHtml(r.decision_note)+'</small>':'')+'</td></tr>';
+  }).join(''):'<tr><td colspan="5" class="empty">No manual Pro access requests yet.</td></tr>';
+ }catch(e){$('access-records').innerHTML='<tr><td colspan="5" class="empty">'+escapeHtml(e.message)+'</td></tr>';}
+}
+$('access-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const payload={customer_name:$('access-name').value,customer_email:$('access-email').value,institution_name:$('access-institution').value,product_key:$('access-product').value,plan_tier:$('access-tier').value,term_months:Number($('access-term').value),note:$('access-note').value};
+ try{await api('/api/access-requests',{method:'POST',body:JSON.stringify(payload)});msg('Manual Pro access request created. Review it below and approve when ready.');e.target.reset();await loadAccess();}
+ catch(err){msg(err.message,'error');}
+});
+$('access-records').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-access-action]');if(!b)return;
+ const action=b.dataset.accessAction,id=b.dataset.id;
+ const reason=window.prompt(action==='approve'?'Optional approval note:':action==='reject'?'Reason for rejecting this access request:':'Reason for revoking this access:');
+ if(reason===null)return;
+ if(action!=='approve'&&!reason.trim()){msg('A reason is required.','error');return;}
+ if(action==='approve'&&!window.confirm('Approve this customer’s Pro access for the selected term?'))return;
+ b.disabled=true;
+ try{await api('/api/access-requests/'+id+'/'+action,{method:'POST',body:JSON.stringify({reason})});msg('Pro access decision recorded: '+action+'.');await loadAccess();}
+ catch(err){msg(err.message,'error');b.disabled=false;}
+});
+$('access-refresh').addEventListener('click',loadAccess);
 $('logout').addEventListener('click',async()=>{try{await api('/auth/logout',{method:'POST',body:'{}'});}catch(e){}window.location.replace('/');});
 $('tier').addEventListener('change',updatePrice);$('term').addEventListener('change',updatePrice);
 $('search').addEventListener('input',render);$('filter').addEventListener('change',load);$('refresh').addEventListener('click',load);
@@ -110,6 +158,6 @@ $('csv').addEventListener('click',()=>{
  const csv=[cols.join(','),...records.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=url;a.download='regtech-pro-subscriptions.csv';a.click();URL.revokeObjectURL(url);
 });
-$('deposit-date').value=new Date().toISOString().slice(0,10);updatePrice();load();
+$('deposit-date').value=new Date().toISOString().slice(0,10);updatePrice();load();loadAccess();
 </script>
 </body></html>
