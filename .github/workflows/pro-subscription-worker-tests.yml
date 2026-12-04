@@ -1,0 +1,34 @@
+name: Pro subscription worker tests
+
+on:
+  pull_request:
+    paths:
+      - "payments/admin-worker/**"
+      - ".github/workflows/pro-subscription-worker-tests.yml"
+  push:
+    branches:
+      - "feat/pro-entitlement-staging-safety"
+    paths:
+      - "payments/admin-worker/**"
+      - ".github/workflows/pro-subscription-worker-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: payments/admin-worker
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check
+        run: npm run check
+      - name: Unit tests
+        run: npm test
