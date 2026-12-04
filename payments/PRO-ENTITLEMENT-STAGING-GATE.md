@@ -14,10 +14,12 @@ Existing subscription states in `managed_subscriptions`:
 ## Confirmed source-level gap
 The current subscription manager records and audits manual bank-transfer verification and provisioning acknowledgement. Its README explicitly states that marking a subscription provisioned does not technically unlock ICMS or MD/CEO features. The product pages link to their respective Pro information pages, but the inspected calculator entry points do not call an entitlement-validation service. Therefore the current workflow is administrative, not an enforced product access-control mechanism.
 
-## Additional audit-integrity finding
-In `payments/admin-worker/src/index.js`, subscription state changes and their audit inserts are separate D1 operations. For example, the payment verification, rejection, provisioning, and reversal handlers update `managed_subscriptions` and then call `audit(...)`. If the state update succeeds but the audit insert fails, the business state can change without its corresponding audit event. Creation has the same insert-then-audit failure window.
+## Audit-integrity remediation and validation boundary
+The feature branch now batches subscription creation with its audit insert, and batches verify/reject/provision/reverse state transitions with a conditional audit insert. The transition helper uses a guarded update and only inserts the audit event when the preceding update changed one row.
 
-Before using this manager for live financial operations, make each state transition and its audit event atomic (for example, a D1 batch/transaction pattern with guarded state transitions), and add failure-path tests proving that neither side can commit alone. This is a code-level reliability issue, not evidence that an audit record has already been lost.
+The Node test suite exercises the SQL statements against an in-memory SQLite database through a D1-shaped adapter. It verifies successful state-plus-audit commit, no audit event for a guarded no-op, and rollback of the state mutation when the audit insert violates a constraint.
+
+This is stronger SQL-level validation than a purely mocked response, but it is **not a live Cloudflare D1 test**. D1 batch semantics, deployed schema compatibility, and runtime behavior still require isolated staging verification.
 
 ## Blocking staging safety issue
 The committed `payments/admin-worker/wrangler.toml` currently points both the default D1 binding and `[previews.d1_databases]` binding to the production database ID `786bdb2b-9603-4f10-8bb0-80fa671f7e1b`.
@@ -45,8 +47,9 @@ A separate staging D1 database named `regtech-pro-subscription-admin-staging` wa
 - Production deployment, DNS changes, production secrets, and production D1 changes remain out of scope for this PR.
 
 ## Current validation
-- GitHub Actions run `47301883751` for this documentation-only PR completed successfully; its `static-regression` job passed.
-- No PR review threads or submitted reviews were present at the time of inspection.
-- The passing job does not validate runtime entitlement enforcement, Cloudflare configuration, payment processing, or browser end-to-end behavior.
+- GitHub Actions run [`47303720505`](https://github.com/regtechnexusai/regtechnexusai.github.io/actions/runs/47303720505) completed successfully after the SQLite-backed audit tests were added.
+- The workflow passed both `npm run check` and `npm test`.
+- The test suite validates the transaction logic using SQLite and a D1-shaped adapter; it does not validate Cloudflare's actual D1 service.
+- These passing checks do not validate runtime entitlement enforcement, Cloudflare configuration, payment processing, or browser end-to-end behavior.
 
 This document records verified integration gaps and release-safety gates. It does not claim that entitlement enforcement has been implemented or that any Worker has been deployed.
