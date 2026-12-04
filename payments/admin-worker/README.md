@@ -131,3 +131,8 @@ Important scope boundary: this records an administrator's access decision and
 term. It is not yet an authentication/entitlement enforcement layer for
 calculator assets hosted on public GitHub Pages. Do not describe approval as
 technical protection of public static files.
+
+
+## Preview bootstrap
+
+This branch exists only to trigger and validate the Cloudflare Workers Builds preview pipeline using the isolated Preview Base configuration. It makes no runtime-code, migration, production binding, DNS, or customer-access changes. Confirm the deployed preview uses the dedicated staging D1 database before any functional test.
