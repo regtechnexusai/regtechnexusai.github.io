@@ -315,9 +315,9 @@ async function submitPublicPayment(request, env) {
     const reference = cleanString(body.bank_transaction_reference, 100);
     const depositDate = cleanString(body.deposit_date, 10);
     const parsed = new Date(depositDate + "T00:00:00Z");
-    const validDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(depositDate) && !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0,10) === depositDate;
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(depositDate) && !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0,10) === depositDate;
     const amount = PRICES[tier + ":" + months];
-    if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !PRODUCTS[product] || !amount || !reference || !validDate)
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !PRODUCTS[product] || !amount || !reference || !validDate)
       return json({ error: "Please check your name, email, selected plan, deposit date and transaction reference." }, 400, cors);
     const id = crypto.randomUUID();
     const createRecord = env.DB.prepare(`INSERT INTO managed_subscriptions
