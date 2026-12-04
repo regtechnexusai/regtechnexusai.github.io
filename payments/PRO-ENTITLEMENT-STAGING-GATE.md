@@ -15,18 +15,25 @@ Existing subscription states in `managed_subscriptions`:
 The current subscription manager records and audits manual bank-transfer verification and provisioning acknowledgement. Its README explicitly states that marking a subscription provisioned does not technically unlock ICMS or MD/CEO features. The product pages link to their respective Pro information pages, but the inspected calculator entry points do not call an entitlement-validation service. Therefore the current workflow is administrative, not an enforced product access-control mechanism.
 
 ## Audit-integrity remediation and validation boundary
-The feature branch now batches subscription creation with its audit insert, and batches verify/reject/provision/reverse state transitions with a conditional audit insert. The transition helper uses a guarded update and only inserts the audit event when the preceding update changed one row.
+The feature branch batches subscription creation with its audit insert, and batches verify/reject/provision/reverse state transitions with a conditional audit insert. The transition helper uses a guarded update and only inserts the audit event when the preceding update changed one row.
 
 The Node test suite exercises the SQL statements against an in-memory SQLite database through a D1-shaped adapter. It verifies successful state-plus-audit commit, no audit event for a guarded no-op, and rollback of the state mutation when the audit insert violates a constraint.
 
-This is stronger SQL-level validation than a purely mocked response, but it is **not a live Cloudflare D1 test**. D1 batch semantics, deployed schema compatibility, and runtime behavior still require isolated staging verification.
+This is SQL-level validation, **not a live Cloudflare D1 test**. D1 batch semantics, deployed schema compatibility, and runtime behavior still require isolated staging verification.
 
-## Blocking staging safety issue
-The committed `payments/admin-worker/wrangler.toml` currently points both the default D1 binding and `[previews.d1_databases]` binding to the production database ID `786bdb2b-9603-4f10-8bb0-80fa671f7e1b`.
+## Staging database isolation — repository configuration
+The staging database identity has been supplied and is reflected in the feature-branch Wrangler configuration:
 
-A separate staging D1 database named `regtech-pro-subscription-admin-staging` was observed in the Cloudflare dashboard, but its complete database ID is not available in the repository source. A previous dashboard edit was cancelled rather than deployed. It is therefore not safe to deploy this configuration or run migrations against it until the staging binding is confirmed by its full ID.
+- Production database: `regtech-pro-subscription-admin`
+- Production D1 ID: `786bdb2b-9603-4f10-8bb0-80fa671f7e1b`
+- Staging database: `regtech-pro-subscription-admin-staging`
+- Staging D1 ID: `6280aed9-eaad-4454-b3e8-c6e4c5e79f4e`
 
-**Do not deploy this Worker or run Wrangler migrations with the current preview binding. Do not change the production D1 binding.**
+In `payments/admin-worker/wrangler.toml`, the default `[[d1_databases]]` binding remains mapped to the production ID, while `[[previews.d1_databases]]` maps to the staging ID. The Cloudflare dashboard screenshots supplied for this task show the Preview Base `DB` binding set to `regtech-pro-subscription-admin-staging`, with the corresponding staging ID displayed in the Wrangler configuration preview.
+
+This confirms the intended repository-side separation and the dashboard selection shown in the supplied screenshots. It does **not** independently prove that a Preview Worker has executed successfully against live D1.
+
+**Safety rule:** Do not run migrations or deploy using the default production binding. Any staging migration or smoke test must explicitly target the staging database ID above and must be verified before execution.
 
 ## Required implementation design
 1. Keep payment capture and manual bank-credit verification in the existing owner-only admin Worker.
@@ -38,18 +45,21 @@ A separate staging D1 database named `regtech-pro-subscription-admin-staging` wa
 7. Run full regression checks for the ICMS and MD/CEO pages and verify all unrelated pages remain unchanged.
 
 ## Release gates
-- Confirm the full staging D1 ID and staging-only binding.
-- Confirm that no staging configuration references production D1.
-- Apply migrations to staging only and verify schema/migration tracking.
+- Verify the saved Cloudflare Preview Base binding against the staging D1 ID.
+- Verify the staging Worker endpoint and its deployed version before testing.
+- Apply migrations to staging only; inspect migration tracking and schema before and after.
 - Configure staging-only OAuth values and secrets without committing secrets.
-- Deploy to the staging hostname only after the above checks.
+- Execute live D1 smoke tests for health/session and subscription read/write paths using disposable test records; confirm audit behavior and clean up test records.
 - Complete API and browser end-to-end tests before proposing production deployment.
 - Production deployment, DNS changes, production secrets, and production D1 changes remain out of scope for this PR.
 
 ## Current validation
-- GitHub Actions run [`47303720505`](https://github.com/regtechnexusai/regtechnexusai.github.io/actions/runs/47303720505) completed successfully after the SQLite-backed audit tests were added.
-- The workflow passed both `npm run check` and `npm test`.
-- The test suite validates the transaction logic using SQLite and a D1-shaped adapter; it does not validate Cloudflare's actual D1 service.
-- These passing checks do not validate runtime entitlement enforcement, Cloudflare configuration, payment processing, or browser end-to-end behavior.
+- GitHub Actions runs associated with PR head `54bd072014dacaf42264c653fa47a19ceb8ed185` completed successfully:
+  - [Pro subscription worker tests](https://github.com/regtechnexusai/regtechnexusai.github.io/actions/runs/47309011634)
+  - [Pro Subscription Manager Checks](https://github.com/regtechnexusai/regtechnexusai.github.io/actions/runs/47309011557)
+  - [Regulatory source and static regression checks](https://github.com/regtechnexusai/regtechnexusai.github.io/actions/runs/47309011443)
+  - [GaaS Worker Tests](https://github.com/regtechnexusai/regtechnexusai.github.io/actions/runs/47309011329)
+- The tests validate Worker syntax, local SQLite transaction behavior, migration SQL compatibility in the test harness, and the listed repository regression checks.
+- They do not validate Cloudflare's live D1 service, live Worker routing, OAuth configuration, payment processing, product-side entitlement enforcement, or browser end-to-end behavior.
 
-This document records verified integration gaps and release-safety gates. It does not claim that entitlement enforcement has been implemented or that any Worker has been deployed.
+This document records verified repository configuration and remaining release gates. It does not claim that live staging verification or entitlement enforcement has been completed, and it does not authorize production deployment.
