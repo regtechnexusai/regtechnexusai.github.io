@@ -249,6 +249,48 @@ async function handleApi(request, env, actor) {
       throw error;
     }
   }
+  if (request.method === "GET" && path === "/api/access-requests") {
+    const result = await env.DB.prepare("SELECT * FROM pro_access_requests ORDER BY created_at DESC LIMIT 500").all();
+    return json({ requests: result.results || [] });
+  }
+  if (request.method === "POST" && path === "/api/access-requests") {
+    const body = await readBody(request);
+    const name = cleanString(body.customer_name,120), email = cleanString(body.customer_email,254).toLowerCase();
+    const institution = cleanString(body.institution_name,180), product = cleanString(body.product_key,30);
+    const tier = cleanString(body.plan_tier,20), months = Number(body.term_months), note = cleanString(body.note,500);
+    if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !PRODUCTS[product] ||
+        !["pro","enterprise"].includes(tier) || ![6,12].includes(months))
+      return json({error:"Enter a valid customer, email, product, plan and 6- or 12-month term."},400);
+    const id = crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO pro_access_requests (id,customer_name,customer_email,institution_name,product_key,plan_tier,term_months,decision_note,created_by) VALUES (?,?,?,?,?,?,?,?,?)")
+        .bind(id,name,email,institution||null,product,tier,months,note||null,actor),
+      env.DB.prepare("INSERT INTO pro_access_audit (id,request_id,actor_email,action,reason) VALUES (?,?,?,?,?)")
+        .bind(crypto.randomUUID(),id,actor,"created",note||"Manual Pro access request created by administrator.")
+    ]);
+    return json({success:true,id,status:"pending"},201);
+  }
+  const accessMatch = path.match(/^\\/api\\/access-requests\\/([0-9a-f-]+)\\/(approve|reject|revoke)$/i);
+  if (request.method === "POST" && accessMatch) {
+    const [,id,action] = accessMatch, body = await readBody(request), reason = cleanString(body.reason,500);
+    const current = await env.DB.prepare("SELECT * FROM pro_access_requests WHERE id=?").bind(id).first();
+    if (!current) return json({error:"Pro access request not found."},404);
+    if (action === "approve" && current.status !== "pending") return json({error:"Only pending requests can be approved."},409);
+    if (action === "reject" && current.status !== "pending") return json({error:"Only pending requests can be rejected."},409);
+    if (action === "revoke" && current.status !== "approved") return json({error:"Only approved requests can be revoked."},409);
+    if (action !== "approve" && !reason) return json({error:"A reason is required."},400);
+    const now = new Date().toISOString(), today = now.slice(0,10);
+    const start = action === "approve" ? today : null;
+    const end = action === "approve" ? addMonthsClamped(today,current.term_months) : null;
+    const status = action === "approve" ? "approved" : action === "reject" ? "rejected" : "revoked";
+    const update = env.DB.prepare("UPDATE pro_access_requests SET status=?,starts_at=?,expires_at=?,decision_by=?,decision_at=?,decision_note=?,updated_at=? WHERE id=? AND status=?")
+      .bind(status,start,end,actor,now,reason||"Approved by administrator.",now,id,current.status);
+    const audit = env.DB.prepare("INSERT INTO pro_access_audit (id,request_id,actor_email,action,reason) VALUES (?,?,?,?,?)")
+      .bind(crypto.randomUUID(),id,actor,status,reason||"Administrator approved Pro access.");
+    const results = await env.DB.batch([update,audit]);
+    if (!results[0]?.meta?.changes) return json({error:"Request status changed; refresh and retry."},409);
+    return json({success:true,id,status,starts_at:start,expires_at:end});
+  }
   const auditMatch = path.match(/^\/api\/subscriptions\/([0-9a-f-]+)\/audit$/i);
   if (request.method === "GET" && auditMatch) {
     const events = await env.DB.prepare("SELECT actor_email,action,reason,created_at FROM subscription_admin_audit WHERE subscription_id=? ORDER BY created_at DESC")
