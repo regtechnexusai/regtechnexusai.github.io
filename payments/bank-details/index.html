@@ -55,6 +55,23 @@ body:not(.homepage-redesign) main.wrap > .hero .eyebrow{
 </tbody></table>
 <div class="actions"><button class="btn alt" type="button" id="copy-account">Copy account number</button><a class="btn" id="email-plan" href="mailto:info@regtechnexusai.com?subject=Pro%20subscription%20enquiry">Email subscription enquiry</a></div>
 </section>
+<section class="panel" id="payment-request">
+<span class="tag">CLIENT PAYMENT SUBMISSION</span>
+<h2>Submit your bank-transfer details</h2>
+<p class="muted">After transferring the exact amount, submit your transaction reference. Your request will appear in the administrator register as pending. This submission is not payment confirmation or Pro activation.</p>
+<form id="payment-request-form">
+<div class="summary">
+<div><small>Customer name *</small><input id="request-name" maxlength="120" required autocomplete="name"></div>
+<div><small>Email address *</small><input id="request-email" type="email" maxlength="254" required autocomplete="email"></div>
+<div><small>Institution (optional)</small><input id="request-institution" maxlength="180" autocomplete="organization"></div>
+<div><small>Deposit date *</small><input id="request-date" type="date" required></div>
+<div style="grid-column:1/-1"><small>Bank transaction reference *</small><input id="request-reference" maxlength="100" required autocomplete="off"></div>
+</div>
+<label style="position:absolute;left:-10000px" aria-hidden="true">Website <input id="request-website" tabindex="-1" autocomplete="off"></label>
+<p id="request-status" class="muted" role="status" aria-live="polite"></p>
+<button class="btn" id="submit-payment-request" type="submit">Submit payment details</button>
+</form>
+</section>
 <section class="panel">
 <h2>Payment and activation process</h2>
 <ol class="muted">
@@ -93,6 +110,30 @@ body:not(.homepage-redesign) main.wrap > .hero .eyebrow{
   const body=encodeURIComponent('Product: '+product+'\nTerm: '+term+'\nAmount: '+amount+'\nPayer / institution name: \nBank transaction reference: \n');
   email.href='mailto:info@regtechnexusai.com?subject='+subject+'&body='+body;
  }
+ document.getElementById('request-date').value=new Date().toISOString().slice(0,10);
+ document.getElementById('payment-request-form').addEventListener('submit',async function(e){
+  e.preventDefault();
+  const status=document.getElementById('request-status'),button=document.getElementById('submit-payment-request');
+  if(!valid){status.textContent='Please select a valid subscription plan before submitting.';return;}
+  const productKey=product.toLowerCase().includes('icms')?'icms_pro':product.toLowerCase().includes('md/ceo')?'mdceo_pro':'';
+  const tier=product.toLowerCase().includes('enterprise')?'enterprise':'pro';
+  const termMonths=term.startsWith('6')?6:term.startsWith('12')?12:0;
+  const payload={customer_name:document.getElementById('request-name').value,customer_email:document.getElementById('request-email').value,
+   institution_name:document.getElementById('request-institution').value,product_key:productKey,plan_tier:tier,term_months:termMonths,
+   deposit_date:document.getElementById('request-date').value,bank_transaction_reference:document.getElementById('request-reference').value,
+   website:document.getElementById('request-website').value};
+  button.disabled=true;status.textContent='Submitting securely…';
+  try{
+   const response=await fetch('https://subscription-admin-staging.regtechnexusai.com/public/payment-requests',{
+    method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),mode:'cors',cache:'no-store'
+   });
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'Submission failed ('+response.status+').');
+   status.textContent='Payment details submitted. Reference ID: '+data.id+'. Status: pending independent verification. No access is activated yet.';
+   this.reset();document.getElementById('request-date').value=new Date().toISOString().slice(0,10);
+  }catch(error){status.textContent=error.message+' You may contact info@regtechnexusai.com for assistance.';}
+  finally{button.disabled=false;}
+ });
  document.getElementById('copy-account').addEventListener('click',function(){
   const account='1021440169063';
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(account).then(()=>{this.textContent='Account number copied';}).catch(()=>{this.textContent='Copy unavailable';});}

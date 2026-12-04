@@ -294,11 +294,52 @@ async function handleApi(request, env, actor) {
   }
   return json({error:"Not found."},404);
 }
+async function submitPublicPayment(request, env) {
+  if (!env.DB) return json({ error: "Payment service is temporarily unavailable." }, 503);
+  const origin = request.headers.get("Origin") || "";
+  const allowedOrigins = new Set(["https://regtechnexusai.com", "https://www.regtechnexusai.com"]);
+  if (!allowedOrigins.has(origin)) return json({ error: "Origin not permitted." }, 403);
+  const cors = { "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS",
+    "access-control-allow-headers": "Content-Type", "access-control-max-age": "600", "vary": "Origin" };
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors);
+  try {
+    const body = await readBody(request);
+    if (cleanString(body.website, 200)) return json({ success: true, status: "received" }, 202, cors);
+    const name = cleanString(body.customer_name, 120);
+    const email = cleanString(body.customer_email, 254).toLowerCase();
+    const institution = cleanString(body.institution_name, 180);
+    const product = cleanString(body.product_key, 30);
+    const tier = cleanString(body.plan_tier, 20);
+    const months = Number(body.term_months);
+    const reference = cleanString(body.bank_transaction_reference, 100);
+    const depositDate = cleanString(body.deposit_date, 10);
+    const parsed = new Date(depositDate + "T00:00:00Z");
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(depositDate) && !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0,10) === depositDate;
+    const amount = PRICES[tier + ":" + months];
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !PRODUCTS[product] || !amount || !reference || !validDate)
+      return json({ error: "Please check your name, email, selected plan, deposit date and transaction reference." }, 400, cors);
+    const id = crypto.randomUUID();
+    const createRecord = env.DB.prepare(`INSERT INTO managed_subscriptions
+      (id,customer_name,customer_email,institution_name,product_key,plan_tier,term_months,amount_bdt,bank_transaction_reference,deposit_date,internal_notes,created_by)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,name,email,institution||null,product,tier,months,amount,reference,depositDate,null,"customer_portal");
+    const createAudit = env.DB.prepare(`INSERT INTO subscription_admin_audit
+      (id,subscription_id,actor_email,action,reason) VALUES (?,?,?,?,?)`)
+      .bind(crypto.randomUUID(),id,email,"created","Customer submitted bank-transfer payment request; pending independent verification.");
+    await env.DB.batch([createRecord, createAudit]);
+    return json({ success: true, id, status: "pending_verification", amount_bdt: amount }, 201, cors);
+  } catch (error) {
+    if (String(error).includes("UNIQUE")) return json({ error: "This transaction reference has already been submitted." }, 409, cors);
+    return json({ error: "Unable to submit payment request. Please try again or contact support." }, 400, cors);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), path = url.pathname;
     if (request.method !== "GET" && request.method !== "POST" && path.startsWith("/auth/"))
       return json({error:"Method not allowed."},405);
+    if (path === "/public/payment-requests" && (request.method === "POST" || request.method === "OPTIONS")) return submitPublicPayment(request,env);
     if (path === "/auth/login" && request.method === "GET") return startLogin(request,env);
     if (path === "/auth/callback" && request.method === "GET") return finishLogin(request,env);
     if (path === "/auth/logout" && request.method === "POST") {
