@@ -372,11 +372,11 @@ async function submitPublicPayment(request, env) {
 
   const id = crypto.randomUUID();
   try {
-    const createRecord = env.DB.prepare(\`INSERT INTO managed_subscriptions
+    const createRecord = env.DB.prepare(`INSERT INTO managed_subscriptions
       (id,customer_name,customer_email,institution_name,product_key,plan_tier,term_months,amount_bdt,bank_transaction_reference,deposit_date,internal_notes,created_by)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)\`).bind(id,name,email,institution||null,product,tier,months,amount,reference,depositDate,null,"customer_portal");
-    const createAudit = env.DB.prepare(\`INSERT INTO subscription_admin_audit
-      (id,subscription_id,actor_email,action,reason) VALUES (?,?,?,?,?)\`)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,name,email,institution||null,product,tier,months,amount,reference,depositDate,null,"customer_portal");
+    const createAudit = env.DB.prepare(`INSERT INTO subscription_admin_audit
+      (id,subscription_id,actor_email,action,reason) VALUES (?,?,?,?,?)`)
       .bind(crypto.randomUUID(),id,email,"created","Customer submitted bank-transfer payment request; pending independent verification.");
     await env.DB.batch([createRecord, createAudit]);
     return json({ success: true, id, status: "pending_verification", amount_bdt: amount }, 201, cors);
