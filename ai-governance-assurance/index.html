@@ -116,6 +116,48 @@
       html body.article-page footer#contact .footer-note,
       html body.article-page footer#contact>.legal{grid-column:1!important}
     }
+
+    /* Desktop header fit: keep the complete primary navigation on one line.
+       Switch to the existing accessible menu earlier on narrower screens. */
+    @media(min-width:1451px){
+      html body.article-page header.nav{
+        display:grid!important;
+        grid-template-columns:minmax(190px,220px) minmax(0,1fr) minmax(225px,250px)!important;
+        align-items:center!important;column-gap:clamp(12px,1.4vw,24px)!important;
+      }
+      html body.article-page header.nav>.brand img{
+        max-width:220px!important;max-height:62px!important;
+      }
+      html body.article-page header.nav>nav{
+        display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;
+        align-items:center!important;gap:clamp(7px,.72vw,13px)!important;
+        min-width:0!important;white-space:nowrap!important;
+      }
+      html body.article-page header.nav>nav a{
+        flex:0 0 auto!important;white-space:nowrap!important;
+        font-size:clamp(10.5px,.74vw,12.5px)!important;letter-spacing:-.015em!important;
+        padding:6px 0!important;
+      }
+      html body.article-page header.nav>.nav-cta{
+        justify-self:end!important;white-space:nowrap!important;
+        font-size:clamp(12px,.82vw,14px)!important;padding:11px 13px!important;
+      }
+      html body.article-page header.nav>.menu{display:none!important}
+    }
+    @media(min-width:1181px) and (max-width:1450px){
+      html body.article-page header.nav>.menu{display:block!important}
+      html body.article-page header.nav>nav{display:none!important}
+      html body.article-page header.nav>.nav-cta{display:none!important}
+      html body.article-page header.nav.open>nav{
+        display:flex!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;
+        z-index:1100!important;flex-direction:column!important;align-items:stretch!important;
+        gap:8px!important;max-height:calc(100vh - 100px)!important;overflow-y:auto!important;
+        padding:18px clamp(18px,4vw,64px)!important;background:#fff!important;
+        border-bottom:1px solid #dce5ef!important;box-shadow:0 12px 24px rgba(16,32,59,.10)!important;
+      }
+      html body.article-page header.nav.open>nav a{white-space:normal!important;padding:9px 0!important}
+    }
+
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Service","name":"AI Governance & Assurance","serviceType":"AI governance readiness, risk assessment and audit methodology support","provider":{"@type":"Organization","name":"RegTech Nexus AI","url":"https://regtechnexusai.com/"},"areaServed":"International","description":"Evidence-led AI governance and assurance readiness support for banks and regulated financial institutions. Engagement scope and validation evidence are agreed before work begins."}
