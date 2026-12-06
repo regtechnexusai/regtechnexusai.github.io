@@ -49,6 +49,73 @@
     .aga-disclosure{font-size:13px;color:#627384;line-height:1.75}
     @media(max-width:850px){.aga-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.aga-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:560px){.aga-grid,.aga-stats{grid-template-columns:1fr}.aga-hero{padding-top:48px}.aga-steps{grid-template-columns:1fr 1fr}.aga-btn{width:100%;box-sizing:border-box}}
+  
+    /* Page-scoped shell correction: this page only. */
+    html body.article-page header.nav{
+      display:flex!important;flex-direction:row!important;align-items:center!important;
+      justify-content:space-between!important;gap:clamp(14px,2vw,30px)!important;
+      width:100%!important;min-height:82px!important;height:auto!important;
+      padding:10px clamp(18px,4vw,64px)!important;margin:0!important;
+      position:sticky!important;top:0!important;z-index:1000!important;
+      background:rgba(255,255,255,.97)!important;border:0!important;
+      border-bottom:1px solid #dce5ef!important;box-shadow:0 3px 14px rgba(16,32,59,.06)!important;
+      box-sizing:border-box!important;
+    }
+    html body.article-page header.nav>.brand{display:flex!important;align-items:center!important;flex:0 0 auto!important;margin:0!important}
+    html body.article-page header.nav>.brand img{display:block!important;width:auto!important;max-width:min(220px,22vw)!important;height:auto!important;max-height:62px!important;object-fit:contain!important}
+    html body.article-page header.nav>nav{
+      display:flex!important;position:static!important;flex:1 1 auto!important;
+      align-items:center!important;justify-content:flex-end!important;flex-direction:row!important;
+      flex-wrap:wrap!important;gap:clamp(12px,1.5vw,24px)!important;
+      width:auto!important;max-width:none!important;margin:0!important;padding:0!important;
+      background:transparent!important;border:0!important;box-shadow:none!important;
+    }
+    html body.article-page header.nav>nav a{white-space:nowrap!important;font-size:clamp(12px,.9vw,14px)!important;font-weight:650!important;color:#10203b!important;padding:7px 0!important}
+    html body.article-page header.nav>.nav-cta{
+      display:inline-flex!important;position:static!important;flex:0 0 auto!important;
+      margin:0!important;padding:11px 15px!important;white-space:nowrap!important;
+      border-radius:8px!important;background:#10203b!important;color:#fff!important;
+    }
+    html body.article-page header.nav>.menu{display:none!important;position:static!important;margin:0 0 0 auto!important}
+    html body.article-page footer#contact{
+      display:grid!important;grid-template-columns:minmax(220px,1.35fr) repeat(2,minmax(0,1fr))!important;
+      align-items:start!important;gap:28px!important;width:100%!important;max-width:none!important;
+      margin:0!important;padding:clamp(34px,5vw,62px) clamp(20px,5vw,72px) 26px!important;
+      background:#102d4b!important;color:#eaf1f7!important;border-top:4px solid #168b91!important;
+      box-sizing:border-box!important;
+    }
+    html body.article-page footer#contact>.footer-brand,
+    html body.article-page footer#contact>div:not(.footer-brand):not(.legal){min-width:0!important}
+    html body.article-page footer#contact .footer-brand .brand{display:inline-flex!important;align-items:center!important;background:#fff!important;padding:3px!important}
+    html body.article-page footer#contact .footer-brand .brand-logo{display:block!important;width:auto!important;max-width:min(230px,100%)!important;height:auto!important;max-height:70px!important;object-fit:contain!important}
+    html body.article-page footer#contact>div:not(.footer-brand):not(.legal){display:flex!important;flex-direction:column!important;gap:13px!important}
+    html body.article-page footer#contact .footer-note,
+    html body.article-page footer#contact>.legal{grid-column:1/-1!important;width:100%!important;max-width:none!important;min-width:0!important}
+    html body.article-page footer#contact .footer-note{margin:0!important;padding-top:18px!important;border-top:1px solid #436079!important;color:#c5d4e1!important}
+    html body.article-page footer#contact>.legal{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:18px!important;margin:0!important;padding-top:16px!important;border-top:1px solid #436079!important}
+    html body.article-page footer#contact a{color:#e0edf8!important}
+    html body.article-page footer#contact a:hover{color:#70d5df!important}
+    html body.article-page .rt-back-home{position:static!important;display:flex!important;width:max-content!important;max-width:calc(100% - 32px)!important;margin:18px 16px 24px auto!important;transform:none!important}
+    @media(max-width:1180px){
+      html body.article-page header.nav{gap:14px!important}
+      html body.article-page header.nav>.menu{display:block!important}
+      html body.article-page header.nav>nav{display:none!important}
+      html body.article-page header.nav.open>nav{
+        display:flex!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;
+        z-index:1100!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;
+        max-height:calc(100vh - 100px)!important;overflow-y:auto!important;padding:18px clamp(18px,4vw,64px)!important;
+        background:#fff!important;border-bottom:1px solid #dce5ef!important;box-shadow:0 12px 24px rgba(16,32,59,.10)!important;
+      }
+      html body.article-page header.nav>nav a{white-space:normal!important;padding:9px 0!important}
+      html body.article-page header.nav>.nav-cta{display:none!important}
+    }
+    @media(max-width:700px){
+      html body.article-page header.nav{min-height:70px!important;padding:8px 16px!important}
+      html body.article-page header.nav>.brand img{max-width:min(190px,55vw)!important;max-height:54px!important}
+      html body.article-page footer#contact{grid-template-columns:1fr!important;gap:24px!important;padding:30px 20px 24px!important}
+      html body.article-page footer#contact .footer-note,
+      html body.article-page footer#contact>.legal{grid-column:1!important}
+    }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Service","name":"AI Governance & Assurance","serviceType":"AI governance readiness, risk assessment and audit methodology support","provider":{"@type":"Organization","name":"RegTech Nexus AI","url":"https://regtechnexusai.com/"},"areaServed":"International","description":"Evidence-led AI governance and assurance readiness support for banks and regulated financial institutions. Engagement scope and validation evidence are agreed before work begins."}
