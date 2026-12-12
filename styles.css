@@ -3922,3 +3922,66 @@ html body footer :is(a,button):focus-visible{
 .icms-page .icms-dark-section .icms-oversight-strip span{
   color:#435b70;
 }
+
+
+/* Cryptocurrency risk article: reliable mobile typography and paragraph alignment. */
+body.insights-page #cryptocurrency-risks-central-banks-2027 .crcb{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+body.insights-page #cryptocurrency-risks-central-banks-2027 .crcb section p{
+  text-align:justify !important;
+  text-align-last:start;
+  hyphens:auto;
+  overflow-wrap:break-word;
+}
+@media(max-width:600px){
+  body.insights-page #cryptocurrency-risks-central-banks-2027.crcb-embedded{
+    width:100%;
+    max-width:100%;
+    margin:16px auto 32px;
+    padding:0 12px;
+    box-sizing:border-box;
+  }
+  body.insights-page #cryptocurrency-risks-central-banks-2027 .crcb{
+    font-size:16px;
+    line-height:1.68;
+  }
+  body.insights-page #cryptocurrency-risks-central-banks-2027 .crcb-hero{
+    width:100%;
+    padding:20px 16px;
+    box-sizing:border-box;
+    border-radius:16px;
+  }
+  body.insights-page #cryptocurrency-risks-central-banks-2027 .crcb h1{
+    font-size:clamp(1.8rem,7vw,2.35rem);
+    line-height:1.12;
+    overflow-wrap:anywhere;
+  }
+  body.insights-page #cryptocurrency-risks-central-banks-2027 .crcb .subtitle{
+    font-size:1rem;
+    line-height:1.55;
+  }
+  body.insights-page #cryptocurrency-risks-central-banks-2027 .crcb .meta{
+    font-size:.82rem;
+    line-height:1.55;
+  }
+  body.insights-page #cryptocurrency-risks-central-banks-2027 .crcb section{
+    margin-top:18px;
+    padding:15px 13px;
+    min-width:0;
+    box-sizing:border-box;
+  }
+  body.insights-page #cryptocurrency-risks-central-banks-2027 .crcb section p{
+    font-size:15px;
+    line-height:1.7;
+    text-align:justify !important;
+    text-align-last:start;
+  }
+  body.insights-page #cryptocurrency-risks-central-banks-2027 .crcb .table-wrap{
+    max-width:100%;
+    overflow-x:auto;
+  }
+}
