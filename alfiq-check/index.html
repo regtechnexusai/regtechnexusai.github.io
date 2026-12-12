@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A free, browser-based 10-question self-assessment of workplace AI use, data protection and third-party vendor risk. Powered by AlfiQ.">
+<meta name="theme-color" content="#0956a8">
+<link rel="canonical" href="https://regtechnexusai.com/alfiq-check/">
+<title>AI &amp; Vendor Risk Readiness Check | Powered by AlfiQ</title>
+<style>
+:root{--navy:#102b49;--blue:#0956a8;--teal:#138b83;--green:#2d8065;--ink:#20364a;--muted:#607487;--line:#dce6ed;--paper:#f4f8fb;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.wrap{width:min(1080px,calc(100% - 32px));margin:28px auto 64px}
+.hero{padding:clamp(25px,5vw,48px);border-radius:22px;background:linear-gradient(118deg,#102b49 0%,#0956a8 62%,#138b83 100%);color:#fff;box-shadow:0 14px 36px rgba(16,43,73,.13)}
+.eyebrow{font-size:.76rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#bdebe3}
+.hero h1{max-width:800px;margin:10px 0 12px;font-size:clamp(2rem,5vw,3.25rem);line-height:1.08;letter-spacing:-.035em}
+.hero p{max-width:780px;margin:0;color:#e9f3f8;font-size:1.05rem}
+.powered{display:inline-block;margin-top:18px;padding:5px 12px;border:1px solid rgba(255,255,255,.55);border-radius:999px;font-size:.83rem;font-weight:700}
+.privacy{margin:16px 0 0;padding:12px 15px;border:1px solid #b9dcd4;border-radius:12px;background:#edf8f4;color:#245b4e;font-size:.9rem}
+.intro{margin:24px 0;color:var(--muted)}
+.section-title{margin:30px 0 8px;color:var(--navy);font-size:1.45rem}
+.progress-wrap{height:8px;margin:15px 0 22px;border-radius:99px;background:#e1eaf0;overflow:hidden}
+.progress{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));transition:width .2s}
+.question{margin:14px 0;padding:19px;background:var(--white);border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 16px rgba(16,43,73,.035)}
+.question legend{width:100%;padding:0;color:var(--navy);font-weight:750}
+.qnum{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;margin-right:8px;border-radius:50%;background:#eaf3fa;color:var(--blue);font-size:.82rem}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.answer{position:relative;display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 12px;border:1px solid #d3e0e8;border-radius:10px;background:#fbfdfe;cursor:pointer;font-size:.91rem}
+.answer:has(input:checked){border-color:var(--blue);background:#edf5fc;box-shadow:0 0 0 2px rgba(9,86,168,.08)}
+.answer input{accent-color:var(--blue);flex:0 0 auto}
+.answer:focus-within{outline:3px solid rgba(19,139,131,.22);outline-offset:2px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
+button,.link-button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 18px;border:0;border-radius:9px;background:var(--blue);color:#fff;font:700  .95rem system-ui;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary,.link-button.secondary{background:#eaf1f6;color:var(--navy);border:1px solid var(--line)}
+button:focus-visible,a:focus-visible{outline:3px solid #65c6bd;outline-offset:3px}
+.small{font-size:.87rem;color:var(--muted)}
+#results{display:none;margin-top:34px}
+.result-head{padding:24px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.scoreline{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.score{font-size:clamp(2.5rem,7vw,4rem);font-weight:850;line-height:1;color:var(--blue);letter-spacing:-.05em}
+.score small{font-size:1rem;color:var(--muted);letter-spacing:0}
+.band{display:inline-block;margin:10px 0 4px;padding:5px 11px;border-radius:999px;background:#edf4f8;color:var(--navy);font-weight:800;font-size:.82rem}
+.result-head p{margin:8px 0 0;color:var(--muted)}
+.fix-list{margin:12px 0 0;padding-left:22px}
+.fix-list li{margin:10px 0;padding-left:4px}
+.fix-list strong{color:var(--navy)}
+.offer-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px}
+.offer{padding:20px;border:1px solid var(--line);border-radius:15px;background:#fff}
+.offer h3{margin:0 0 8px;color:var(--navy)}
+.offer p{margin:7px 0;color:var(--muted)}
+.price{font-weight:800;color:var(--green)}
+.offer .link-button{margin-top:8px}
+.gaas-line{margin:18px 0;padding:15px 17px;border:1px solid #c8dfe0;border-radius:12px;background:#f0f8f7;color:#315b5b}
+.disclaimer{margin-top:22px;padding:15px;border-left:4px solid #9db7c8;background:#f0f4f7;color:#536579;font-size:.88rem}
+.print-meta{display:none}
+footer.page-foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+@media(max-width:700px){.wrap{width:min(100% - 22px,1080px);margin:14px auto 48px}.hero{border-radius:16px;padding:24px 19px}.answers{grid-template-columns:1fr}.answer{min-height:44px}.offer-grid{grid-template-columns:1fr}.question{padding:16px}.scoreline{gap:12px}}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;color:#111;font-size:10pt}
+  .wrap{width:100%;margin:0}
+  .hero{padding:14px 18px;background:#fff!important;color:#102b49!important;border:1px solid #9aaab5;box-shadow:none}
+  .hero p,.eyebrow{color:#304a60!important}
+  .powered{border-color:#8296a5;color:#102b49}
+  .privacy,.intro,#assessment,.screen-actions,.offer-grid,.gaas-line,.page-foot,.rt-shell-header,.rt-shell-footer,.rt-back-home{display:none!important}
+  #results{display:block!important;margin-top:14px}
+  .result-head,.offer{box-shadow:none;break-inside:avoid}
+  .print-meta{display:block;margin:10px 0;color:#4b5964}
+  .fix-list li{break-inside:avoid}
+  a{color:#102b49;text-decoration:none}
+  .disclaimer{font-size:9pt}
+}
+</style>
+<script src="/site-wide-shell.js?v=20261126-home-mobile-overflow-footer-brand-v1" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="eyebrow">Free organisational self-assessment</div>
+    <h1 id="page-title">AI &amp; Vendor Risk Readiness Check</h1>
+    <p>A practical 3-minute diagnostic for banks, fintechs, software vendors and growing teams. Receive an instant readiness score and a prioritised list of improvement actions—without entering confidential information.</p>
+    <span class="powered">Powered by AlfiQ · RegTech Nexus AI</span>
+  </section>
+  <p class="privacy"><strong>Privacy by design:</strong> Your answers are scored in this browser and are not submitted to RegTech Nexus AI or an external AI service. Do not enter customer, employee or confidential company information. Standard site-level page-visit analytics may apply; assessment answers are not included.</p>
+  <p class="intro">Select the answer that best reflects the control currently operating in your organisation. “Yes” should mean the control is documented and implemented—not simply planned.</p>
+  <section id="assessment" aria-labelledby="assessment-title">
+    <h2 class="section-title" id="assessment-title">Section 1 — Workplace AI Safety &amp; Data Protection</h2>
+    <p class="small">Maximum 50 points</p>
+    <div class="progress-wrap" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressbar"><div class="progress" id="progress"></div></div>
+    <form id="quiz" novalidate>
+      <div id="questions-a"></div>
+      <h2 class="section-title">Section 2 — Vendor, Partner &amp; Regulatory Readiness</h2>
+      <p class="small">Maximum 50 points</p>
+      <div id="questions-b"></div>
+      <div class="actions">
+        <button type="submit" id="calculate" disabled>Calculate my readiness score</button>
+        <button type="reset" class="secondary">Reset answers</button>
+      </div>
+      <p class="small" id="completion-note" aria-live="polite">Answered 0 of 10 questions. Complete all questions to calculate your score.</p>
+    </form>
+  </section>
+  <section id="results" aria-labelledby="result-title" aria-live="polite">
+    <h2 class="section-title" id="result-title">Your readiness result</h2>
+    <div class="result-head">
+      <div class="scoreline"><div class="score"><span id="score">0</span><small> / 100</small></div><div><div class="band" id="band"></div><div id="band-copy"></div></div></div>
+      <p id="result-summary"></p>
+      <div class="print-meta" id="print-meta"></div>
+    </div>
+    <h2 class="section-title">Your top priority fixes</h2>
+    <p class="small">The actions below correspond to questions answered “Partially / informally done” or “No / Not sure”. Prioritise based on your organisation's risk profile and applicable obligations.</p>
+    <ol class="fix-list" id="fixes"></ol>
+    <h2 class="section-title">Your recorded responses</h2><ol class="fix-list" id="answer-record"></ol>
+    <div class="screen-actions actions">
+      <button type="button" id="print-report">Print / Save PDF Summary</button>
+      <button type="button" class="secondary" id="revise">Review my answers</button>
+    </div>
+    <div class="offer-grid">
+      <article class="offer">
+        <h3>AlfiQ Policy &amp; Vendor Starter Pack</h3>
+        <p>Five editable implementation templates covering AI acceptable use, data safety, vendor due diligence, compliance gaps and incident response.</p>
+        <p class="price">Proposed price: ৳4,500 / US$49</p>
+        <p class="small">Request availability, contents and delivery details. The pack is not represented as a completed or downloadable product until supplied.</p>
+        <a class="link-button" href="mailto:info@regtechnexusai.com?subject=AlfiQ%20Policy%20%26%20Vendor%20Starter%20Pack%20Enquiry">Enquire by email</a>
+      </article>
+      <article class="offer">
+        <h3>Advisory &amp; Team Workshop</h3>
+        <p>Request a 15-minute preliminary gap discussion or a 90-minute staff workshop on safe AI use, data protection and vendor risk.</p>
+        <p class="small">Scope, availability and fees will be confirmed before any engagement.</p>
+        <a class="link-button secondary" href="mailto:info@regtechnexusai.com?subject=AlfiQ%20AI%20Governance%20Workshop%20or%20Gap%20Review">Request a discussion</a>
+      </article>
+    </div>
+    <p class="gaas-line"><strong>Need organisation-wide tracking or multi-team assessments?</strong> <a href="mailto:info@regtechnexusai.com?subject=AlfiQ%20GaaS%20Pilot%20Interest">Request an AlfiQ GaaS pilot discussion.</a> Enterprise functionality is subject to validation and is not yet offered as a live self-service workspace.</p>
+    <div class="disclaimer"><strong>Important:</strong> This is a preliminary self-assessment based on the answers provided. It is not an independent audit, penetration test, legal opinion, regulatory compliance certification or assurance conclusion. The score does not establish compliance or non-compliance. Confirm applicable regulatory requirements with qualified advisers and retain supporting evidence for each control.</div>
+  </section>
+  <footer class="page-foot">Published by RegTech Nexus AI · <a href="https://regtechnexusai.com/">regtechnexusai.com</a> · Contact: <a href="mailto:info@regtechnexusai.com">info@regtechnexusai.com</a></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const questions=[
+{section:1,text:"Written AI Usage Policy: Does your organisation have a written policy defining which AI tools staff may use and what data is prohibited?",fix:"Publish an AI Acceptable Use Policy defining approved tools, prohibited data, responsibilities and an exception process."},
+{section:1,text:"Confidential Data Guardrails: Are clear rules or technical controls in place to prevent staff from entering customer PII, NID/KYC details, financial records or source code into public AI tools?",fix:"Create a Red / Amber / Green data-classification guide and implement proportionate technical controls for restricted information."},
+{section:1,text:"Human-in-the-Loop Review: Is human verification mandatory before AI-assisted reports, credit or risk summaries, customer replies or code are approved for official use?",fix:"Introduce a human-review and sign-off checklist for AI-assisted customer, financial, risk and compliance outputs."},
+{section:1,text:"Staff AI & Cyber Awareness: Have employees completed practical training in the last 12 months on AI data leakage, hallucinations and AI-enabled phishing or social engineering?",fix:"Run a 60–90 minute safe-AI and phishing workshop and retain attendance and learning records."},
+{section:1,text:"Shadow AI Inventory: Does IT or Compliance maintain an approved inventory of AI tools and browser extensions, with a review process before adoption?",fix:"Review active AI tools and extensions and publish an approved AI tools register with an owner and review date."},
+{section:2,text:"Pre-Onboarding Vendor Due Diligence: Before engaging a software vendor, cloud provider or API partner, do you complete a documented security, privacy and compliance assessment?",fix:"Adopt a risk-tiered Vendor Security & Risk Questionnaire and require review before onboarding or material changes."},
+{section:2,text:"Vendor AI Disclosure Checks: Do vendor assessments or contracts establish whether suppliers use your organisation's or customers' data to train or improve third-party AI models?",fix:"Add AI sub-processing, model-training, retention, deletion and disclosure questions to vendor due diligence and contract reviews."},
+{section:2,text:"Access Control & MFA: Are employee and third-party accounts restricted by least privilege, protected by MFA and subject to documented access removal and periodic review?",fix:"Enforce MFA, least-privilege access, periodic vendor access reviews and timely offboarding across critical systems and APIs."},
+{section:2,text:"Framework & Gap Tracking: Have ICT, cyber, cloud and third-party controls been mapped to applicable regulatory requirements (including relevant Bangladesh Bank requirements where applicable) or recognised standards such as ISO/IEC 27001 or NIST, with owners and an active remediation tracker?",fix:"Create a control and gap register mapped to the requirements applicable to your organisation, with evidence, owners, due dates and status."},
+{section:2,text:"Incident & Leak Response Playbook: If sensitive data is accidentally entered into an external AI tool or a vendor suffers a breach, is there a tested escalation, containment and reporting process?",fix:"Document and test an AI data-leak and vendor-incident response flow with internal escalation targets and regulatory notification assessment."}
+];
+const options=[{label:"Yes — formally documented & enforced",value:10},{label:"Partially / informally done",value:5},{label:"No / Not sure",value:0}];
+const fixes=document.getElementById("fixes"),answerRecord=document.getElementById("answer-record"),form=document.getElementById("quiz"),calc=document.getElementById("calculate");
+function makeQuestion(q,i){
+ const fs=document.createElement("fieldset");fs.className="question";
+ const legend=document.createElement("legend");legend.innerHTML='<span class="qnum">'+(i+1)+'</span>'+q.text;fs.appendChild(legend);
+ const row=document.createElement("div");row.className="answers";
+ options.forEach((o,j)=>{const label=document.createElement("label");label.className="answer";const input=document.createElement("input");input.type="radio";input.name="q"+i;input.value=String(o.value);input.required=true;input.setAttribute("aria-label",o.label);const span=document.createElement("span");span.textContent=o.label;label.append(input,span);row.appendChild(label);});
+ fs.appendChild(row);return fs;
+}
+questions.forEach((q,i)=>document.getElementById(q.section===1?"questions-a":"questions-b").appendChild(makeQuestion(q,i)));
+const progress=document.getElementById("progress"),progressbar=document.getElementById("progressbar"),note=document.getElementById("completion-note");
+function updateProgress(){
+ const count=questions.filter((q,i)=>form.querySelector('input[name="q'+i+'"]:checked')).length;
+ progress.style.width=(count*10)+"%";progressbar.setAttribute("aria-valuenow",String(count));
+ note.textContent="Answered "+count+" of 10 questions."+(count===10?" You can now calculate your score.":" Complete all questions to calculate your score.");
+ calc.disabled=count!==10;
+}
+form.addEventListener("change",updateProgress);
+form.addEventListener("reset",()=>{setTimeout(()=>{updateProgress();document.getElementById("results").style.display="none";},0);});
+function calculate(e){
+ e.preventDefault();const answers=questions.map((q,i)=>Number(form.querySelector('input[name="q'+i+'"]:checked').value));
+ const total=answers.reduce((a,b)=>a+b,0);
+ let band,copy,summary;
+ if(total<=45){band="High Exposure — Critical Gaps";copy="Significant control gaps may exist. Prioritise basic AI-use rules, data safeguards, vendor oversight and incident readiness.";summary="Your responses indicate that several foundational controls may be absent or informal. Start with the highest-risk gaps and assign accountable owners.";}
+ else if(total<=79){band="Developing — Moderate Gaps";copy="Some practices are in place, but consistency, documentation and evidence need strengthening.";summary="Your organisation appears to have a developing baseline. Focus on formalising controls, retaining evidence and testing whether practices operate consistently.";}
+ else{band="Strong Baseline — Better Governance Maturity";copy="Your responses indicate a stronger control baseline. Continue monitoring, testing and updating controls as AI tools and vendors change.";summary="Your organisation reports a stronger governance baseline. Validate the answers with evidence and continue periodic vendor reviews, incident exercises and staff training.";}
+ document.getElementById("score").textContent=String(total);
+ document.getElementById("band").textContent=band;
+ document.getElementById("band-copy").textContent=copy;
+ document.getElementById("result-summary").textContent=summary;
+ document.getElementById("print-meta").textContent="Assessment date: "+new Date().toLocaleDateString()+" · Method: 10 controls, equally weighted, maximum 100 points.";
+ fixes.replaceChildren();answerRecord.replaceChildren();
+ let gaps=0;
+ questions.forEach((q,i)=>{const response=document.createElement("li");response.textContent="Q"+(i+1)+": "+options.find(o=>o.value===answers[i]).label+" — "+q.text;answerRecord.appendChild(response);if(answers[i]<10){gaps++;const li=document.createElement("li");const strong=document.createElement("strong");strong.textContent="Q"+(i+1)+": ";li.append(strong,document.createTextNode(q.fix));fixes.appendChild(li);}});
+ if(!gaps){const li=document.createElement("li");li.textContent="Maintain the current control baseline: schedule periodic reviews, retain evidence and test incident-response arrangements.";fixes.appendChild(li);}
+ document.getElementById("results").style.display="block";
+ document.getElementById("results").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
+form.addEventListener("submit",calculate);
+document.getElementById("print-report").addEventListener("click",()=>window.print());
+document.getElementById("revise").addEventListener("click",()=>document.getElementById("assessment").scrollIntoView({behavior:"smooth",block:"start"}));
+updateProgress();
+})();
+</script>
+</body>
+</html>
