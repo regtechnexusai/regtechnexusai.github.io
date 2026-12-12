@@ -63,6 +63,23 @@
   .crcb-embedded .crcb{width:100%;max-width:100%}
   .crcb-embedded .crcb-hero{border-radius:16px}
 }
+/* Mobile reading refinement and justified article body paragraphs. */
+.crcb section p{
+  text-align:justify;
+  text-justify:inter-word;
+  hyphens:auto;
+  overflow-wrap:break-word;
+}
+@media(max-width:600px){
+  .crcb{font-size:16px;line-height:1.68}
+  .crcb-hero{padding:20px 16px}
+  .crcb h1{font-size:clamp(1.8rem,7vw,2.35rem);line-height:1.12}
+  .crcb .subtitle{font-size:1rem;line-height:1.55}
+  .crcb .meta{font-size:.82rem;line-height:1.55}
+  .crcb section{padding:15px 13px;margin-top:18px}
+  .crcb section p{font-size:15px;line-height:1.7}
+  .crcb .table-wrap{max-width:100%}
+}
 </style>
 </head>
 <body class="insights-page">
