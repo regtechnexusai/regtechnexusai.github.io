@@ -17,7 +17,7 @@ body:not(.homepage-redesign) input:focus,body:not(.homepage-redesign) select:foc
 @media(prefers-reduced-motion:reduce){.rt-back-home{transition:none}}
 
 /* Unified RegTech Nexus AI site shell — presentation only. The homepage remains the reference. */
-body:not(.homepage-redesign) header{
+body:not(.homepage-redesign) > header{
   background:rgba(255,255,255,.96)!important;
   color:#10203b!important;
   border-bottom:1px solid #e8e8e8!important;
