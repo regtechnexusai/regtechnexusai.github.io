@@ -210,7 +210,7 @@ document.querySelectorAll("[data-enquiry]").forEach(link=>{
    hasResult?"Assessment result: "+score+"/100 — "+band+".":"Assessment result: Not included.",
    "","Organisation: [Please enter]","Name / role: [Please enter]","Country: [Please enter]","Preferred contact method / time: [Please enter]","","Please contact me with the next steps.","",
    "Regards,","[Your name]"
-  ].join("\\n");
+  ].join("\n");
   window.location.href="mailto:info@regtechnexusai.com?subject="+encodeURIComponent(draft.subject)+"&body="+encodeURIComponent(body);
  });
 });
