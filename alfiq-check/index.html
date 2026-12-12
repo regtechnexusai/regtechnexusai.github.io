@@ -110,6 +110,7 @@ footer.page-foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--lin
     <h2 class="section-title">Your top priority fixes</h2>
     <p class="small">The actions below correspond to questions answered “Partially / informally done” or “No / Not sure”. Prioritise based on your organisation's risk profile and applicable obligations.</p>
     <ol class="fix-list" id="fixes"></ol>
+    <h2 class="section-title">Your recorded responses</h2><ol class="fix-list" id="answer-record"></ol>
     <div class="screen-actions actions">
       <button type="button" id="print-report">Print / Save PDF Summary</button>
       <button type="button" class="secondary" id="revise">Review my answers</button>
@@ -146,11 +147,11 @@ const questions=[
 {section:2,text:"Pre-Onboarding Vendor Due Diligence: Before engaging a software vendor, cloud provider or API partner, do you complete a documented security, privacy and compliance assessment?",fix:"Adopt a risk-tiered Vendor Security & Risk Questionnaire and require review before onboarding or material changes."},
 {section:2,text:"Vendor AI Disclosure Checks: Do vendor assessments or contracts establish whether suppliers use your organisation's or customers' data to train or improve third-party AI models?",fix:"Add AI sub-processing, model-training, retention, deletion and disclosure questions to vendor due diligence and contract reviews."},
 {section:2,text:"Access Control & MFA: Are employee and third-party accounts restricted by least privilege, protected by MFA and subject to documented access removal and periodic review?",fix:"Enforce MFA, least-privilege access, periodic vendor access reviews and timely offboarding across critical systems and APIs."},
-{section:2,text:"Framework & Gap Tracking: Have ICT, cyber, cloud and third-party controls been mapped to applicable regulatory requirements or recognised standards, with owners and an active remediation tracker?",fix:"Create a control and gap register mapped to the requirements applicable to your organisation, with evidence, owners, due dates and status."},
+{section:2,text:"Framework & Gap Tracking: Have ICT, cyber, cloud and third-party controls been mapped to applicable regulatory requirements (including relevant Bangladesh Bank requirements where applicable) or recognised standards such as ISO/IEC 27001 or NIST, with owners and an active remediation tracker?",fix:"Create a control and gap register mapped to the requirements applicable to your organisation, with evidence, owners, due dates and status."},
 {section:2,text:"Incident & Leak Response Playbook: If sensitive data is accidentally entered into an external AI tool or a vendor suffers a breach, is there a tested escalation, containment and reporting process?",fix:"Document and test an AI data-leak and vendor-incident response flow with internal escalation targets and regulatory notification assessment."}
 ];
 const options=[{label:"Yes — formally documented & enforced",value:10},{label:"Partially / informally done",value:5},{label:"No / Not sure",value:0}];
-const fixes=document.getElementById("fixes"),form=document.getElementById("quiz"),calc=document.getElementById("calculate");
+const fixes=document.getElementById("fixes"),answerRecord=document.getElementById("answer-record"),form=document.getElementById("quiz"),calc=document.getElementById("calculate");
 function makeQuestion(q,i){
  const fs=document.createElement("fieldset");fs.className="question";
  const legend=document.createElement("legend");legend.innerHTML='<span class="qnum">'+(i+1)+'</span>'+q.text;fs.appendChild(legend);
@@ -180,9 +181,9 @@ function calculate(e){
  document.getElementById("band-copy").textContent=copy;
  document.getElementById("result-summary").textContent=summary;
  document.getElementById("print-meta").textContent="Assessment date: "+new Date().toLocaleDateString()+" · Method: 10 controls, equally weighted, maximum 100 points.";
- fixes.replaceChildren();
+ fixes.replaceChildren();answerRecord.replaceChildren();
  let gaps=0;
- questions.forEach((q,i)=>{if(answers[i]<10){gaps++;const li=document.createElement("li");const strong=document.createElement("strong");strong.textContent="Q"+(i+1)+": ";li.append(strong,document.createTextNode(q.fix));fixes.appendChild(li);}});
+ questions.forEach((q,i)=>{const response=document.createElement("li");response.textContent="Q"+(i+1)+": "+options.find(o=>o.value===answers[i]).label+" — "+q.text;answerRecord.appendChild(response);if(answers[i]<10){gaps++;const li=document.createElement("li");const strong=document.createElement("strong");strong.textContent="Q"+(i+1)+": ";li.append(strong,document.createTextNode(q.fix));fixes.appendChild(li);}});
  if(!gaps){const li=document.createElement("li");li.textContent="Maintain the current control baseline: schedule periodic reviews, retain evidence and test incident-response arrangements.";fixes.appendChild(li);}
  document.getElementById("results").style.display="block";
  document.getElementById("results").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
