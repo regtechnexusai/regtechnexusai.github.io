@@ -75,7 +75,7 @@
       '<a href="/regulatory-gap-analyzer/">Policy Gap Analyzer</a><a href="/insights.html">Insights</a>' +
       '<a href="/explainable-ai.html">Explainable AI</a>' +
       '<span class="nav-menu-heading">Student learning</span><a href="/student/">Student Knowledge Hub</a>' +
-      '<span class="nav-menu-heading">Tools &amp; utilities</span><a href="/sanctions-screening/">Official sanctions resources</a>' +
+      '<span class="nav-menu-heading">Tools &amp; utilities</span><a href="/sanctions-screening/">Official sanctions resources</a><a href="/alfiq-check/">AI &amp; Vendor Risk Readiness Check</a>' +
       '<span class="nav-menu-heading">Institutional governance</span>' +
       '<a href="/engagement-policy/">Engagement Policy</a><a href="/trust/">Trust &amp; Verification</a><a href="/vendor-due-diligence/">Vendor Due Diligence</a>' +
       '<a href="/contact.html">Contact</a>' +
@@ -145,7 +145,7 @@
       "bank-use-review.html", "explainable-ai.html", "agentic-ai-governance.html", "ai-ready-banking.html",
       "ai-banking-playbook.html", "tbml-over-invoicing.html", "fintech-intelligence-hub/",
       "case-studies/", "tradeguard/", "icms-2026/", "payscale-2026/", "regulatory-gap-analyzer/",
-      "derivatives/", "student/", "sanctions-screening/"
+      "derivatives/", "student/", "sanctions-screening/", "alfiq-check/"
     ];
     document.querySelectorAll("header a[href], footer a[href]").forEach(function (link) {
       var href = link.getAttribute("href") || "";

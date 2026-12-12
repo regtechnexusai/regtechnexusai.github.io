@@ -121,16 +121,16 @@ footer.page-foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--lin
         <p>Five editable implementation templates covering AI acceptable use, data safety, vendor due diligence, compliance gaps and incident response.</p>
         <p class="price">Proposed price: ৳4,500 / US$49</p>
         <p class="small">Request availability, contents and delivery details. The pack is not represented as a completed or downloadable product until supplied.</p>
-        <a class="link-button" href="mailto:info@regtechnexusai.com?subject=AlfiQ%20Policy%20%26%20Vendor%20Starter%20Pack%20Enquiry">Enquire by email</a>
+        <a class="link-button" href="mailto:info@regtechnexusai.com?subject=AlfiQ%20Policy%20%26%20Vendor%20Starter%20Pack%20Enquiry" data-enquiry="starter">Enquire by email</a>
       </article>
       <article class="offer">
         <h3>Advisory &amp; Team Workshop</h3>
         <p>Request a 15-minute preliminary gap discussion or a 90-minute staff workshop on safe AI use, data protection and vendor risk.</p>
         <p class="small">Scope, availability and fees will be confirmed before any engagement.</p>
-        <a class="link-button secondary" href="mailto:info@regtechnexusai.com?subject=AlfiQ%20AI%20Governance%20Workshop%20or%20Gap%20Review">Request a discussion</a>
+        <a class="link-button secondary" href="mailto:info@regtechnexusai.com?subject=AlfiQ%20AI%20Governance%20Workshop%20or%20Gap%20Review" data-enquiry="workshop">Request a discussion</a>
       </article>
     </div>
-    <p class="gaas-line"><strong>Need organisation-wide tracking or multi-team assessments?</strong> <a href="mailto:info@regtechnexusai.com?subject=AlfiQ%20GaaS%20Pilot%20Interest">Request an AlfiQ GaaS pilot discussion.</a> Enterprise functionality is subject to validation and is not yet offered as a live self-service workspace.</p>
+    <p class="gaas-line"><strong>Need organisation-wide tracking or multi-team assessments?</strong> <a href="mailto:info@regtechnexusai.com?subject=AlfiQ%20GaaS%20Pilot%20Interest" data-enquiry="gaas">Request an AlfiQ GaaS pilot discussion.</a> Enterprise functionality is subject to validation and is not yet offered as a live self-service workspace.</p>
     <div class="disclaimer"><strong>Important:</strong> This is a preliminary self-assessment based on the answers provided. It is not an independent audit, penetration test, legal opinion, regulatory compliance certification or assurance conclusion. The score does not establish compliance or non-compliance. Confirm applicable regulatory requirements with qualified advisers and retain supporting evidence for each control.</div>
   </section>
   <footer class="page-foot">Published by RegTech Nexus AI · <a href="https://regtechnexusai.com/">regtechnexusai.com</a> · Contact: <a href="mailto:info@regtechnexusai.com">info@regtechnexusai.com</a></footer>
@@ -191,6 +191,29 @@ function calculate(e){
 form.addEventListener("submit",calculate);
 document.getElementById("print-report").addEventListener("click",()=>window.print());
 document.getElementById("revise").addEventListener("click",()=>document.getElementById("assessment").scrollIntoView({behavior:"smooth",block:"start"}));
+// Add a useful, editable enquiry draft without transmitting assessment answers.
+const enquiryDrafts={
+ starter:{subject:"AlfiQ Policy & Vendor Starter Pack Enquiry",intro:"I would like further information about the AlfiQ Policy & Vendor Starter Pack, including its contents, availability, delivery arrangements and confirmed price."},
+ workshop:{subject:"AlfiQ AI Governance Workshop or Gap Review",intro:"I would like to discuss an AlfiQ AI Governance Workshop or preliminary AI/vendor risk gap review, including possible scope, availability and fees."},
+ gaas:{subject:"AlfiQ GaaS Pilot Interest",intro:"I am interested in learning more about a possible AlfiQ GaaS pilot, its proposed scope, readiness requirements and expected timeline."}
+};
+document.querySelectorAll("[data-enquiry]").forEach(link=>{
+ link.addEventListener("click",event=>{
+  event.preventDefault();
+  const draft=enquiryDrafts[link.getAttribute("data-enquiry")];if(!draft)return;
+  const score=document.getElementById("score").textContent;
+  const band=document.getElementById("band").textContent;
+  const hasResult=document.getElementById("results").style.display==="block";
+  const body=[
+   "Hello RegTech Nexus AI,","",
+   draft.intro,"",
+   hasResult?"Assessment result: "+score+"/100 — "+band+".":"Assessment result: Not included.",
+   "","Organisation: [Please enter]","Name / role: [Please enter]","Country: [Please enter]","Preferred contact method / time: [Please enter]","","Please contact me with the next steps.","",
+   "Regards,","[Your name]"
+  ].join("\n");
+  window.location.href="mailto:info@regtechnexusai.com?subject="+encodeURIComponent(draft.subject)+"&body="+encodeURIComponent(body);
+ });
+});
 updateProgress();
 })();
 </script>
