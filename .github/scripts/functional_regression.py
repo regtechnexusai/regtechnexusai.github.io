@@ -86,7 +86,7 @@ def test_payscale_scenario_validation_and_export_controls(page: Page):
                 grade_ten = next((o["value"] for o in grade_options if "গ্রেড ১০" in o["text"] or "grade 10" in o["text"].lower()), None)
                 grade.select_option(grade_ten or grade_options[0]["value"])
         basic = page.get_by_label(re.compile("30 June 2026|current basic pay|মূল বেতন", re.I)).first
-        basic.fill("37900")
+        basic.fill("37800")
         form = basic.locator("xpath=ancestor::form[1]")
         for required_select in form.locator("select[required]").all():
             if not required_select.input_value():
