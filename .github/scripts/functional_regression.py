@@ -95,13 +95,14 @@ def test_payscale_scenario_validation_and_export_controls(page: Page):
                     required_select.select_option(choices[0])
         validity = form.evaluate("(f) => ({valid:f.checkValidity(), invalid:[...f.querySelectorAll(':invalid')].map(e => ({id:e.id,name:e.name,type:e.type,value:e.value,tag:e.tagName}))})")
         assert validity["valid"], f"PayScale form has unfilled/invalid required controls: {validity['invalid']}"
-        before_result = page.locator("body").inner_text()
+        # Assert the calculator's actual result components, not whole-page text:
+        # the page's static content is expected to remain unchanged.
         form.get_by_role("button", name=re.compile("হিসাব দেখুন|calculate", re.I)).click()
-        # Wait for the client-side calculator to render before comparing visible output.
-        expect(page.locator("body")).not_to_contain_text("ইনপুট অপেক্ষমাণ", timeout=10000)
-        after_result = page.locator("body").inner_text()
-        assert after_result != before_result, "PayScale result did not change after valid input."
-        expect(page.locator("body")).to_contain_text(re.compile("ফলাফল|basic pay|মূল বেতন", re.I))
+        result_hero = page.locator("#results-panel .result-hero")
+        expect(result_hero).to_be_visible(timeout=10000)
+        expect(page.locator("#new-basic")).not_to_have_text(re.compile(r"^\\s*[—-]\\s*$"))
+        expect(page.locator("#grade-chip")).not_to_contain_text("ইনপুট অপেক্ষমাণ")
+        expect(page.locator("#validation-message")).to_be_hidden()
 
     export = page.get_by_role("button", name=re.compile("print|pdf|copy|export|প্রিন্ট|কপি", re.I))
     assert export.count() > 0, "No PayScale print/PDF, copy or export action was found."
