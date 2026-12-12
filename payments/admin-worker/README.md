@@ -131,3 +131,28 @@ Important scope boundary: this records an administrator's access decision and
 term. It is not yet an authentication/entitlement enforcement layer for
 calculator assets hosted on public GitHub Pages. Do not describe approval as
 technical protection of public static files.
+
+
+## Isolated staging deployment — mandatory config
+
+Use **only** `wrangler.staging.toml` for any staging deployment or migration. It defines a separate Worker name and binds `DB` directly to the isolated staging D1 database ID `6280aed9-eaad-4454-b3e8-c6e4c5e79f4e`. It contains no production D1 ID, custom domain, or production route.
+
+From `payments/admin-worker`:
+
+```sh
+npm test
+npm run check
+npx wrangler d1 migrations list regtech-pro-subscription-admin-staging --remote --config wrangler.staging.toml
+npx wrangler d1 migrations apply regtech-pro-subscription-admin-staging --remote --config wrangler.staging.toml
+npx wrangler deploy --config wrangler.staging.toml
+```
+
+Before applying migrations, inspect the remote migration list and table inventory. The initial schema was manually created in the Cloudflare SQL Console; migration tracking may therefore differ from the physical schema. The migrations are additive/idempotent, but do not mark, skip, or re-run migrations blindly. Confirm the staging database identity in the Cloudflare dashboard and CLI output before every remote command. Never substitute `wrangler.toml` for `wrangler.staging.toml`.
+
+The staging Worker must remain on its workers.dev hostname until all tests pass. Do not add a custom domain, production route, production D1 binding, DNS record, production OAuth client, or production secret. Do not enable a paid plan or billing overage.
+
+## Staging completion boundary
+
+The admin application can record payment verification and manual access decisions. **It does not yet enforce customer entitlements in either public calculator.** The calculator assets are publicly served static files, and a browser-side flag or email value would not provide an enforceable security boundary. A secure customer identity/session flow and a server-enforced Pro feature boundary are required before claiming Pro access is protected. Preserve all existing calculator algorithms and outputs when designing that integration.
+
+A staging deployment is not complete until the staging Worker is actually deployed, staging-only OAuth configuration is verified, migrations are reconciled, live D1 smoke tests pass, and end-to-end customer authorization is tested. Repository configuration and passing unit tests alone do not establish deployment readiness.
