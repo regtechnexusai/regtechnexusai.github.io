@@ -5,12 +5,12 @@
     "defaultLanguage": "en",
     "publisher": "RegTech Nexus AI",
     "logo": "https://regtechnexusai.com/regtech-nexus-ai-logo-2026.png",
-    "approvedDescription": "RegTech Nexus AI provides regulatory intelligence, banking risk, AML/CFT, TBML, financial-crime, audit, compliance, Basel III/IV, IFRS 9 and responsible-AI decision-support resources for regulated professionals."
+    "approvedDescription": "RegTech Nexus AI provides banking regulation, AML/CFT, TBML, audit, compliance, risk and responsible-AI resources for regulated professionals."
   },
   "pages": {
     "index.html": {
       "title": "RegTech Nexus AI | Regulation, Risk & Responsible AI",
-      "description": "RegTech Nexus AI provides regulatory intelligence, banking risk, AML/CFT, TBML, financial-crime, audit, compliance, Basel III/IV, IFRS 9 and responsible-AI decision-support resources for regulated professionals.",
+      "description": "RegTech Nexus AI provides banking regulation, AML/CFT, TBML, audit, compliance, risk and responsible-AI resources for regulated professionals.",
       "canonical": "https://regtechnexusai.com/"
     },
     "insights.html": {
@@ -123,6 +123,21 @@
       "title": "Vendor Due Diligence | RegTech Nexus AI",
       "description": "Institutional vendor due-diligence information for organisations evaluating a defined RegTech Nexus AI service, including governance, security, privacy and methodology evidence boundaries.",
       "canonical": "https://regtechnexusai.com/vendor-due-diligence/"
+    },
+    "icms-2026/index.html": {
+      "title": "ICMS Readiness & Control Review Toolkit | RegTech Nexus AI",
+      "description": "An independent toolkit for ICMS readiness, governance, internal controls, audit and TBML review.",
+      "canonical": "https://regtechnexusai.com/icms-2026/"
+    },
+    "student/index.html": {
+      "title": "Student Knowledge Hub | RegTech Nexus AI",
+      "description": "Free learning resources for school, university and professional learners, covering academic subjects, AI, research, architecture, finance, AML/CFT and international trade.",
+      "canonical": "https://regtechnexusai.com/student/"
+    },
+    "derivatives/index.html": {
+      "title": "Derivatives Risk, Regulation & Compliance | RegTech Nexus AI",
+      "description": "Explore derivatives, market and counterparty risk, governance, regulatory controls, reporting and IFRS 9.",
+      "canonical": "https://regtechnexusai.com/derivatives/"
     }
   },
   "topicClusters": [
@@ -153,5 +168,5 @@
     "facebook": "https://www.facebook.com/regtechnexusai",
     "youtube": "https://youtube.com/@regtechnexusai"
   },
-  "lastReviewed": "2026-10-04"
+  "lastReviewed": "2026-12-13"
 }
