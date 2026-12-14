@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/staging-oauth-config-audit.yml"
       - "payments/admin-worker/wrangler.staging.toml"
+# Allows a fresh post-deployment audit through the staging branch push trigger.
   workflow_dispatch:
 
 permissions:
