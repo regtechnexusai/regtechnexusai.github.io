@@ -390,7 +390,9 @@ async function submitPublicPayment(request, env) {
 
 export default {
   async fetch(request, env) {
-    const customerResponse = await handleCustomerRequest(request, env);
+    let customerResponse;
+    try { customerResponse = await handleCustomerRequest(request, env); }
+    catch { return json({ error: "Customer identity service is temporarily unavailable." }, 503); }
     if (customerResponse) return customerResponse;
     const url = new URL(request.url), path = url.pathname;
     if (request.method !== "GET" && request.method !== "POST" && path.startsWith("/auth/"))
