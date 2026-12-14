@@ -1,3 +1,4 @@
+import { handleCustomerRequest } from "./customer-entitlements.js";
 const PRICES = {
   "pro:6": 6000, "pro:12": 10000,
   "enterprise:6": 55000, "enterprise:12": 100000
@@ -389,6 +390,8 @@ async function submitPublicPayment(request, env) {
 
 export default {
   async fetch(request, env) {
+    const customerResponse = await handleCustomerRequest(request, env);
+    if (customerResponse) return customerResponse;
     const url = new URL(request.url), path = url.pathname;
     if (request.method !== "GET" && request.method !== "POST" && path.startsWith("/auth/"))
       return json({error:"Method not allowed."},405);
