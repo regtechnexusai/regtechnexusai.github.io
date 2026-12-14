@@ -54,11 +54,11 @@ jobs:
 
       - name: Apply migrations to isolated staging D1
         working-directory: payments/admin-worker
-        run: npx --yes wrangler@4 d1 migrations apply regtech-pro-subscription-admin-staging --remote --config wrangler.staging.toml --yes
+        run: npx --yes wrangler@4 d1 migrations apply regtech-pro-subscription-admin-staging --remote --config wrangler.staging.toml --force
 
       - name: Deploy staging Worker only
         working-directory: payments/admin-worker
-        run: npx --yes wrangler@4 deploy --config wrangler.staging.toml
+        run: npx --force wrangler@4 deploy --config wrangler.staging.toml
 
       - name: Print staging deployment boundary
         if: always()
