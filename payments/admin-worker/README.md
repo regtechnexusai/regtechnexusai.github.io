@@ -1,6 +1,6 @@
 # Pro Subscription Manager — owner-only OIDC staging implementation
 
-Status: source implementation and isolated staging deployment configuration prepared on a feature branch; **not deployed**. The dedicated D1 database and its two schema migrations were manually created and verified in the Cloudflare dashboard on 2026-11-30. No Worker deployment, DNS change, custom-domain route, or OAuth secret configuration has been performed.
+Status: **staging Worker deployed on 2026-12-14** to `https://regtech-pro-subscription-admin-staging.regtechnexusai.workers.dev`; isolated staging D1 migrations `0001`–`0004` applied successfully. This is not production-ready. Owner and customer Google OAuth configuration and end-to-end login verification remain pending. No production Worker, production D1, DNS change, or custom-domain route was targeted.
 
 ## Purpose
 
@@ -32,7 +32,7 @@ Worker Secret:
 - GOOGLE_CLIENT_SECRET
 
 Exact callback URI to register in the Google OAuth Web Client:
-https://subscription-admin-staging.regtechnexusai.com/auth/callback
+https://regtech-pro-subscription-admin-staging.regtechnexusai.workers.dev/auth/callback
 
 The Google OAuth project must request only openid email scopes. Do not enable unrelated Google APIs. The owner email and stable sub must be confirmed from a verified owner login before staging can be configured. Do not infer the owner's Google identity from a repository email or profile.
 
@@ -167,7 +167,7 @@ Required staging Worker variables:
 - encrypted Worker secret `CUSTOMER_GOOGLE_CLIENT_SECRET`
 
 Register this exact Google OAuth redirect URI for the customer OAuth client:
-`<CUSTOMER_PUBLIC_BASE_URL>/customer/auth/callback`
+`https://regtech-pro-subscription-admin-staging.regtechnexusai.workers.dev/customer/auth/callback`
 
 Customer OAuth is Google OpenID Connect with Authorization Code + PKCE, verified ID-token signature/JWKS, issuer, audience, expiry, nonce and verified email checks. Any valid verified Google email can sign in; access is then resolved only against records for that verified email. Customer sessions use separate hashed tokens, Secure/HttpOnly/SameSite=Lax cookies, CSRF protection for logout, an eight-hour absolute expiry and a 30-minute idle timeout.
 
