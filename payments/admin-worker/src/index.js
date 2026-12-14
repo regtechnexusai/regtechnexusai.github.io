@@ -8,6 +8,7 @@ const SESSION_SECONDS = 8 * 60 * 60;
 const IDLE_SECONDS = 30 * 60;
 const OAUTH_STATE_SECONDS = 10 * 60;
 const GOOGLE_ISSUERS = new Set(["https://accounts.google.com", "accounts.google.com"]);
+const OWNER_SUB_BOOTSTRAP_PREFIX = "owner-sub-bootstrap:";
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), { status, headers: {
@@ -45,9 +46,12 @@ function setCookie(name, value, options = {}) {
 function clearCookie(name, httpOnly = true) {
   return name + "=; Path=/; Secure; SameSite=Lax; Max-Age=0" + (httpOnly ? "; HttpOnly" : "");
 }
-function configured(env) {
+function oauthClientConfigured(env) {
   return Boolean(env.DB && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET &&
-    env.GOOGLE_OWNER_EMAIL && env.GOOGLE_OWNER_SUB && env.PUBLIC_BASE_URL);
+    env.GOOGLE_OWNER_EMAIL && env.PUBLIC_BASE_URL);
+}
+function configured(env) {
+  return Boolean(oauthClientConfigured(env) && env.GOOGLE_OWNER_SUB);
 }
 async function logEvent(db, type, email = null, reason = null) {
   await db.prepare("INSERT INTO admin_login_events (id,event_type,owner_email,reason_code) VALUES (?,?,?,?)")
@@ -78,7 +82,7 @@ async function getSession(request, env) {
     .bind(new Date().toISOString(), row.id).run();
   return row;
 }
-async function verifyGoogleIdToken(idToken, env, expectedNonce) {
+async function verifyGoogleIdToken(idToken, env, expectedNonce, allowOwnerSubBootstrap = false) {
   const parts = idToken.split(".");
   if (parts.length !== 3) throw new Error("invalid_token");
   const decode = value => JSON.parse(new TextDecoder().decode(Uint8Array.from(
@@ -102,9 +106,46 @@ async function verifyGoogleIdToken(idToken, env, expectedNonce) {
       !claims.exp || claims.exp <= now || (claims.iat && claims.iat > now + 60) ||
       claims.nonce !== expectedNonce || claims.email_verified !== true) throw new Error("invalid_claims");
   const email = String(claims.email || "").trim().toLowerCase();
-  if (email !== String(env.GOOGLE_OWNER_EMAIL).trim().toLowerCase() ||
-      String(claims.sub || "") !== String(env.GOOGLE_OWNER_SUB)) throw new Error("owner_not_authorised");
-  return { email, sub: claims.sub };
+  const sub = String(claims.sub || "");
+  if (email !== String(env.GOOGLE_OWNER_EMAIL).trim().toLowerCase() || !sub)
+    throw new Error("owner_not_authorised");
+  if (allowOwnerSubBootstrap) {
+    if (env.GOOGLE_OWNER_SUB) throw new Error("owner_sub_already_configured");
+  } else if (sub !== String(env.GOOGLE_OWNER_SUB)) {
+    throw new Error("owner_not_authorised");
+  }
+  return { email, sub };
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+function ownerSubBootstrapPage(identity) {
+  const sub = escapeHtml(identity.sub);
+  const email = escapeHtml(identity.email);
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Owner identity verified</title><body style="font:16px Arial;max-width:620px;margin:8vh auto;padding:24px;color:#18344f"><h1>Owner identity verified</h1><p>Google verified <strong>${email}</strong>.</p><p>Copy this exact Google subject identifier into the <code>GOOGLE_OWNER_SUB</code> Text variable of the <strong>regtech-pro-subscription-admin-staging</strong> Worker only.</p><p><code id="owner-sub" style="display:block;padding:14px;background:#f1f5f9;overflow-wrap:anywhere;font-size:18px">${sub}</code></p><p>This verification did not create an administrator session. The value is not written to application logs.</p><p>After saving the variable, return to the subscription manager and use Continue with Google.</p></body></html>`;
+  return new Response(html, { status: 200, headers: {
+    "content-type": "text/html; charset=utf-8", "cache-control": "no-store, no-cache, max-age=0",
+    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none'",
+    "x-content-type-options": "nosniff", "referrer-policy": "no-referrer"
+  }});
+}
+async function startOwnerSubBootstrap(request, env) {
+  if (env.ENABLE_OWNER_SUB_BOOTSTRAP !== "true" || env.GOOGLE_OWNER_SUB || !oauthClientConfigured(env))
+    return json({ error: "Owner identity bootstrap is disabled or no longer required." }, 404);
+  const state = randomToken(32), nonce = randomToken(32), verifier = randomToken(48);
+  const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
+  await env.DB.prepare("DELETE FROM admin_oauth_states WHERE created_at < datetime('now','-15 minutes')").run();
+  await env.DB.prepare("INSERT INTO admin_oauth_states (state_hash,nonce,code_verifier) VALUES (?,?,?)")
+    .bind(await sha256(state), OWNER_SUB_BOOTSTRAP_PREFIX + nonce, verifier).run();
+  const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  url.search = new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID, redirect_uri: env.PUBLIC_BASE_URL.replace(/\/$/, "") + "/auth/callback",
+    response_type: "code", scope: "openid email", state, nonce,
+    code_challenge: challenge, code_challenge_method: "S256", prompt: "select_account"
+  }).toString();
+  return redirect(url.toString());
 }
 async function startLogin(request, env) {
   if (!configured(env)) return json({ error: "Owner authentication is not configured. Staging setup is incomplete." }, 503);
@@ -123,14 +164,20 @@ async function startLogin(request, env) {
   return redirect(url.toString());
 }
 async function finishLogin(request, env) {
-  if (!configured(env)) return json({ error: "Owner authentication is not configured." }, 503);
+  if (!oauthClientConfigured(env)) return json({ error: "Owner authentication is not configured." }, 503);
   const url = new URL(request.url), state = url.searchParams.get("state") || "", code = url.searchParams.get("code") || "";
   if (!state || !code || url.searchParams.has("error")) return json({ error: "Google sign-in was not completed." }, 400);
   const stateHash = await sha256(state);
   const saved = await env.DB.prepare("SELECT * FROM admin_oauth_states WHERE state_hash=?").bind(stateHash).first();
-  if (!saved || Date.now() - Date.parse(saved.created_at) > OAUTH_STATE_SECONDS * 1000) {
+  if (!saved || !Number.isFinite(Date.parse(saved.created_at)) || Date.now() - Date.parse(saved.created_at) > OAUTH_STATE_SECONDS * 1000) {
     return json({ error: "Login state expired. Please try again." }, 400);
   }
+  const isOwnerSubBootstrap = String(saved.nonce || "").startsWith(OWNER_SUB_BOOTSTRAP_PREFIX);
+  if (isOwnerSubBootstrap && (env.ENABLE_OWNER_SUB_BOOTSTRAP !== "true" || env.GOOGLE_OWNER_SUB))
+    return json({ error: "Owner identity bootstrap is disabled or no longer required." }, 404);
+  if (!isOwnerSubBootstrap && !configured(env))
+    return json({ error: "Owner authentication is not configured." }, 503);
+  const expectedNonce = isOwnerSubBootstrap ? saved.nonce.slice(OWNER_SUB_BOOTSTRAP_PREFIX.length) : saved.nonce;
   await env.DB.prepare("DELETE FROM admin_oauth_states WHERE state_hash=?").bind(stateHash).run();
   const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -146,7 +193,8 @@ async function finishLogin(request, env) {
   }
   const tokens = await tokenResponse.json();
   try {
-    const identity = await verifyGoogleIdToken(tokens.id_token || "", env, saved.nonce);
+    const identity = await verifyGoogleIdToken(tokens.id_token || "", env, expectedNonce, isOwnerSubBootstrap);
+    if (isOwnerSubBootstrap) return ownerSubBootstrapPage(identity);
     const session = await createSession(env.DB, identity.email, identity.sub);
     await logEvent(env.DB, "login_succeeded", identity.email, null);
     const headers = new Headers();
@@ -398,6 +446,7 @@ export default {
     if (request.method !== "GET" && request.method !== "POST" && path.startsWith("/auth/"))
       return json({error:"Method not allowed."},405);
     if (path === "/public/payment-requests") return submitPublicPayment(request,env);
+    if (path === "/auth/owner-sub-bootstrap" && request.method === "GET") return startOwnerSubBootstrap(request,env);
     if (path === "/auth/login" && request.method === "GET") return startLogin(request,env);
     if (path === "/auth/callback" && request.method === "GET") return finishLogin(request,env);
     if (path === "/auth/logout" && request.method === "POST") {
