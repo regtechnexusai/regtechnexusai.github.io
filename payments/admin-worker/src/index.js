@@ -141,7 +141,7 @@ async function startOwnerSubBootstrap(request, env) {
     .bind(await sha256(state), OWNER_SUB_BOOTSTRAP_PREFIX + nonce, verifier).run();
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.search = new URLSearchParams({
-    client_id: env.GOOGLE_CLIENT_ID, redirect_uri: env.PUBLIC_BASE_URL.replace(/\\/$/, "") + "/auth/callback",
+    client_id: env.GOOGLE_CLIENT_ID, redirect_uri: env.PUBLIC_BASE_URL.replace(/\/$/, "") + "/auth/callback",
     response_type: "code", scope: "openid email", state, nonce,
     code_challenge: challenge, code_challenge_method: "S256", prompt: "select_account"
   }).toString();
