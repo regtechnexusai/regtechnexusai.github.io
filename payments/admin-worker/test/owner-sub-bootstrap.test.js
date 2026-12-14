@@ -29,3 +29,9 @@ test("bootstrap verifies Google signature and owner email, returns sub without c
   assert.match(worker, /verifyGoogleIdToken\(tokens\.id_token \|\| "", env, expectedNonce, isOwnerSubBootstrap\)/);
   assert.match(worker, /if \(isOwnerSubBootstrap\) return ownerSubBootstrapPage\(identity\)/);
 });
+
+test("bootstrap reports only allowlisted OAuth token-exchange error codes", () => {
+  assert.match(worker, /const allowed = new Set\(\["invalid_client", "invalid_grant", "redirect_uri_mismatch", "unauthorized_client", "invalid_request"\]\)/);
+  assert.match(worker, /if \(isOwnerSubBootstrap\)\s*return json\(\{ error: "Google token exchange failed\.", code: providerError \}, 401\)/);
+  assert.doesNotMatch(worker, /return json\(\{[^}]*client_secret[^}]*\}/);
+});

@@ -188,7 +188,17 @@ async function finishLogin(request, env) {
     })
   });
   if (!tokenResponse.ok) {
-    await logEvent(env.DB, "login_denied", null, "code_exchange_failed");
+    // Keep provider diagnostics tightly allowlisted. Never return token payloads,
+    // client credentials, descriptions, or authorization codes to the browser.
+    let providerError = "unknown";
+    try {
+      const failure = await tokenResponse.json();
+      const allowed = new Set(["invalid_client", "invalid_grant", "redirect_uri_mismatch", "unauthorized_client", "invalid_request"]);
+      if (allowed.has(failure?.error)) providerError = failure.error;
+    } catch {}
+    await logEvent(env.DB, "login_denied", null, "code_exchange_" + providerError);
+    if (isOwnerSubBootstrap)
+      return json({ error: "Google token exchange failed.", code: providerError }, 401);
     return json({ error: "Google sign-in could not be verified." }, 401);
   }
   const tokens = await tokenResponse.json();
