@@ -49,7 +49,7 @@ function configured(env) {
   return Boolean(env.DB && env.CUSTOMER_GOOGLE_CLIENT_ID &&
     env.CUSTOMER_GOOGLE_CLIENT_SECRET && env.CUSTOMER_PUBLIC_BASE_URL);
 }
-function normalizeEmail(value) {
+export function normalizeEmail(value) {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
 export function filterActiveEntitlements(rows, today = new Date().toISOString().slice(0, 10)) {
