@@ -11,6 +11,8 @@ preview_urls = false
 [vars]
 PUBLIC_BASE_URL = "https://regtech-pro-subscription-admin-staging.regtechnexusai.workers.dev"
 CUSTOMER_PUBLIC_BASE_URL = "https://regtech-pro-subscription-admin-staging.regtechnexusai.workers.dev"
+GOOGLE_CLIENT_ID = "990787134285-r64tsa6vm6a994j1d0snid49t12d320o.apps.googleusercontent.com"
+GOOGLE_OWNER_EMAIL = "regtechnexusai@gmail.com"
 
 [assets]
 directory = "./public"
