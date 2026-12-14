@@ -70,7 +70,21 @@ jobs:
           jq -r '.result.bindings[]? | select(.type == "plain_text" or .type == "secret_text") | [.type,.name] | @tsv' "$response" | sort -u > "$names"
           check_binding() {
             local type="$1" name="$2"
-            if grep -Fqx "$type"$'\\t'"$name" "$names"; then
+            if grep -Fqx "$type""$name" "$names"; then
+              echo "PRESENT: $name"
+            else
+              echo "::warning::MISSING: $name ($type)"
+            fi
+          }
+          check_binding plain_text GOOGLE_CLIENT_ID
+          check_binding plain_text GOOGLE_OWNER_EMAIL
+          check_binding plain_text GOOGLE_OWNER_SUB
+          check_binding plain_text PUBLIC_BASE_URL
+          check_binding secret_text GOOGLE_CLIENT_SECRET
+          check_binding plain_text CUSTOMER_GOOGLE_CLIENT_ID
+          check_binding plain_text CUSTOMER_PUBLIC_BASE_URL
+          check_binding secret_text CUSTOMER_GOOGLE_CLIENT_SECRET
+\t'"$name" "$names"; then
               echo "PRESENT: $name"
             else
               echo "::warning::MISSING: $name ($type)"
