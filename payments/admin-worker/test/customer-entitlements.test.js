@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filterActiveEntitlements, normalizeEmail, readCustomerEntitlements } from "../src/customer-entitlements.js";
+import { filterActiveEntitlements, handleCustomerRequest, normalizeEmail, readCustomerEntitlements } from "../src/customer-entitlements.js";
 
 test("email normalization is deterministic", () => {
   assert.equal(normalizeEmail("  CUSTOMER@Example.COM "), "customer@example.com");
@@ -44,4 +44,21 @@ test("start and expiry dates are inclusive", () => {
   const row = { product_key: "mdceo_pro", plan_tier: "pro", starts_at: "2026-12-14", expires_at: "2026-12-14", source: "manual_approval" };
   assert.equal(filterActiveEntitlements([row], "2026-12-14").length, 1);
   assert.equal(filterActiveEntitlements([row], "2026-12-15").length, 0);
+});
+
+test("entitlement endpoint denies unauthenticated requests", async () => {
+  const response = await handleCustomerRequest(
+    new Request("https://staging.example.workers.dev/api/customer/entitlements"),
+    {}
+  );
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).error, "Customer authentication required.");
+});
+
+test("customer entitlement endpoint is read-only", async () => {
+  const response = await handleCustomerRequest(
+    new Request("https://staging.example.workers.dev/api/customer/entitlements", { method: "POST" }),
+    {}
+  );
+  assert.equal(response.status, 405);
 });
