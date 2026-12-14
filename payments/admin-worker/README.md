@@ -156,3 +156,38 @@ The staging Worker must remain on its workers.dev hostname until all tests pass.
 The admin application can record payment verification and manual access decisions. **It does not yet enforce customer entitlements in either public calculator.** The calculator assets are publicly served static files, and a browser-side flag or email value would not provide an enforceable security boundary. A secure customer identity/session flow and a server-enforced Pro feature boundary are required before claiming Pro access is protected. Preserve all existing calculator algorithms and outputs when designing that integration.
 
 A staging deployment is not complete until the staging Worker is actually deployed, staging-only OAuth configuration is verified, migrations are reconciled, live D1 smoke tests pass, and end-to-end customer authorization is tested. Repository configuration and passing unit tests alone do not establish deployment readiness.
+
+## Customer identity and entitlement-status gateway — staging only
+
+The customer gateway is an additive Worker module in `src/customer-entitlements.js`. It is separate from the owner-only administrator identity and uses separate D1 tables and Google OAuth credentials.
+
+Required staging Worker variables:
+- `CUSTOMER_GOOGLE_CLIENT_ID`
+- `CUSTOMER_PUBLIC_BASE_URL` — exact staging Worker origin, including scheme and no trailing path
+- encrypted Worker secret `CUSTOMER_GOOGLE_CLIENT_SECRET`
+
+Register this exact Google OAuth redirect URI for the customer OAuth client:
+`<CUSTOMER_PUBLIC_BASE_URL>/customer/auth/callback`
+
+Customer OAuth is Google OpenID Connect with Authorization Code + PKCE, verified ID-token signature/JWKS, issuer, audience, expiry, nonce and verified email checks. Any valid verified Google email can sign in; access is then resolved only against records for that verified email. Customer sessions use separate hashed tokens, Secure/HttpOnly/SameSite=Lax cookies, CSRF protection for logout, an eight-hour absolute expiry and a 30-minute idle timeout.
+
+Staging endpoints:
+- `GET /customer/auth/login` — start customer Google sign-in
+- `GET /customer/auth/callback` — complete sign-in
+- `GET /api/customer/session` — current customer identity
+- `GET /api/customer/entitlements` — active product entitlement status
+- `POST /customer/auth/logout` — revoke current customer session; send the CSRF cookie value in `X-CSRF-Token`
+
+Entitlements are calculated independently by product key. The gateway recognizes:
+- verified bank-transfer subscriptions only when payment is verified, access is marked provisioned, and the subscription date range is active;
+- manual Pro access only when the access request is approved and its date range is active.
+
+The API returns only the authenticated customer's active records. ICMS Pro and MD/CEO KPI Pro do not confer access to one another.
+
+### Critical security boundary — not yet full Pro enforcement
+
+This implementation supplies customer authentication and a server-derived entitlement-status API. It **does not yet prevent direct access to public static calculator JavaScript or protect client-side Pro functions**. The public GitHub Pages origin still serves those assets. Do not represent this gateway as complete paid-feature enforcement, and do not activate production Pro based on this endpoint alone.
+
+Before claiming exclusive Pro access, a subsequent protected-resource integration must move the Pro-only feature boundary behind an authenticated server-controlled resource/API or otherwise prevent public-origin bypass. Existing calculator formulas, algorithms, assessment logic and outputs must remain unchanged. The correct protected feature boundary must be identified and reviewed before modifying any calculator page or asset.
+
+Migration `0004_customer_entitlements.sql` is additive and creates customer session/OAuth state/audit tables plus lookup indexes. Apply it to the isolated staging D1 only after confirming the actual remote schema and migration history. Never apply it to production as part of this staging task.
