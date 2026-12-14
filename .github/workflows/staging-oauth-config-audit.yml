@@ -8,6 +8,7 @@ on:
       - ".github/workflows/staging-oauth-config-audit.yml"
       - "payments/admin-worker/wrangler.staging.toml"
 # Allows a fresh post-deployment audit through the staging branch push trigger.
+# Re-run after the owner OAuth secret was configured in the staging Worker.
   workflow_dispatch:
 
 permissions:
