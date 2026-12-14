@@ -171,7 +171,7 @@ async function finishCustomerLogin(request, env) {
         identity.email, identity.sub, expires).run();
     await env.DB.prepare("INSERT INTO customer_login_events (id,event_type,customer_email) VALUES (?,?,?)")
       .bind(crypto.randomUUID(), "login_succeeded", identity.email).run();
-    const headers = new Headers({ location: "/customer/account", "cache-control": "no-store" });
+    const headers = new Headers({ location: "/api/customer/entitlements", "cache-control": "no-store" });
     headers.append("set-cookie", setCookie("__Host-rtn_customer", token, { maxAge: CUSTOMER_SESSION_SECONDS }));
     headers.append("set-cookie", setCookie("__Host-rtn_customer_csrf", csrf,
       { httpOnly: false, maxAge: CUSTOMER_SESSION_SECONDS }));
@@ -228,10 +228,12 @@ async function handleCustomerRequest(request, env) {
   }
   if (path === "/customer/auth/logout" && request.method === "POST") {
     const session = await getCustomerSession(request, env);
-    if (!session) return new Response(null, { status: 204, headers: {
-      "set-cookie": clearCookie("__Host-rtn_customer"),
-      "set-cookie-customer-csrf": clearCookie("__Host-rtn_customer_csrf", false)
-    }});
+    if (!session) {
+      const headers = new Headers({ "cache-control": "no-store" });
+      headers.append("set-cookie", clearCookie("__Host-rtn_customer"));
+      headers.append("set-cookie", clearCookie("__Host-rtn_customer_csrf", false));
+      return new Response(null, { status: 204, headers });
+    }
     if (!await customerCsrfValid(request, session)) return json({ error: "CSRF validation failed." }, 403);
     await env.DB.prepare("UPDATE customer_sessions SET revoked_at=? WHERE id=? AND revoked_at IS NULL")
       .bind(new Date().toISOString(), session.id).run();
