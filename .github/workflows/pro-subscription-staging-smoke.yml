@@ -1,0 +1,47 @@
+name: Pro subscription staging live smoke tests
+
+on:
+  push:
+    branches:
+      - staging/pro-subscription-completion-20261212
+    paths:
+      - "payments/admin-worker/**"
+      - ".github/workflows/pro-subscription-staging-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify deployed staging Worker public and protected routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://regtech-pro-subscription-admin-staging.regtechnexusai.workers.dev"
+          check_status() {
+            local path="$1" expected="$2" body="$3"
+            local status
+            status="$(curl --silent --show-error --max-time 20 -o "$body" -w '%{http_code}' "$BASE$path")"
+            echo "$path -> HTTP $status (expected $expected)"
+            test "$status" = "$expected"
+          }
+          check_status "/" "200" /tmp/root.html
+          grep -q "Owner authentication is required" /tmp/root.html
+          check_status "/api/session" "401" /tmp/admin-session.json
+          check_status "/api/customer/session" "401" /tmp/customer-session.json
+          check_status "/api/customer/entitlements" "401" /tmp/customer-entitlements.json
+          echo "Unauthenticated owner and customer API access is correctly denied."
+
+          for route in "/auth/login" "/customer/auth/login"; do
+            body="$(mktemp)"
+            status="$(curl --silent --show-error --max-time 20 -o "$body" -w '%{http_code}' "$BASE$route")"
+            case "$status" in
+              302) echo "$route -> HTTP 302: OAuth flow is configured and redirects to Google." ;;
+              503) echo "::warning::$route -> HTTP 503: OAuth configuration is incomplete; Google client variables/secrets or D1 binding must be checked." ;;
+              *) echo "::error::$route -> unexpected HTTP $status"; cat "$body"; exit 1 ;;
+            esac
+            rm -f "$body"
+          done
