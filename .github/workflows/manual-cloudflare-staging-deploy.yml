@@ -54,7 +54,7 @@ jobs:
 
       - name: Apply migrations to isolated staging D1
         working-directory: payments/admin-worker
-        run: npx --force wrangler@4 d1 migrations apply regtech-pro-subscription-admin-staging --remote --config wrangler.staging.toml --force
+        run: npx --yes wrangler@4 d1 migrations apply regtech-pro-subscription-admin-staging --remote --config wrangler.staging.toml --force
 
       - name: Deploy staging Worker only
         working-directory: payments/admin-worker
