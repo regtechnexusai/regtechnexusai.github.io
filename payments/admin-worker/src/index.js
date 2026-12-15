@@ -488,7 +488,9 @@ export default {
       catch { return json({error:"Subscription manager service error."},500); }
     }
     if (path !== "/" || !env.ASSETS) return new Response("Not found.",{status:404});
-    const response = await env.ASSETS.fetch(new Request(new URL("/index.html",url),request));
+    // Fetch the canonical root through the Assets binding. Requesting /index.html
+    // can be canonicalised back to / by Cloudflare Assets, causing a 307 loop.
+    const response = await env.ASSETS.fetch(new Request(url,request));
     const headers = new Headers(response.headers);
     headers.set("cache-control","no-store");
     headers.set("content-security-policy","default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'");

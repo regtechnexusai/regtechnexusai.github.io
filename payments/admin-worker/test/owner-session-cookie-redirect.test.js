@@ -16,3 +16,8 @@ test("OAuth callback appends both administrator and CSRF cookies before redirect
   assert.match(worker, /headers\.append\("set-cookie", setCookie\("__Host-rtn_csrf"/);
   assert.match(worker, /return redirect\("\/", headers\)/);
 });
+
+test("authenticated homepage fetches the canonical root asset instead of /index.html", () => {
+  assert.match(worker, /env\.ASSETS\.fetch\(new Request\(url,\s*request\)\)/);
+  assert.doesNotMatch(worker, /env\.ASSETS\.fetch\(new Request\(new URL\("\/index\.html",\s*url\),\s*request\)\)/);
+});

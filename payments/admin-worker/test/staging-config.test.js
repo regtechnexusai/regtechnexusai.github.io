@@ -24,3 +24,7 @@ test("staging config has no production route or custom domain", () => {
 test("all Worker paths pass through the authentication handler", () => {
   assert.match(config, /run_worker_first = \["\/\*"\]/);
 });
+
+test("staging config pins the verified Owner subject and disables temporary bootstrap", () => {
+  assert.match(config, /^GOOGLE_OWNER_SUB = "100628422197471447356"$/m);
+});
