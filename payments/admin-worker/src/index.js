@@ -19,7 +19,13 @@ function json(data, status = 200, headers = {}) {
   }});
 }
 function redirect(location, headers = {}) {
-  return new Response(null, { status: 302, headers: { location, "cache-control": "no-store", "referrer-policy": "no-referrer", ...headers } });
+  // Preserve Headers instances (including repeated Set-Cookie values) passed by OAuth callbacks.
+  // Object-spreading a Headers instance drops its non-enumerable header entries.
+  const responseHeaders = new Headers(headers);
+  responseHeaders.set("location", location);
+  responseHeaders.set("cache-control", "no-store");
+  responseHeaders.set("referrer-policy", "no-referrer");
+  return new Response(null, { status: 302, headers: responseHeaders });
 }
 function b64url(bytes) {
   let binary = ""; for (const b of bytes) binary += String.fromCharCode(b);
