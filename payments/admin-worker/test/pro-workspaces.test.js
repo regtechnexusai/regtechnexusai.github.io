@@ -76,16 +76,16 @@ function entitlement(raw,email,product="icms_pro",days=180){
 test("workspace API requires a product-specific active entitlement",async()=>{
   const env=makeD1();
   try{
-    const denied=await call(env.DB,"nobody@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"Demo"}});
+    const denied=await call(env,"nobody@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"Demo"}});
     assert.equal(denied.status,403);
     entitlement(env.raw,"owner@example.test");
-    const wrongProduct=await call(env.DB,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"mdceo_pro",name:"Wrong product"}});
+    const wrongProduct=await call(env,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"mdceo_pro",name:"Wrong product"}});
     assert.equal(wrongProduct.status,403);
-    const created=await call(env.DB,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"ICMS Demo Workspace"}});
+    const created=await call(env,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"ICMS Demo Workspace"}});
     assert.equal(created.status,201);
     const payload=await created.json();
     assert.equal(payload.product_key,"icms_pro");
-    const list=await call(env.DB,"owner@example.test","/api/pro-workspaces?product_key=icms_pro");
+    const list=await call(env,"owner@example.test","/api/pro-workspaces?product_key=icms_pro");
     assert.equal((await list.json()).workspaces.length,1);
   }finally{env.DB.close();}
 });
@@ -94,19 +94,19 @@ test("workspace tenant isolation, membership roles and product isolation",async(
   const env=makeD1();
   try{
     entitlement(env.raw,"owner@example.test","icms_pro");
-    const created=await call(env.DB,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"Tenant A"}});
+    const created=await call(env,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"Tenant A"}});
     const {id}=await created.json();
-    const hidden=await call(env.DB,"stranger@example.test",`/api/pro-workspaces/${id}/records`);
+    const hidden=await call(env,"stranger@example.test",`/api/pro-workspaces/${id}/records`);
     assert.equal(hidden.status,404);
-    const added=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/members`,{method:"POST",body:{email:"viewer@example.test",role:"viewer"}});
+    const added=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/members`,{method:"POST",body:{email:"viewer@example.test",role:"viewer"}});
     assert.equal(added.status,201);
-    const viewerWrite=await call(env.DB,"viewer@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"action",title:"Blocked",data:{status:"open"}}});
+    const viewerWrite=await call(env,"viewer@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"action",title:"Blocked",data:{status:"open"}}});
     assert.equal(viewerWrite.status,403);
-    const editorAdd=await call(env.DB,"viewer@example.test",`/api/pro-workspaces/${id}/members`,{method:"POST",body:{email:"other@example.test",role:"editor"}});
+    const editorAdd=await call(env,"viewer@example.test",`/api/pro-workspaces/${id}/members`,{method:"POST",body:{email:"other@example.test",role:"editor"}});
     assert.equal(editorAdd.status,403);
-    const removed=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/members`,{method:"DELETE",body:{email:"viewer@example.test"}});
+    const removed=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/members`,{method:"DELETE",body:{email:"viewer@example.test"}});
     assert.equal(removed.status,200);
-    const removedAccess=await call(env.DB,"viewer@example.test",`/api/pro-workspaces/${id}/records`);
+    const removedAccess=await call(env,"viewer@example.test",`/api/pro-workspaces/${id}/records`);
     assert.equal(removedAccess.status,404);
   }finally{env.DB.close();}
 });
@@ -115,18 +115,18 @@ test("workspace records are tenant-scoped, size-limited and audit logged",async(
   const env=makeD1();
   try{
     entitlement(env.raw,"owner@example.test");
-    const created=await call(env.DB,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"ICMS Demo"}});
+    const created=await call(env,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"ICMS Demo"}});
     const {id}=await created.json();
-    const record=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"obligation",title:"Control review",data:{owner:"Compliance",status:"open"}}});
+    const record=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"obligation",title:"Control review",data:{owner:"Compliance",status:"open"}}});
     assert.equal(record.status,201);
     const saved=await record.json();
-    const read=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/records`);
+    const read=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/records`);
     const rows=(await read.json()).records;
     assert.equal(rows.length,1);
     assert.equal(rows[0].data.owner,"Compliance");
-    const update=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/records/${saved.id}`,{method:"PUT",body:{record_type:"action",title:"Updated action",data:{status:"in_progress"}}});
+    const update=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/records/${saved.id}`,{method:"PUT",body:{record_type:"action",title:"Updated action",data:{status:"in_progress"}}});
     assert.equal(update.status,200);
-    const oversized=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"evidence",title:"Too large",data:{blob:"x".repeat(21000)}}});
+    const oversized=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"evidence",title:"Too large",data:{blob:"x".repeat(21000)}}});
     assert.equal(oversized.status,413);
     const audit=env.raw.prepare("SELECT action FROM pro_workspace_audit WHERE workspace_id=? ORDER BY created_at").all(id).map(x=>x.action);
     assert.deepEqual(audit,["workspace_created","record_created","record_updated"]);
@@ -139,7 +139,7 @@ test("workspace owner entitlement expiry disables access for all members",async(
     const expired="2000-01-01";
     env.raw.prepare("INSERT INTO managed_subscriptions VALUES (?,?,?,?,?,?,?)")
       .run(crypto.randomUUID(),"owner@example.test","mdceo_pro","verified","provisioned","1999-01-01",expired);
-    const created=await call(env.DB,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"mdceo_pro",name:"Expired"}});
+    const created=await call(env,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"mdceo_pro",name:"Expired"}});
     assert.equal(created.status,403);
   }finally{env.DB.close();}
 });
