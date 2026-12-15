@@ -180,3 +180,10 @@ test("Viewer without an individual entitlement can read a shared workspace but c
     assert.equal(records.status,200);
   }finally{env.DB.close();}
 });
+
+
+test("customer workspace creation panel has the DOM id used by entitlement visibility logic",()=>{
+  const html=readFileSync(new URL("../public/customer-workspace.html",import.meta.url),"utf8");
+  assert.match(html,/<section id="create-workspace-panel" class="panel hidden">/);
+  assert.match(html,/getElementById|\$\("create-workspace-panel"\)/);
+});
