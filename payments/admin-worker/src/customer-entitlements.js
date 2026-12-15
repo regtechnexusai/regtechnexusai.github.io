@@ -1,3 +1,4 @@
+import { handleWorkspaceRequest } from "./pro-workspaces.js";
 const CUSTOMER_SESSION_SECONDS = 8 * 60 * 60;
 const CUSTOMER_IDLE_SECONDS = 30 * 60;
 const CUSTOMER_STATE_SECONDS = 10 * 60;
@@ -225,7 +226,6 @@ async function handleCustomerRequest(request, env) {
   const workspacePath = requestUrl.pathname.startsWith("/api/pro-workspaces");
   if (workspacePath) {
     const session = await getCustomerSession(request, env);
-    const { handleWorkspaceRequest } = await import("./pro-workspaces.js");
     return handleWorkspaceRequest(request, env, session, customerCsrfValid);
   }
   const url = new URL(request.url), path = url.pathname;
