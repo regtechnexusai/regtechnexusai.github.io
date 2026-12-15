@@ -83,7 +83,8 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
     for (const row of rows.results || []) {
       if (await activeEntitlement(env.DB,row.owner_email,row.product_key)) workspaces.push(row);
     }
-    return json({workspaces});
+    const canCreateWorkspace = await activeEntitlement(env.DB, email, product);
+    return json({workspaces, can_create_workspace: canCreateWorkspace});
   }
 
   const match = path.match(/^\/api\/pro-workspaces\/([0-9a-f-]+)(?:\/(members|records|audit)(?:\/([0-9a-f-]+))?)?$/i);
