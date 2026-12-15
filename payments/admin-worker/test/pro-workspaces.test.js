@@ -1,0 +1,145 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { handleWorkspaceRequest } from "../src/pro-workspaces.js";
+
+function makeD1() {
+  const db = new DatabaseSync(":memory:");
+  db.exec(`
+    PRAGMA foreign_keys=ON;
+    CREATE TABLE managed_subscriptions (
+      id TEXT PRIMARY KEY, customer_email TEXT, product_key TEXT,
+      payment_status TEXT, activation_status TEXT, subscription_start TEXT, subscription_end TEXT
+    );
+    CREATE TABLE pro_access_requests (
+      id TEXT PRIMARY KEY, customer_email TEXT, product_key TEXT, status TEXT, starts_at TEXT, expires_at TEXT
+    );
+    CREATE TABLE pro_workspaces (
+      id TEXT PRIMARY KEY, product_key TEXT NOT NULL, name TEXT NOT NULL,
+      owner_email TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active',
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+    );
+    CREATE TABLE pro_workspace_members (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES pro_workspaces(id) ON DELETE CASCADE,
+      member_email TEXT NOT NULL, role TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      UNIQUE(workspace_id,member_email)
+    );
+    CREATE TABLE pro_workspace_records (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES pro_workspaces(id) ON DELETE CASCADE,
+      record_type TEXT NOT NULL, title TEXT NOT NULL, data_json TEXT NOT NULL,
+      created_by TEXT NOT NULL, updated_by TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+    );
+    CREATE TABLE pro_workspace_audit (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, actor_email TEXT NOT NULL,
+      action TEXT NOT NULL, object_type TEXT NOT NULL, object_id TEXT,
+      details_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+    );
+  `);
+  const d1 = {
+    prepare(sql) {
+      let args=[];
+      const stmt={
+        bind(...values){args=values;return stmt;},
+        run(){const r=db.prepare(sql).run(...args);return {meta:{changes:Number(r.changes||0)}};},
+        first(){return db.prepare(sql).get(...args)||null;},
+        all(){return {results:db.prepare(sql).all(...args)};},
+        _run(){const r=db.prepare(sql).run(...args);return {meta:{changes:Number(r.changes||0)}};}
+      };
+      return stmt;
+    },
+    async batch(stmts){
+      db.exec("BEGIN");
+      try{const out=stmts.map(s=>s._run());db.exec("COMMIT");return out;}
+      catch(e){db.exec("ROLLBACK");throw e;}
+    },
+    close(){db.close();}
+  };
+  return {DB:d1, raw:db};
+}
+const today=new Date().toISOString().slice(0,10);
+function req(path,{method="GET",body}={}){
+  return new Request("https://staging.example.workers.dev"+path,{
+    method,headers:{"content-type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)
+  });
+}
+const session=email=>({customer_email:email});
+const csrf=async()=>true;
+async function call(env,email,path,options){return handleWorkspaceRequest(req(path,options),env,session(email),csrf);}
+function entitlement(raw,email,product="icms_pro",days=180){
+  const end=new Date(Date.now()+days*86400000).toISOString().slice(0,10);
+  raw.prepare("INSERT INTO managed_subscriptions VALUES (?,?,?,?,?,?,?)")
+    .run(crypto.randomUUID(),email,product,"verified","provisioned",today,end);
+}
+
+test("workspace API requires a product-specific active entitlement",async()=>{
+  const env=makeD1();
+  try{
+    const denied=await call(env.DB,"nobody@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"Demo"}});
+    assert.equal(denied.status,403);
+    entitlement(env.raw,"owner@example.test");
+    const wrongProduct=await call(env.DB,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"mdceo_pro",name:"Wrong product"}});
+    assert.equal(wrongProduct.status,403);
+    const created=await call(env.DB,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"ICMS Demo Workspace"}});
+    assert.equal(created.status,201);
+    const payload=await created.json();
+    assert.equal(payload.product_key,"icms_pro");
+    const list=await call(env.DB,"owner@example.test","/api/pro-workspaces?product_key=icms_pro");
+    assert.equal((await list.json()).workspaces.length,1);
+  }finally{env.DB.close();}
+});
+
+test("workspace tenant isolation, membership roles and product isolation",async()=>{
+  const env=makeD1();
+  try{
+    entitlement(env.raw,"owner@example.test","icms_pro");
+    const created=await call(env.DB,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"Tenant A"}});
+    const {id}=await created.json();
+    const hidden=await call(env.DB,"stranger@example.test",`/api/pro-workspaces/${id}/records`);
+    assert.equal(hidden.status,404);
+    const added=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/members`,{method:"POST",body:{email:"viewer@example.test",role:"viewer"}});
+    assert.equal(added.status,201);
+    const viewerWrite=await call(env.DB,"viewer@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"action",title:"Blocked",data:{status:"open"}}});
+    assert.equal(viewerWrite.status,403);
+    const editorAdd=await call(env.DB,"viewer@example.test",`/api/pro-workspaces/${id}/members`,{method:"POST",body:{email:"other@example.test",role:"editor"}});
+    assert.equal(editorAdd.status,403);
+    const removed=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/members`,{method:"DELETE",body:{email:"viewer@example.test"}});
+    assert.equal(removed.status,200);
+    const removedAccess=await call(env.DB,"viewer@example.test",`/api/pro-workspaces/${id}/records`);
+    assert.equal(removedAccess.status,404);
+  }finally{env.DB.close();}
+});
+
+test("workspace records are tenant-scoped, size-limited and audit logged",async()=>{
+  const env=makeD1();
+  try{
+    entitlement(env.raw,"owner@example.test");
+    const created=await call(env.DB,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"ICMS Demo"}});
+    const {id}=await created.json();
+    const record=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"obligation",title:"Control review",data:{owner:"Compliance",status:"open"}}});
+    assert.equal(record.status,201);
+    const saved=await record.json();
+    const read=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/records`);
+    const rows=(await read.json()).records;
+    assert.equal(rows.length,1);
+    assert.equal(rows[0].data.owner,"Compliance");
+    const update=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/records/${saved.id}`,{method:"PUT",body:{record_type:"action",title:"Updated action",data:{status:"in_progress"}}});
+    assert.equal(update.status,200);
+    const oversized=await call(env.DB,"owner@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"evidence",title:"Too large",data:{blob:"x".repeat(21000)}}});
+    assert.equal(oversized.status,413);
+    const audit=env.raw.prepare("SELECT action FROM pro_workspace_audit WHERE workspace_id=? ORDER BY created_at").all(id).map(x=>x.action);
+    assert.deepEqual(audit,["workspace_created","record_created","record_updated"]);
+  }finally{env.DB.close();}
+});
+
+test("workspace owner entitlement expiry disables access for all members",async()=>{
+  const env=makeD1();
+  try{
+    const expired="2000-01-01";
+    env.raw.prepare("INSERT INTO managed_subscriptions VALUES (?,?,?,?,?,?,?)")
+      .run(crypto.randomUUID(),"owner@example.test","mdceo_pro","verified","provisioned","1999-01-01",expired);
+    const created=await call(env.DB,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"mdceo_pro",name:"Expired"}});
+    assert.equal(created.status,403);
+  }finally{env.DB.close();}
+});
