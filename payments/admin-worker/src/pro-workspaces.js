@@ -41,7 +41,7 @@ async function membership(db, workspaceId, email) {
     WHERE w.id=? AND lower(m.member_email)=? AND w.status='active'`)
     .bind(workspaceId, email.toLowerCase()).first();
 }
-async function audit(db, workspaceId, actor, action, objectType, objectId, details) {
+function audit(db, workspaceId, actor, action, objectType, objectId, details) {
   return db.prepare(`INSERT INTO pro_workspace_audit
     (id,workspace_id,actor_email,action,object_type,object_id,details_json)
     VALUES (?,?,?,?,?,?,?)`).bind(crypto.randomUUID(), workspaceId, actor,
