@@ -127,7 +127,7 @@ test("workspace records are tenant-scoped, size-limited and audit logged",async(
     const update=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/records/${saved.id}`,{method:"PUT",body:{record_type:"action",title:"Updated action",data:{status:"in_progress"}}});
     assert.equal(update.status,200);
     const oversized=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"evidence",title:"Too large",data:{blob:"x".repeat(21000)}}});
-    assert.equal(oversized.status,413);
+    assert.equal(oversized.status,400,"request bodies above the 20 KB request limit are rejected");
     const audit=env.raw.prepare("SELECT action FROM pro_workspace_audit WHERE workspace_id=? ORDER BY created_at").all(id).map(x=>x.action);
     assert.deepEqual(audit,["workspace_created","record_created","record_updated"]);
   }finally{env.DB.close();}
