@@ -214,7 +214,9 @@ async function handleCustomerRequest(request, env) {
     if (!session) return redirect("/customer/auth/login");
     if (!env.ASSETS) return json({ error: "Customer workspace portal is unavailable." }, 503);
     const assetUrl = new URL(request.url);
-    assetUrl.pathname = "/customer-workspace.html";
+    // Cloudflare Static Assets canonicalizes *.html to extensionless URLs by default.
+    // Fetch the extensionless asset path directly to avoid a redirect back through this Worker.
+    assetUrl.pathname = "/customer-workspace";
     const asset = await env.ASSETS.fetch(new Request(assetUrl, request));
     const headers = new Headers(asset.headers);
     headers.set("cache-control", "no-store");
