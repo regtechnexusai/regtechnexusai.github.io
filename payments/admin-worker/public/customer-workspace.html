@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pro Workspace | RegTech Nexus AI</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{font-family:Arial,sans-serif;color:#17324d;background:#f3f7fb;--blue:#075ba9;--teal:#087f8c;--line:#d8e3ec}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1080px;margin:auto;padding:28px 16px 64px}
+header,.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
+h1{margin:0 0 8px;font-size:28px}h2{font-size:19px;margin:0 0 14px}p{line-height:1.55;color:#526b80}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #bdccd9;border-radius:8px;font:inherit;background:white}
+textarea{min-height:90px}button{border:0;background:var(--blue);color:#fff;border-radius:8px;padding:11px 15px;font-weight:700;cursor:pointer;margin-top:12px}
+button.secondary{background:#fff;color:var(--blue);border:1px solid var(--blue)}button.danger{background:#a33b35}
+button:disabled{opacity:.55;cursor:not-allowed}.muted{font-size:13px;color:#62798d}
+#status{padding:10px 12px;border-radius:8px;background:#eaf4ff;color:#174d78;margin:12px 0}
+#records article,#members li{border-top:1px solid var(--line);padding:12px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:10px;border-radius:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none}
+@media(max-width:560px){.wrap{padding:14px 10px 40px}header,.panel{padding:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <p class="muted">REGTECH NEXUS AI · CUSTOMER PORTAL · STAGING</p>
+  <h1>Institutional Pro Workspace</h1>
+  <p>Manage shared workspace records for your active ICMS Toolkit Pro or MD/CEO KPI Pro entitlement. Basic calculators remain separate and unchanged.</p>
+  <div class="actions"><span id="identity" class="muted">Checking customer session…</span><button id="logout" class="secondary">Sign out</button></div>
+</header>
+<div id="status" role="status">Loading…</div>
+<section class="panel">
+<h2>Create a workspace</h2>
+<div class="grid">
+<div><label for="new-product">Product</label><select id="new-product"><option value="icms_pro">ICMS Toolkit Pro</option><option value="mdceo_pro">MD/CEO KPI Calculator Pro</option></select></div>
+<div><label for="new-name">Workspace name</label><input id="new-name" maxlength="120" placeholder="e.g. ICMS Review — 2027"></div>
+</div>
+<button id="create">Create workspace</button>
+<p class="muted">Creation requires an active, verified and provisioned entitlement for the selected product.</p>
+</section>
+<section class="panel">
+<h2>Your workspaces</h2>
+<div class="grid">
+<div><label for="filter-product">Product filter</label><select id="filter-product"><option value="icms_pro">ICMS Toolkit Pro</option><option value="mdceo_pro">MD/CEO KPI Calculator Pro</option></select></div>
+<div><label for="workspace-select">Workspace</label><select id="workspace-select"><option value="">Select a workspace</option></select></div>
+</div>
+</section>
+<div id="workspace-area" class="hidden">
+<div class="grid">
+<section class="panel">
+<h2>Members</h2>
+<ul id="members"></ul>
+<div id="owner-controls" class="hidden">
+<label for="member-email">Google account email</label><input id="member-email" type="email" placeholder="colleague@example.com">
+<label for="member-role">Role</label><select id="member-role"><option value="editor">Editor — read and write</option><option value="viewer">Viewer — read only</option></select>
+<button id="add-member">Add member</button>
+</div>
+<p class="muted">Members must sign in using the exact verified Google email added by the workspace owner.</p>
+</section>
+<section class="panel">
+<h2>Add a record</h2>
+<label for="record-type">Record type</label><select id="record-type"><option value="obligation">Obligation</option><option value="action">Corrective action</option><option value="evidence">Evidence reference</option><option value="kpi_assessment">KPI assessment</option><option value="submission">Submission</option></select>
+<label for="record-title">Title</label><input id="record-title" maxlength="180" placeholder="Record title">
+<label for="record-data">Record details (JSON)</label><textarea id="record-data">{ "owner": "", "status": "open", "evidence_reference": "" }</textarea>
+<button id="save-record">Save record</button>
+<p class="muted">JSON only; maximum 20 KB. Do not upload confidential documents or credentials.</p>
+</section>
+</div>
+<section class="panel">
+<h2>Workspace records</h2><div id="records"></div>
+</section>
+</div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let current=null, role=null;
+  const api=async(path,options={})=>{
+    const headers=new Headers(options.headers||{});
+    if(options.body!==undefined)headers.set("content-type","application/json");
+    if(options.method && options.method!=="GET")headers.set("X-CSRF-Token",csrf());
+    const response=await fetch(path,{...options,headers,credentials:"same-origin"});
+    let data={};try{data=await response.json();}catch{}
+    if(!response.ok)throw new Error(data.error||("Request failed ("+response.status+")"));
+    return data;
+  };
+  function csrf(){
+    const item=document.cookie.split(";").map(x=>x.trim()).find(x=>x.startsWith("__Host-rtn_customer_csrf="));
+    return item?decodeURIComponent(item.split("=").slice(1).join("=")):"";
+  }
+  function status(message){$("status").textContent=message;}
+  async function session(){
+    const data=await api("/api/customer/session");
+    $("identity").textContent="Signed in: "+data.customer_email;
+  }
+  async function loadWorkspaces(){
+    const product=$("filter-product").value;
+    const data=await api("/api/pro-workspaces?product_key="+encodeURIComponent(product));
+    const select=$("workspace-select");select.replaceChildren(new Option("Select a workspace",""));
+    for(const ws of data.workspaces)select.add(new Option(ws.name+" ("+ws.role+")",ws.id));
+    if(current && data.workspaces.some(w=>w.id===current))select.value=current;
+    else current=null;
+    if(current)await loadWorkspace();
+    else $("workspace-area").classList.add("hidden");
+    status(data.workspaces.length+" workspace(s) available for this product.");
+  }
+  async function loadWorkspace(){
+    current=$("workspace-select").value;
+    if(!current){$("workspace-area").classList.add("hidden");return;}
+    const [w,m,r]=await Promise.all([
+      api("/api/pro-workspaces/"+current),
+      api("/api/pro-workspaces/"+current+"/members"),
+      api("/api/pro-workspaces/"+current+"/records")
+    ]);
+    role=w.workspace.role;
+    $("workspace-area").classList.remove("hidden");
+    $("owner-controls").classList.toggle("hidden",role!=="owner");
+    $("members").replaceChildren();
+    for(const member of m.members){
+      const li=document.createElement("li");
+      li.textContent=member.member_email+" — "+member.role;
+      if(role==="owner" && member.role!=="owner"){
+        const remove=document.createElement("button");remove.className="danger";remove.textContent="Remove";
+        remove.addEventListener("click",async()=>{try{await api("/api/pro-workspaces/"+current+"/members",{method:"DELETE",body:JSON.stringify({email:member.member_email})});await loadWorkspace();status("Member removed.");}catch(e){status(e.message);}});
+        li.append(" ",remove);
+      }
+      $("members").append(li);
+    }
+    $("records").replaceChildren();
+    for(const record of r.records){
+      const article=document.createElement("article");
+      const heading=document.createElement("strong");heading.textContent=record.record_type+" · "+record.title;
+      const pre=document.createElement("pre");pre.textContent=JSON.stringify(record.data,null,2);
+      article.append(heading,pre);
+      if(role!=="viewer"){
+        const remove=document.createElement("button");remove.className="danger";remove.textContent="Delete record";
+        remove.addEventListener("click",async()=>{if(!confirm("Delete this workspace record?"))return;try{await api("/api/pro-workspaces/"+current+"/records/"+record.id,{method:"DELETE"});await loadWorkspace();status("Record deleted.");}catch(e){status(e.message);}});
+        article.append(remove);
+      }
+      $("records").append(article);
+    }
+    if(!r.records.length)$("records").textContent="No records yet.";
+  }
+  $("create").addEventListener("click",async()=>{
+    try{const data=await api("/api/pro-workspaces",{method:"POST",body:JSON.stringify({product_key:$("new-product").value,name:$("new-name").value})});$("new-name").value="";$("filter-product").value=data.product_key;await loadWorkspaces();$("workspace-select").value=data.id;await loadWorkspace();status("Workspace created.");}catch(e){status(e.message);}
+  });
+  $("filter-product").addEventListener("change",()=>{current=null;loadWorkspaces().catch(e=>status(e.message));});
+  $("workspace-select").addEventListener("change",()=>loadWorkspace().catch(e=>status(e.message)));
+  $("add-member").addEventListener("click",async()=>{
+    try{await api("/api/pro-workspaces/"+current+"/members",{method:"POST",body:JSON.stringify({email:$("member-email").value,role:$("member-role").value})});$("member-email").value="";await loadWorkspace();status("Member added.");}catch(e){status(e.message);}
+  });
+  $("save-record").addEventListener("click",async()=>{
+    try{const data=JSON.parse($("record-data").value);await api("/api/pro-workspaces/"+current+"/records",{method:"POST",body:JSON.stringify({record_type:$("record-type").value,title:$("record-title").value,data})});$("record-title").value="";await loadWorkspace();status("Record saved.");}catch(e){status(e instanceof SyntaxError?"Record details must be valid JSON.":e.message);}
+  });
+  $("logout").addEventListener("click",async()=>{try{await api("/customer/auth/logout",{method:"POST"});}finally{location.href="/customer/auth/login";}});
+  session().then(loadWorkspaces).catch(e=>{status(e.message);if(e.message.includes("authentication"))location.href="/customer/auth/login";});
+})();
+</script>
+</body></html>
