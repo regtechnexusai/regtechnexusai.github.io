@@ -62,3 +62,24 @@ test("customer entitlement endpoint is read-only", async () => {
   );
   assert.equal(response.status, 405);
 });
+
+
+test("customer workspace portal redirects unauthenticated visitors to Google sign-in", async () => {
+  const response = await handleCustomerRequest(
+    new Request("https://staging.example.workers.dev/customer/workspace"),
+    { DB: {} }
+  );
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get("location"), "/customer/auth/login");
+});
+
+test("workspace API rejects unauthenticated callers", async () => {
+  const response = await handleCustomerRequest(
+    new Request("https://staging.example.workers.dev/api/pro-workspaces", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ product_key: "icms_pro", name: "Not allowed" })
+    }),
+    { DB: {} }
+  );
+  assert.equal(response.status, 401);
+});
