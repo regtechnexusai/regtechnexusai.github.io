@@ -116,15 +116,17 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
     } catch { return json({error:"Member already exists or could not be added."},409); }
     return json({success:true,email:memberEmail,role},201);
   }
-  if (resource === "members" && request.method === "DELETE" && resourceId) {
+  if (resource === "members" && request.method === "DELETE" && !resourceId) {
     if (ws.role !== "owner") return json({error:"Workspace owner role required."},403);
+    let input; try { input = await body(request); } catch { return json({error:"Invalid request body."},400); }
+    const targetEmail = clean(input.email,254).toLowerCase();
     const target = await env.DB.prepare("SELECT role FROM pro_workspace_members WHERE workspace_id=? AND lower(member_email)=?")
-      .bind(workspaceId,resourceId.toLowerCase()).first();
-    if (!target || target.role === "owner") return json({error:"Member not found or cannot be removed."},404);
+      .bind(workspaceId,targetEmail).first();
+    if (!validEmail(targetEmail) || !target || target.role === "owner") return json({error:"Member not found or cannot be removed."},404);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM pro_workspace_members WHERE workspace_id=? AND lower(member_email)=?")
-        .bind(workspaceId,resourceId.toLowerCase()),
-      audit(env.DB,workspaceId,email,"member_removed","member",resourceId,{})
+        .bind(workspaceId,targetEmail),
+      audit(env.DB,workspaceId,email,"member_removed","member",targetEmail,{})
     ]);
     return json({success:true});
   }
@@ -157,9 +159,12 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
       return json({error:"Valid record_type, title and object data are required; maximum data size is 20 KB."},400);
     const update=env.DB.prepare("UPDATE pro_workspace_records SET record_type=?,title=?,data_json=?,updated_by=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND workspace_id=?")
       .bind(type,title,serialized,email,resourceId,workspaceId);
-    const changed=await update.run();
-    if (!changed.meta?.changes) return json({error:"Record not found."},404);
-    await audit(env.DB,workspaceId,email,"record_updated",type,resourceId,{title}).run();
+    const auditAfterUpdate=env.DB.prepare(`INSERT INTO pro_workspace_audit
+      (id,workspace_id,actor_email,action,object_type,object_id,details_json)
+      SELECT ?,?,?, 'record_updated',?,?,? WHERE changes() > 0`)
+      .bind(crypto.randomUUID(),workspaceId,email,type,resourceId,JSON.stringify({title}));
+    const results=await env.DB.batch([update,auditAfterUpdate]);
+    if (!results[0]?.meta?.changes) return json({error:"Record not found."},404);
     return json({success:true,id:resourceId});
   }
   if (resource === "records" && request.method === "DELETE" && resourceId) {
