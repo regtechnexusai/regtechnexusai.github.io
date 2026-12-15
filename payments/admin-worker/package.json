@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/index.js && node --check src/customer-entitlements.js",
+    "check": "node --check src/index.js && node --check src/customer-entitlements.js && node --check src/pro-workspaces.js",
     "check:staging": "node --test test/staging-config.test.js"
   }
 }

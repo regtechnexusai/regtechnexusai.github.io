@@ -191,3 +191,25 @@ This implementation supplies customer authentication and a server-derived entitl
 Before claiming exclusive Pro access, a subsequent protected-resource integration must move the Pro-only feature boundary behind an authenticated server-controlled resource/API or otherwise prevent public-origin bypass. Existing calculator formulas, algorithms, assessment logic and outputs must remain unchanged. The correct protected feature boundary must be identified and reviewed before modifying any calculator page or asset.
 
 Migration `0004_customer_entitlements.sql` is additive and creates customer session/OAuth state/audit tables plus lookup indexes. Apply it to the isolated staging D1 only after confirming the actual remote schema and migration history. Never apply it to production as part of this staging task.
+
+
+## Pro institutional workspace API — staging implementation
+
+Migration `0005_pro_workspaces.sql` adds product-separated workspaces, explicit member allow-lists, workspace records and an audit trail. The customer Worker routes these endpoints through the existing verified Google customer session:
+
+- `POST /api/pro-workspaces` — create a workspace for `icms_pro` or `mdceo_pro`; requires an active entitlement for that product.
+- `GET /api/pro-workspaces?product_key=icms_pro|mdceo_pro` — list only workspaces where the authenticated email is a member and the workspace owner's entitlement remains active.
+- `GET /api/pro-workspaces/{workspace_id}` — retrieve a workspace after membership and owner-entitlement checks.
+- `GET /api/pro-workspaces/{workspace_id}/members` — list workspace members.
+- `POST /api/pro-workspaces/{workspace_id}/members` — owner adds a verified-email allow-list entry with editor or viewer role.
+- `DELETE /api/pro-workspaces/{workspace_id}/members` — owner removes a non-owner member; send JSON body `{"email":"member@example.com"}`.
+- `GET /api/pro-workspaces/{workspace_id}/records` — list records.
+- `POST /api/pro-workspaces/{workspace_id}/records` — create an obligation, action, evidence, KPI assessment or submission record.
+- `PUT /api/pro-workspaces/{workspace_id}/records/{record_id}` — update a record.
+- `DELETE /api/pro-workspaces/{workspace_id}/records/{record_id}` — delete a record.
+
+Mutations require the customer CSRF cookie echoed in `X-CSRF-Token`. The service derives identity from the server-side session, never from a request-body email. Product key is fixed on workspace creation; every subsequent request rechecks workspace membership and the owner's active entitlement. Editors can write records; viewers are read-only; only owners can manage members. Record data is limited to 20 KB per request. The service does not accept file uploads and does not expose public static resources.
+
+**Important current scope:** this is an additive workspace API and data model. The existing Basic calculator pages and browser-local registers are unchanged. The API does not yet migrate those existing local-storage records into the workspace, provide a polished workspace UI, or protect downloadable public JavaScript calculator assets. It is not a finished end-user Pro product and must not be described as such until UI integration, live staging D1 migration, deployed Worker verification, OAuth login and browser end-to-end testing are complete.
+
+Apply migration `0005_pro_workspaces.sql` to the isolated staging D1 only after reviewing the remote migration tracking and schema. Do not run `wrangler` with the default `wrangler.toml`; use only `wrangler.staging.toml`. No production deployment or production data changes are included.
