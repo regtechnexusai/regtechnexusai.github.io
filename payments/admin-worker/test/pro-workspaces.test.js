@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { handleWorkspaceRequest } from "../src/pro-workspaces.js";
 
@@ -179,4 +180,11 @@ test("Viewer without an individual entitlement can read a shared workspace but c
     const records=await call(env,"viewer@example.test",`/api/pro-workspaces/${id}/records`);
     assert.equal(records.status,200);
   }finally{env.DB.close();}
+});
+
+
+test("customer workspace creation panel has the DOM id used by entitlement visibility logic",()=>{
+  const html=readFileSync(new URL("../public/customer-workspace.html",import.meta.url),"utf8");
+  assert.match(html,/<section id="create-workspace-panel" class="panel hidden">/);
+  assert.match(html,/getElementById|\$\("create-workspace-panel"\)/);
 });
