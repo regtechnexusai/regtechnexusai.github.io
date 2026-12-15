@@ -180,7 +180,7 @@ async function finishCustomerLogin(request, env) {
     return json({ error: "Google identity could not be validated." }, 403);
   }
 }
-async function getCustomerSession(request, env) {
+export async function getCustomerSession(request, env) {
   if (!env.DB) return null;
   const token = cookie(request, "__Host-rtn_customer");
   if (!token) return null;
@@ -198,7 +198,7 @@ async function getCustomerSession(request, env) {
     .bind(new Date().toISOString(), row.id).run();
   return row;
 }
-async function customerCsrfValid(request, session) {
+export async function customerCsrfValid(request, session) {
   const csrfCookie = cookie(request, "__Host-rtn_customer_csrf");
   const csrfHeader = request.headers.get("X-CSRF-Token") || "";
   if (!csrfCookie || csrfCookie !== csrfHeader ||
@@ -207,6 +207,12 @@ async function customerCsrfValid(request, session) {
   return !origin || origin === new URL(request.url).origin;
 }
 async function handleCustomerRequest(request, env) {
+  const workspacePath = new URL(request.url).pathname.startsWith("/api/pro-workspaces");
+  if (workspacePath) {
+    const session = await getCustomerSession(request, env);
+    const { handleWorkspaceRequest } = await import("./pro-workspaces.js");
+    return handleWorkspaceRequest(request, env, session, customerCsrfValid);
+  }
   const url = new URL(request.url), path = url.pathname;
   if (path === "/customer/auth/login" && request.method === "GET") return startCustomerLogin(env);
   if (path === "/customer/auth/callback" && request.method === "GET") return finishCustomerLogin(request, env);
