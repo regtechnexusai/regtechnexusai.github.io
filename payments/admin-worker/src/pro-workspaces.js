@@ -86,7 +86,7 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
     return json({workspaces});
   }
 
-  const match = path.match(/^\/api\/pro-workspaces\/([0-9a-f-]+)(?:\/(members|records)(?:\/([0-9a-f-]+))?)?$/i);
+  const match = path.match(/^\/api\/pro-workspaces\/([0-9a-f-]+)(?:\/(members|records|audit)(?:\/([0-9a-f-]+))?)?$/i);
   if (!match) return json({error:"Not found."},404);
   const [, workspaceId, resource, resourceId] = match;
   const ws = await membership(env.DB,workspaceId,email);
