@@ -83,3 +83,49 @@ test("workspace API rejects unauthenticated callers", async () => {
   );
   assert.equal(response.status, 401);
 });
+
+
+test("authenticated workspace serves extensionless asset path to avoid Cloudflare HTML redirect loop", async () => {
+  let assetPath = "";
+  const now = new Date().toISOString();
+  const db = {
+    prepare(query) {
+      return {
+        bind() {
+          return {
+            async first() {
+              if (query.includes("SELECT * FROM customer_sessions")) {
+                return {
+                  id: "session-1", customer_email: "rezwana208@gmail.com",
+                  expires_at: new Date(Date.now() + 60_000).toISOString(),
+                  last_seen_at: now, revoked_at: null, csrf_hash: "unused"
+                };
+              }
+              return null;
+            },
+            async run() { return { success: true }; }
+          };
+        }
+      };
+    }
+  };
+  const response = await handleCustomerRequest(
+    new Request("https://staging.example.workers.dev/customer-workspace", {
+      headers: { Cookie: "__Host-rtn_customer=test-token" }
+    }),
+    {
+      DB: db,
+      ASSETS: {
+        async fetch(request) {
+          assetPath = new URL(request.url).pathname;
+          return new Response("<h1>Workspace</h1>", {
+            status: 200, headers: { "content-type": "text/html; charset=utf-8" }
+          });
+        }
+      }
+    }
+  );
+  assert.equal(response.status, 200);
+  assert.equal(assetPath, "/customer-workspace");
+  assert.match(await response.text(), /Workspace/);
+});
