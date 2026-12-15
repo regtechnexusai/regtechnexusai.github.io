@@ -209,7 +209,7 @@ export async function customerCsrfValid(request, session) {
 }
 async function handleCustomerRequest(request, env) {
   const requestUrl = new URL(request.url);
-  if (requestUrl.pathname === "/customer/workspace" && request.method === "GET") {
+  if (["/customer/workspace", "/customer-workspace"].includes(requestUrl.pathname) && request.method === "GET") {
     const session = await getCustomerSession(request, env);
     if (!session) return redirect("/customer/auth/login");
     if (!env.ASSETS) return json({ error: "Customer workspace portal is unavailable." }, 503);
