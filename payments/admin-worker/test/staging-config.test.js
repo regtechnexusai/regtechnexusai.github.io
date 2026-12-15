@@ -16,13 +16,13 @@ test("staging Worker binds only to the isolated staging D1 database", () => {
 });
 
 test("staging config has no production route or custom domain", () => {
-  assert.doesNotMatch(config, /^routes?\\s*=/m);
-  assert.doesNotMatch(config, /^\\s*pattern\\s*=/m);
-  assert.doesNotMatch(config, /custom_domain\\s*=\\s*true/);
+  assert.doesNotMatch(config, /^routes?\s*=/m);
+  assert.doesNotMatch(config, /^\s*pattern\s*=/m);
+  assert.doesNotMatch(config, /custom_domain\s*=\s*true/);
 });
 
 test("all Worker paths pass through the authentication handler", () => {
-  assert.match(config, /run_worker_first = \\["\\/\\*"\\]/);
+  assert.match(config, /run_worker_first = \["\/\*"\]/);
 });
 
 test("staging config pins the verified Owner subject and disables temporary bootstrap", () => {
