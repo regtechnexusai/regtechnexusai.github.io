@@ -157,3 +157,26 @@ test("workspace owner entitlement expiry disables access for all members",async(
     assert.equal(created.status,403);
   }finally{env.DB.close();}
 });
+
+
+test("Viewer without an individual entitlement can read a shared workspace but cannot create one",async()=>{
+  const env=makeD1();
+  try{
+    entitlement(env.raw,"owner@example.test","icms_pro");
+    const created=await call(env,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"Shared ICMS"}});
+    assert.equal(created.status,201);
+    const {id}=await created.json();
+    const added=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/members`,{method:"POST",body:{email:"viewer@example.test",role:"viewer"}});
+    assert.equal(added.status,201);
+    const list=await call(env,"viewer@example.test","/api/pro-workspaces?product_key=icms_pro");
+    assert.equal(list.status,200);
+    const payload=await list.json();
+    assert.equal(payload.workspaces.length,1);
+    assert.equal(payload.workspaces[0].role,"viewer");
+    assert.equal(payload.can_create_workspace,false);
+    const denied=await call(env,"viewer@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"Unauthorized Viewer Workspace"}});
+    assert.equal(denied.status,403);
+    const records=await call(env,"viewer@example.test",`/api/pro-workspaces/${id}/records`);
+    assert.equal(records.status,200);
+  }finally{env.DB.close();}
+});

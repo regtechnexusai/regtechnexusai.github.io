@@ -99,6 +99,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:10px;
   async function loadWorkspaces(){
     const product=$("filter-product").value;
     const data=await api("/api/pro-workspaces?product_key="+encodeURIComponent(product));
+    $("create-workspace-panel").classList.toggle("hidden", data.can_create_workspace !== true);
     const select=$("workspace-select");select.replaceChildren(new Option("Select a workspace",""));
     for(const ws of data.workspaces)select.add(new Option(ws.name+" ("+ws.role+")",ws.id));
     if(current && data.workspaces.some(w=>w.id===current))select.value=current;
