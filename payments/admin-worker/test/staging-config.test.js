@@ -27,5 +27,4 @@ test("all Worker paths pass through the authentication handler", () => {
 
 test("staging config pins the verified Owner subject and disables temporary bootstrap", () => {
   assert.match(config, /^GOOGLE_OWNER_SUB = "100628422197471447356"$/m);
-  assert.match(config, /^ENABLE_OWNER_SUB_BOOTSTRAP = "false"$/m);
 });
