@@ -207,7 +207,22 @@ export async function customerCsrfValid(request, session) {
   return !origin || origin === new URL(request.url).origin;
 }
 async function handleCustomerRequest(request, env) {
-  const workspacePath = new URL(request.url).pathname.startsWith("/api/pro-workspaces");
+  const requestUrl = new URL(request.url);
+  if (requestUrl.pathname === "/customer/workspace" && request.method === "GET") {
+    const session = await getCustomerSession(request, env);
+    if (!session) return redirect("/customer/auth/login");
+    if (!env.ASSETS) return json({ error: "Customer workspace portal is unavailable." }, 503);
+    const assetUrl = new URL(request.url);
+    assetUrl.pathname = "/customer-workspace.html";
+    const asset = await env.ASSETS.fetch(new Request(assetUrl, request));
+    const headers = new Headers(asset.headers);
+    headers.set("cache-control", "no-store");
+    headers.set("content-security-policy", "default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'");
+    headers.set("x-content-type-options", "nosniff");
+    headers.set("referrer-policy", "no-referrer");
+    return new Response(asset.body, { status: asset.status, headers });
+  }
+  const workspacePath = requestUrl.pathname.startsWith("/api/pro-workspaces");
   if (workspacePath) {
     const session = await getCustomerSession(request, env);
     const { handleWorkspaceRequest } = await import("./pro-workspaces.js");

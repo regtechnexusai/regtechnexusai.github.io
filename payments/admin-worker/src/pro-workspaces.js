@@ -86,7 +86,7 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
     return json({workspaces});
   }
 
-  const match = path.match(/^\/api\/pro-workspaces\/([0-9a-f-]+)(?:\/(members|records)(?:\/([0-9a-f-]+))?)?$/i);
+  const match = path.match(/^\/api\/pro-workspaces\/([0-9a-f-]+)(?:\/(members|records|audit)(?:\/([0-9a-f-]+))?)?$/i);
   if (!match) return json({error:"Not found."},404);
   const [, workspaceId, resource, resourceId] = match;
   const ws = await membership(env.DB,workspaceId,email);
@@ -95,6 +95,13 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
     return json({error:"The workspace owner's product entitlement is inactive."},403);
 
   if (!resource && request.method === "GET") return json({workspace:ws});
+  if (resource === "audit" && request.method === "GET") {
+    if (ws.role !== "owner") return json({error:"Workspace owner role required."},403);
+    const events = await env.DB.prepare("SELECT actor_email,action,object_type,object_id,details_json,created_at FROM pro_workspace_audit WHERE workspace_id=? ORDER BY created_at DESC LIMIT 200")
+      .bind(workspaceId).all();
+    return json({events:events.results||[]});
+  }
+
   if (resource === "members" && request.method === "GET") {
     const rows = await env.DB.prepare("SELECT member_email,role,created_at FROM pro_workspace_members WHERE workspace_id=? ORDER BY created_at")
       .bind(workspaceId).all();
