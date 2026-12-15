@@ -59,7 +59,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:10px;
 </div>
 <p class="muted">Members must sign in using the exact verified Google email added by the workspace owner.</p>
 </section>
-<section class="panel">
+<section id="record-controls" class="panel">
 <h2>Add a record</h2>
 <label for="record-type">Record type</label><select id="record-type"><option value="obligation">Obligation</option><option value="action">Corrective action</option><option value="evidence">Evidence reference</option><option value="kpi_assessment">KPI assessment</option><option value="submission">Submission</option></select>
 <label for="record-title">Title</label><input id="record-title" maxlength="180" placeholder="Record title">
@@ -129,6 +129,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:10px;
     }
     $("workspace-area").classList.remove("hidden");
     $("owner-controls").classList.toggle("hidden",role!=="owner");
+    $("record-controls").classList.toggle("hidden",role==="viewer");
     $("members").replaceChildren();
     for(const member of m.members){
       const li=document.createElement("li");
