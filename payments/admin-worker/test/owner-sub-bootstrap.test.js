@@ -4,11 +4,16 @@ import { readFileSync } from "node:fs";
 
 const worker = readFileSync(new URL("../src/index.js", import.meta.url), "utf8");
 const staging = readFileSync(new URL("../wrangler.staging.toml", import.meta.url), "utf8");
+const production = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
 
-test("owner sub bootstrap is enabled only in the isolated staging config", () => {
+test("owner sub bootstrap is disabled in staging and not enabled in production config", () => {
   assert.match(staging, /^name = "regtech-pro-subscription-admin-staging"$/m);
-  assert.match(staging, /^ENABLE_OWNER_SUB_BOOTSTRAP = "true"$/m);
+  assert.match(staging, /^GOOGLE_OWNER_SUB = "100628422197471447356"$/m);
+  assert.match(staging, /^ENABLE_OWNER_SUB_BOOTSTRAP = "false"$/m);
   assert.doesNotMatch(staging, /786bdb2b-9603-4f10-8bb0-80fa671f7e1b/);
+  assert.doesNotMatch(production, /^ENABLE_OWNER_SUB_BOOTSTRAP = "true"$/m);
+  assert.match(production, /^name = "regtech-pro-subscription-admin"$/m);
+  assert.match(production, /database_id = "786bdb2b-9603-4f10-8bb0-80fa671f7e1b"/);
 });
 
 test("bootstrap requires explicit staging flag and a missing owner sub", () => {
