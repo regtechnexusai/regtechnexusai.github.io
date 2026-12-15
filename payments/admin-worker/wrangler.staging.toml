@@ -15,7 +15,7 @@ CUSTOMER_GOOGLE_CLIENT_ID = "340269055570-cv6cspci92a2he66gtg6m5h3enbmkso2.apps.
 GOOGLE_CLIENT_ID = "340269055570-cv6cspci92a2he66gtg6m5h3enbmkso2.apps.googleusercontent.com"
 GOOGLE_OWNER_EMAIL = "regtechnexusai@gmail.com"
 GOOGLE_OWNER_SUB = "100628422197471447356"
-ENABLE_OWNER_SUB_BOOTSTRAP = "false"
+ENABLE_OWNER_SUB_BOOTSTRAP = "true"
 
 [assets]
 directory = "./public"
