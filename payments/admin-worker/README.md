@@ -213,3 +213,14 @@ Mutations require the customer CSRF cookie echoed in `X-CSRF-Token`. The service
 **Important current scope:** this is an additive workspace API and data model. The existing Basic calculator pages and browser-local registers are unchanged. The API does not yet migrate those existing local-storage records into the workspace, provide a polished workspace UI, or protect downloadable public JavaScript calculator assets. It is not a finished end-user Pro product and must not be described as such until UI integration, live staging D1 migration, deployed Worker verification, OAuth login and browser end-to-end testing are complete.
 
 Apply migration `0005_pro_workspaces.sql` to the isolated staging D1 only after reviewing the remote migration tracking and schema. Do not run `wrangler` with the default `wrangler.toml`; use only `wrangler.staging.toml`. No production deployment or production data changes are included.
+
+
+### Customer workspace portal UI
+
+A staging customer-facing portal is served at `/customer/workspace` only after the Worker validates the customer session. It is separate from the owner-only subscription manager. The portal supports workspace creation, listing, member allow-list management, record creation/deletion and owner-only audit-history viewing. The static asset `public/customer-workspace.html` is not intended to be accessed directly; the Worker serves it through the authenticated route.
+
+The ICMS Pro and MD/CEO Pro staging landing pages include an **Open Pro workspace** link. This is a staging test link and does not make the production website live.
+
+The current portal is an initial UI, not a finished collaboration suite. Record editing, evidence-file upload, notifications, invitations by email, institution-level identity verification and data migration from existing browser-local registers are not included. Do not upload confidential documents or sensitive customer information. Workspace record data is JSON-only and limited to 20 KB per request.
+
+Before the portal can be tested end-to-end, deploy the Worker using only `wrangler.staging.toml`, verify the isolated staging D1 migration through migration `0005`, and configure the customer OAuth client secret in the staging Worker secret store. Do not place OAuth secrets in repository files. Existing documentation that states customer OAuth configuration is pending remains applicable until the staging secret and a real Google sign-in are independently verified.
