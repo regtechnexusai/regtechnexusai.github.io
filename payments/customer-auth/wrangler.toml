@@ -1,0 +1,22 @@
+# Staging template only. Do not deploy until a dedicated customer-auth
+# staging Worker, D1 database, and verified HTTPS hostname have been provisioned.
+# No production database IDs, routes, or custom domains belong in this file.
+name = "regtech-customer-auth-staging"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+workers_dev = false
+preview_urls = false
+
+# Add the dedicated customer-auth staging D1 binding only after its database
+# has been created and its ID independently verified:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "regtech-customer-auth-staging"
+# database_id = "<VERIFIED_CUSTOMER_AUTH_STAGING_D1_ID>"
+# migrations_dir = "schema"
+
+[vars]
+# Set exact verified staging origin and callback as encrypted/non-secret
+# deployment configuration only after the Worker hostname is allocated.
+# CUSTOMER_AUTH_ORIGIN = "https://<verified-staging-host>"
+# CUSTOMER_AUTH_CALLBACK_URL = "https://<verified-staging-host>/auth/callback"
