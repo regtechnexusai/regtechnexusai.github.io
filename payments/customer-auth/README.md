@@ -53,3 +53,12 @@ Keep `icms_pro` and `mdceo_pro` isolated. Login to one product must not grant th
 ## Validation boundary
 
 Repository CI currently validates syntax, unit tests and the SQL schema. No successful live Google OAuth flow, application Worker deployment, deployed callback, entitlement decision or production release has been verified. Passing CI is not production approval.
+
+## Cloudflare Git build integration
+
+- Connected to the existing `regtech-customer-auth-staging` Worker through Cloudflare Workers Builds.
+- Production branch for this Worker is `fix/customer-auth-staging-config-review-20261217`.
+- Repository working directory is `payments/customer-auth`.
+- Build command is intentionally blank; deploy command is `npx wrangler deploy`.
+- This integration is restricted to the staging Worker configuration in this directory. Do not connect it to Pages or the production site.
+- A Git commit is required to trigger the first Cloudflare build. OAuth secrets remain unconfigured; login is not ready for use until those secrets and the Google OAuth client are configured and verified.
