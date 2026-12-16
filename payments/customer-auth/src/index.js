@@ -108,7 +108,7 @@ async function verifyIdToken(token, env, expectedNonce) {
   if (!valid || !ISSUERS.has(claims.iss) || !audience ||
       (Array.isArray(claims.aud) && claims.aud.length > 1 && claims.azp !== env.GOOGLE_CLIENT_ID) ||
       !Number.isFinite(claims.exp) || claims.exp <= now ||
-      (claims.iat && claims.iat > now + 60) || claims.nonce !== expectedNonce ||
+      (!Number.isFinite(claims.iat) || claims.iat > now + 60) || claims.nonce !== expectedNonce ||
       claims.email_verified !== true || typeof claims.sub !== "string" || !claims.sub) {
     throw new Error("invalid_claims");
   }
