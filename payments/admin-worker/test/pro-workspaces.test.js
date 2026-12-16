@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { handleWorkspaceRequest } from "../src/pro-workspaces.js";
+import { customerCsrfValid } from "../src/customer-entitlements.js";
 
 function makeD1() {
   const db = new DatabaseSync(":memory:");
@@ -142,7 +143,7 @@ test("workspace records are tenant-scoped, size-limited and audit logged",async(
     const update=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/records/${saved.id}`,{method:"PUT",body:{record_type:"action",title:"Updated action",data:{status:"in_progress"}}});
     assert.equal(update.status,200);
     const oversized=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"evidence",title:"Too large",data:{blob:"x".repeat(21000)}}});
-    assert.equal(oversized.status,400,"request bodies above the 20 KB request limit are rejected");
+    assert.equal(oversized.status,413,"request bodies above the 20 KB request limit return Payload Too Large");
     const audit=env.raw.prepare("SELECT action FROM pro_workspace_audit WHERE workspace_id=? ORDER BY created_at").all(id).map(x=>x.action);
     assert.deepEqual(audit,["workspace_created","record_created","record_updated"]);
   }finally{env.DB.close();}
@@ -219,4 +220,51 @@ test("Editor can create, update and delete records but cannot administer members
     const after=await call(env,"editor@example.test",`/api/pro-workspaces/${id}/records`);
     assert.equal((await after.json()).records.length,0);
   }finally{env.DB.close();}
+});
+
+
+test("workspace API rejects oversized request bodies before parsing",async()=>{
+  const env=makeD1();
+  try{
+    const tooLarge=new Request("https://staging.example.workers.dev/api/pro-workspaces",{
+      method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:"x".repeat(21000)})
+    });
+    const response=await handleWorkspaceRequest(tooLarge,env,session("owner@example.test"),csrf);
+    assert.equal(response.status,413);
+    const declaredTooLarge=new Request("https://staging.example.workers.dev/api/pro-workspaces",{
+      method:"POST",headers:{"content-type":"application/json","content-length":"20001"},body:"{}"
+    });
+    const declaredResponse=await handleWorkspaceRequest(declaredTooLarge,env,session("owner@example.test"),csrf);
+    assert.equal(declaredResponse.status,413);
+  }finally{env.DB.close();}
+});
+
+test("workspace API requires JSON content type for state-changing requests",async()=>{
+  const env=makeD1();
+  try{
+    const request=new Request("https://staging.example.workers.dev/api/pro-workspaces",{
+      method:"POST",headers:{"content-type":"text/plain"},body:"{}"
+    });
+    const response=await handleWorkspaceRequest(request,env,session("owner@example.test"),csrf);
+    assert.equal(response.status,400);
+  }finally{env.DB.close();}
+});
+
+test("customer CSRF validation requires matching token and exact same Origin",async()=>{
+  const token="csrf-test-token";
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));
+  const hash=[...new Uint8Array(digest)].map(value=>value.toString(16).padStart(2,"0")).join("");
+  const sessionRow={csrf_hash:hash};
+  const makeRequest=origin=>{
+    const headers={"Cookie":"__Host-rtn_customer_csrf="+token,"X-CSRF-Token":token};
+    if(origin!==undefined)headers.Origin=origin;
+    return new Request("https://staging.example.workers.dev/customer/auth/logout",{method:"POST",headers});
+  };
+  assert.equal(await customerCsrfValid(makeRequest("https://staging.example.workers.dev"),sessionRow),true);
+  assert.equal(await customerCsrfValid(makeRequest("https://evil.example"),sessionRow),false);
+  assert.equal(await customerCsrfValid(makeRequest(undefined),sessionRow),false);
+  const wrongTokenRequest=new Request("https://staging.example.workers.dev/customer/auth/logout",{
+    method:"POST",headers:{Cookie:"__Host-rtn_customer_csrf="+token,"X-CSRF-Token":"wrong","Origin":"https://staging.example.workers.dev"}
+  });
+  assert.equal(await customerCsrfValid(wrongTokenRequest,sessionRow),false);
 });

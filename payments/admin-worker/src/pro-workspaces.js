@@ -17,9 +17,39 @@ function validEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 async function body(request) {
-  const raw = await request.text();
-  if (!raw || raw.length > MAX_PAYLOAD) throw new Error("invalid_body");
-  return JSON.parse(raw);
+  const contentType = request.headers.get("Content-Type") || "";
+  if (!/^application\/json(?:\s*;|$)/i.test(contentType)) throw new Error("invalid_body");
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength !== null && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > MAX_PAYLOAD))
+    throw new Error("payload_too_large");
+  if (!request.body) throw new Error("invalid_body");
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_PAYLOAD) {
+        await reader.cancel();
+        throw new Error("payload_too_large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+  catch { throw new Error("invalid_body"); }
+}
+function invalidBody(error) {
+  return json({ error: error?.message === "payload_too_large"
+    ? "Request body exceeds the 20 KB limit." : "Invalid request body." },
+    error?.message === "payload_too_large" ? 413 : 400);
 }
 async function activeEntitlement(db, email, product) {
   if (!PRODUCTS.has(product)) return false;
@@ -57,7 +87,7 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
     return json({ error: "CSRF validation failed." }, 403);
 
   if (path === "/api/pro-workspaces" && request.method === "POST") {
-    let input; try { input = await body(request); } catch { return json({error:"Invalid request body."},400); }
+    let input; try { input = await body(request); } catch (error) { return invalidBody(error); }
     const product = clean(input.product_key, 30), name = clean(input.name, 120);
     if (!PRODUCTS.has(product) || !name) return json({error:"A valid product and workspace name are required."},400);
     if (!await activeEntitlement(env.DB, email, product)) return json({error:"An active entitlement for this product is required."},403);
@@ -110,7 +140,7 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
   }
   if (resource === "members" && request.method === "POST") {
     if (ws.role !== "owner") return json({error:"Workspace owner role required."},403);
-    let input; try { input = await body(request); } catch { return json({error:"Invalid request body."},400); }
+    let input; try { input = await body(request); } catch (error) { return invalidBody(error); }
     const memberEmail = clean(input.email,254).toLowerCase(), role = clean(input.role,12);
     if (!validEmail(memberEmail) || !["editor","viewer"].includes(role))
       return json({error:"A valid member email and editor/viewer role are required."},400);
@@ -126,7 +156,7 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
   }
   if (resource === "members" && request.method === "DELETE" && !resourceId) {
     if (ws.role !== "owner") return json({error:"Workspace owner role required."},403);
-    let input; try { input = await body(request); } catch { return json({error:"Invalid request body."},400); }
+    let input; try { input = await body(request); } catch (error) { return invalidBody(error); }
     const targetEmail = clean(input.email,254).toLowerCase();
     const target = await env.DB.prepare("SELECT role FROM pro_workspace_members WHERE workspace_id=? AND lower(member_email)=?")
       .bind(workspaceId,targetEmail).first();
@@ -145,7 +175,7 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
   }
   if (resource === "records" && request.method === "POST" && !resourceId) {
     if (ws.role === "viewer") return json({error:"Read-only workspace role."},403);
-    let input; try { input = await body(request); } catch { return json({error:"Invalid request body."},400); }
+    let input; try { input = await body(request); } catch (error) { return invalidBody(error); }
     const type=clean(input.record_type,30), title=clean(input.title,180);
     if (!TYPES.has(type) || !title || !input.data || typeof input.data!=="object" || Array.isArray(input.data))
       return json({error:"Valid record_type, title and object data are required."},400);
@@ -161,7 +191,7 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
   }
   if (resource === "records" && request.method === "PUT" && resourceId) {
     if (ws.role === "viewer") return json({error:"Read-only workspace role."},403);
-    let input; try { input = await body(request); } catch { return json({error:"Invalid request body."},400); }
+    let input; try { input = await body(request); } catch (error) { return invalidBody(error); }
     const type=clean(input.record_type,30), title=clean(input.title,180), serialized=JSON.stringify(input.data);
     if (!TYPES.has(type) || !title || !input.data || typeof input.data!=="object" || Array.isArray(input.data) || serialized.length>MAX_PAYLOAD)
       return json({error:"Valid record_type, title and object data are required; maximum data size is 20 KB."},400);
