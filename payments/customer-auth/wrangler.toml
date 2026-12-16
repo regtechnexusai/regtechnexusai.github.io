@@ -1,0 +1,18 @@
+# Staging only. This binding points to the dedicated customer-auth staging D1.
+# Never replace it with either subscription-admin database.
+name = "regtech-customer-auth-staging"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "regtech-customer-auth-staging"
+database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
+migrations_dir = "schema"
+
+[vars]
+# Add these only after the exact Worker hostname has been verified:
+# CUSTOMER_AUTH_ORIGIN = "https://<verified-staging-host>"
+# CUSTOMER_AUTH_CALLBACK_URL = "https://<verified-staging-host>/auth/callback"
