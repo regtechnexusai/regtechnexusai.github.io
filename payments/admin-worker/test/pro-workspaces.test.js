@@ -188,3 +188,35 @@ test("customer workspace creation panel has the DOM id used by entitlement visib
   assert.match(html,/<section id="create-workspace-panel" class="panel hidden">/);
   assert.match(html,/getElementById|\$\("create-workspace-panel"\)/);
 });
+
+
+test("Editor can create, update and delete records but cannot administer members or audit",async()=>{
+  const env=makeD1();
+  try{
+    entitlement(env.raw,"owner@example.test","icms_pro");
+    const created=await call(env,"owner@example.test","/api/pro-workspaces",{method:"POST",body:{product_key:"icms_pro",name:"Editor Test"}});
+    assert.equal(created.status,201);
+    const {id}=await created.json();
+    const added=await call(env,"owner@example.test",`/api/pro-workspaces/${id}/members`,{method:"POST",body:{email:"editor@example.test",role:"editor"}});
+    assert.equal(added.status,201);
+    const record=await call(env,"editor@example.test",`/api/pro-workspaces/${id}/records`,{method:"POST",body:{record_type:"obligation",title:"Before edit",data:{status:"open"}}});
+    assert.equal(record.status,201);
+    const {id:recordId}=await record.json();
+    const update=await call(env,"editor@example.test",`/api/pro-workspaces/${id}/records/${recordId}`,{method:"PUT",body:{record_type:"action",title:"After edit",data:{status:"in_progress"}}});
+    assert.equal(update.status,200);
+    const rows=await call(env,"editor@example.test",`/api/pro-workspaces/${id}/records`);
+    const saved=(await rows.json()).records[0];
+    assert.equal(saved.title,"After edit");
+    assert.equal(saved.data.status,"in_progress");
+    const audit=await call(env,"editor@example.test",`/api/pro-workspaces/${id}/audit`);
+    assert.equal(audit.status,403);
+    const member=await call(env,"editor@example.test",`/api/pro-workspaces/${id}/members`,{method:"POST",body:{email:"other@example.test",role:"viewer"}});
+    assert.equal(member.status,403);
+    const removeMember=await call(env,"editor@example.test",`/api/pro-workspaces/${id}/members`,{method:"DELETE",body:{email:"owner@example.test"}});
+    assert.equal(removeMember.status,403);
+    const remove=await call(env,"editor@example.test",`/api/pro-workspaces/${id}/records/${recordId}`,{method:"DELETE"});
+    assert.equal(remove.status,200);
+    const after=await call(env,"editor@example.test",`/api/pro-workspaces/${id}/records`);
+    assert.equal((await after.json()).records.length,0);
+  }finally{env.DB.close();}
+});
