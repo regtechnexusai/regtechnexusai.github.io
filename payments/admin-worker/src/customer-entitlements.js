@@ -204,8 +204,12 @@ export async function customerCsrfValid(request, session) {
   const csrfHeader = request.headers.get("X-CSRF-Token") || "";
   if (!csrfCookie || csrfCookie !== csrfHeader ||
       await sha256(csrfCookie) !== session.csrf_hash) return false;
+  // Browser state-changing requests must prove the exact same origin.
+  // Missing Origin is rejected rather than treated as implicitly trusted.
   const origin = request.headers.get("Origin");
-  return !origin || origin === new URL(request.url).origin;
+  if (!origin) return false;
+  try { return origin === new URL(request.url).origin; }
+  catch { return false; }
 }
 async function handleCustomerRequest(request, env) {
   const requestUrl = new URL(request.url);
