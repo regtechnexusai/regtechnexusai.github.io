@@ -18,9 +18,9 @@ function validEmail(value) {
 }
 async function body(request) {
   const contentType = request.headers.get("Content-Type") || "";
-  if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) throw new Error("invalid_body");
+  if (!/^application\/json(?:\s*;|$)/i.test(contentType)) throw new Error("invalid_body");
   const declaredLength = request.headers.get("Content-Length");
-  if (declaredLength !== null && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > MAX_PAYLOAD))
+  if (declaredLength !== null && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > MAX_PAYLOAD))
     throw new Error("payload_too_large");
   if (!request.body) throw new Error("invalid_body");
   const reader = request.body.getReader();
