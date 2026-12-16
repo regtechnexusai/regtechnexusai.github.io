@@ -17,9 +17,39 @@ function validEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 async function body(request) {
-  const raw = await request.text();
-  if (!raw || raw.length > MAX_PAYLOAD) throw new Error("invalid_body");
-  return JSON.parse(raw);
+  const contentType = request.headers.get("Content-Type") || "";
+  if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) throw new Error("invalid_body");
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength !== null && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > MAX_PAYLOAD))
+    throw new Error("payload_too_large");
+  if (!request.body) throw new Error("invalid_body");
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_PAYLOAD) {
+        await reader.cancel();
+        throw new Error("payload_too_large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+  catch { throw new Error("invalid_body"); }
+}
+function invalidBody(error) {
+  return json({ error: error?.message === "payload_too_large"
+    ? "Request body exceeds the 20 KB limit." : "Invalid request body." },
+    error?.message === "payload_too_large" ? 413 : 400);
 }
 async function activeEntitlement(db, email, product) {
   if (!PRODUCTS.has(product)) return false;
@@ -57,7 +87,7 @@ async function handleWorkspaceRequest(request, env, session, csrfValid) {
     return json({ error: "CSRF validation failed." }, 403);
 
   if (path === "/api/pro-workspaces" && request.method === "POST") {
-    let input; try { input = await body(request); } catch { return json({error:"Invalid request body."},400); }
+    let input; try { input = await body(request); } catch (error) { return invalidBody(error); }
     const product = clean(input.product_key, 30), name = clean(input.name, 120);
     if (!PRODUCTS.has(product) || !name) return json({error:"A valid product and workspace name are required."},400);
     if (!await activeEntitlement(env.DB, email, product)) return json({error:"An active entitlement for this product is required."},403);
