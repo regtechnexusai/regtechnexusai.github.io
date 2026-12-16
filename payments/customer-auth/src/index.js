@@ -80,7 +80,7 @@ async function beginLogin(env) {
     code_challenge: challenge, code_challenge_method: "S256",
     prompt: "select_account"
   }).toString();
-  return redirect(url.toString());
+  return redirect(url.toString(), { "set-cookie": cookie("__Host-rtn_oauth_state", state, STATE_SECONDS, true) });
 }
 function decodePart(part) {
   const padded = part.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - part.length % 4) % 4);
@@ -123,10 +123,16 @@ async function finishLogin(request, env) {
   const url = new URL(request.url);
   if (url.origin !== new URL(env.CUSTOMER_AUTH_ORIGIN).origin) return json({ error: "Invalid callback origin." }, 400);
   const state = url.searchParams.get("state") || "", code = url.searchParams.get("code") || "";
-  if (!state || !code || url.searchParams.has("error")) return json({ error: "Google sign-in was not completed." }, 400);
+  const browserState = readCookie(request, "__Host-rtn_oauth_state");
+  const clearState = clearCookie("__Host-rtn_oauth_state", true);
+  if (!state || !browserState || state !== browserState || !code || url.searchParams.has("error")) {
+    return json({ error: "Google sign-in state validation failed. Please restart sign-in." }, 400,
+      { "set-cookie": clearState });
+  }
   const saved = await env.DB.prepare("DELETE FROM customer_oauth_states WHERE state_hash=? AND created_at >= datetime('now','-10 minutes') RETURNING nonce,code_verifier,created_at")
     .bind(await digest(state)).first();
-  if (!saved) return json({ error: "Login state expired or already used. Please try again." }, 400);
+  if (!saved) return json({ error: "Login state expired or already used. Please try again." }, 400,
+    { "set-cookie": clearState });
   const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -136,7 +142,7 @@ async function finishLogin(request, env) {
   });
   if (!tokenResponse.ok) {
     await audit(env.DB, "login_denied", null, "code_exchange_failed");
-    return json({ error: "Google sign-in could not be verified." }, 401);
+    return json({ error: "Google sign-in could not be verified." }, 401, { "set-cookie": clearState });
   }
   const tokens = await tokenResponse.json();
   try {
@@ -160,6 +166,7 @@ async function finishLogin(request, env) {
         new Date(Date.now() + SESSION_SECONDS * 1000).toISOString()).run();
     await audit(env.DB, "login_succeeded", customerId, null);
     const headers = new Headers();
+    headers.append("set-cookie", clearState);
     headers.append("set-cookie", cookie("__Host-rtn_customer", sessionToken, SESSION_SECONDS, true));
     headers.append("set-cookie", cookie("__Host-rtn_customer_csrf", csrfToken, SESSION_SECONDS, false));
     return redirect(new URL("/", env.CUSTOMER_AUTH_ORIGIN).toString(), headers);
@@ -167,7 +174,8 @@ async function finishLogin(request, env) {
     const reason = ["email_already_linked", "identity_email_changed"].includes(error.message)
       ? error.message : "token_validation_failed";
     await audit(env.DB, "login_denied", null, reason);
-    return json({ error: "This Google identity could not be linked to a customer account." }, 403);
+    return json({ error: "This Google identity could not be linked to a customer account." }, 403,
+      { "set-cookie": clearState });
   }
 }
 async function getSession(request, env) {
