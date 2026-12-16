@@ -60,11 +60,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:10px;
 <p class="muted">Members must sign in using the exact verified Google email added by the workspace owner.</p>
 </section>
 <section id="record-controls" class="panel">
-<h2>Add a record</h2>
+<h2 id="record-form-heading">Add a record</h2>
 <label for="record-type">Record type</label><select id="record-type"><option value="obligation">Obligation</option><option value="action">Corrective action</option><option value="evidence">Evidence reference</option><option value="kpi_assessment">KPI assessment</option><option value="submission">Submission</option></select>
 <label for="record-title">Title</label><input id="record-title" maxlength="180" placeholder="Record title">
 <label for="record-data">Record details (JSON)</label><textarea id="record-data">{ "owner": "", "status": "open", "evidence_reference": "" }</textarea>
-<button id="save-record">Save record</button>
+<div class="actions"><button id="save-record">Save record</button><button id="cancel-edit" class="secondary hidden" type="button">Cancel edit</button></div>
 <p class="muted">JSON only; maximum 20 KB. Do not upload confidential documents or credentials.</p>
 </section>
 </div>
@@ -77,7 +77,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:10px;
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let current=null, role=null;
+  let current=null, role=null, editingRecordId=null;
   const api=async(path,options={})=>{
     const headers=new Headers(options.headers||{});
     if(options.body!==undefined)headers.set("content-type","application/json");
@@ -149,6 +149,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:10px;
       const pre=document.createElement("pre");pre.textContent=JSON.stringify(record.data,null,2);
       article.append(heading,pre);
       if(role!=="viewer"){
+        const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit record";
+        edit.addEventListener("click",()=>{
+          editingRecordId=record.id;
+          $("record-form-heading").textContent="Edit record";
+          $("record-type").value=record.record_type;
+          $("record-title").value=record.title;
+          $("record-data").value=JSON.stringify(record.data,null,2);
+          $("save-record").textContent="Save changes";
+          $("cancel-edit").classList.remove("hidden");
+          $("record-controls").scrollIntoView({behavior:"smooth",block:"start"});
+        });
+        article.append(edit);
         const remove=document.createElement("button");remove.className="danger";remove.textContent="Delete record";
         remove.addEventListener("click",async()=>{if(!confirm("Delete this workspace record?"))return;try{await api("/api/pro-workspaces/"+current+"/records/"+record.id,{method:"DELETE"});await loadWorkspace();status("Record deleted.");}catch(e){status(e.message);}});
         article.append(remove);
@@ -165,8 +177,27 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:10px;
   $("add-member").addEventListener("click",async()=>{
     try{await api("/api/pro-workspaces/"+current+"/members",{method:"POST",body:JSON.stringify({email:$("member-email").value,role:$("member-role").value})});$("member-email").value="";await loadWorkspace();status("Member added.");}catch(e){status(e.message);}
   });
+  function resetRecordForm(){
+    editingRecordId=null;
+    $("record-form-heading").textContent="Add a record";
+    $("record-title").value="";
+    $("record-data").value='{ "owner": "", "status": "open", "evidence_reference": "" }';
+    $("save-record").textContent="Save record";
+    $("cancel-edit").classList.add("hidden");
+  }
+  $("cancel-edit").addEventListener("click",resetRecordForm);
   $("save-record").addEventListener("click",async()=>{
-    try{const data=JSON.parse($("record-data").value);await api("/api/pro-workspaces/"+current+"/records",{method:"POST",body:JSON.stringify({record_type:$("record-type").value,title:$("record-title").value,data})});$("record-title").value="";await loadWorkspace();status("Record saved.");}catch(e){status(e instanceof SyntaxError?"Record details must be valid JSON.":e.message);}
+    try{
+      const data=JSON.parse($("record-data").value);
+      const payload={record_type:$("record-type").value,title:$("record-title").value,data};
+      if(editingRecordId){
+        await api("/api/pro-workspaces/"+current+"/records/"+editingRecordId,{method:"PUT",body:JSON.stringify(payload)});
+        resetRecordForm();await loadWorkspace();status("Record updated.");
+      }else{
+        await api("/api/pro-workspaces/"+current+"/records",{method:"POST",body:JSON.stringify(payload)});
+        resetRecordForm();await loadWorkspace();status("Record saved.");
+      }
+    }catch(e){status(e instanceof SyntaxError?"Record details must be valid JSON.":e.message);}
   });
   $("logout").addEventListener("click",async()=>{try{await api("/customer/auth/logout",{method:"POST"});}finally{location.href="/customer/auth/login";}});
   session().then(loadWorkspaces).catch(e=>{status(e.message);if(e.message.includes("authentication"))location.href="/customer/auth/login";});
