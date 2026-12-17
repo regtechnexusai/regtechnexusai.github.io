@@ -1,6 +1,6 @@
 # Customer authentication Worker — staging only
 
-Status: source implementation and dedicated D1 schema are prepared. The database and a Cloudflare Worker shell have been created, but **the application source has not been deployed and Google OAuth has not been configured**. The Worker shell currently serves Cloudflare's default Hello World response. This service is separate from `payments/admin-worker`, which remains owner-only.
+Status: customer Google OIDC login and session verification are operational in the isolated staging Worker, as verified on 2026-12-17. The entitlement endpoint remains fail-closed until the separate read-only adapter is deployed and its service binding/secret are configured. This service is separate from `payments/admin-worker`, which remains owner-only.
 
 ## Verified staging resources
 
@@ -20,7 +20,7 @@ The Wrangler configuration binds only this dedicated D1 and uses the verified st
 - `GET /auth/callback` — consumes one-time state, exchanges the code, validates the Google ID-token signature and claims, then creates a customer session.
 - `GET /api/me` — returns the authenticated customer identity.
 - `POST /auth/logout` — revokes the session; requires matching CSRF cookie/header and same-origin request.
-- `GET /api/entitlements?product_key=icms_pro|mdceo_pro` — deliberately returns HTTP 503 after authentication until a separately reviewed server-to-server entitlement adapter is implemented. No Pro access is granted.
+- `GET /api/entitlements?product_key=icms_pro|mdceo_pro` — after customer authentication, makes a signed internal request to `regtech-entitlement-adapter-staging`. The adapter reads the existing subscription-admin staging ledger and returns a minimal product-specific decision. It fails closed with HTTP 503 until the service binding and shared encrypted secret are configured.
 
 ## Security boundaries
 
