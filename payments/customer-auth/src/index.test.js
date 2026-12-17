@@ -1,6 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handleRequest } from "./index.js";
+import { handleRequest, redirect } from "./index.js";
+
+
+test("redirect preserves every Set-Cookie header when given a Headers object", () => {
+  const headers = new Headers();
+  headers.append("set-cookie", "__Host-rtn_oauth_state=; Path=/; Secure; Max-Age=0");
+  headers.append("set-cookie", "__Host-rtn_customer=session-value; Path=/; Secure; HttpOnly; SameSite=Lax");
+  headers.append("set-cookie", "__Host-rtn_customer_csrf=csrf-value; Path=/; Secure; SameSite=Lax");
+
+  const response = redirect("https://customer-auth.example.test/", headers);
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get("location"), "https://customer-auth.example.test/");
+  const cookies = typeof response.headers.getSetCookie === "function"
+    ? response.headers.getSetCookie()
+    : [response.headers.get("set-cookie") || ""];
+  assert.equal(cookies.length, 3);
+  assert.ok(cookies.some(value => value.startsWith("__Host-rtn_oauth_state=")));
+  assert.ok(cookies.some(value => value.startsWith("__Host-rtn_customer=")));
+  assert.ok(cookies.some(value => value.startsWith("__Host-rtn_customer_csrf=")));
+});
 
 test("health endpoint identifies staging mode without exposing configuration", async () => {
   const response = await handleRequest(new Request("https://customer-auth.example.test/health"), {});
