@@ -90,7 +90,7 @@ async function audit(db, eventType, customerId = null, reasonCode = null) {
   await db.prepare("INSERT INTO customer_auth_audit (id,event_type,customer_id,reason_code) VALUES (?,?,?,?)")
     .bind(crypto.randomUUID(), eventType, customerId, reasonCode).run();
 }
-async function beginLogin(env) {
+async function beginLogin(env, testMode = false) {
   if (!configReady(env)) return json({ error: "Customer authentication staging is not configured." }, 503);
   let callback;
   try { callback = safeCallback(env); } catch { return json({ error: "Customer authentication callback configuration is invalid." }, 503); }
@@ -106,7 +106,10 @@ async function beginLogin(env) {
     code_challenge: challenge, code_challenge_method: "S256",
     prompt: "select_account"
   }).toString();
-  return redirect(url.toString(), { "set-cookie": cookie("__Host-rtn_oauth_state", state, STATE_SECONDS, true) });
+  const headers = new Headers();
+  headers.append("set-cookie", cookie("__Host-rtn_oauth_state", state, STATE_SECONDS, true));
+  if (testMode) headers.append("set-cookie", cookie("__Host-rtn_customer_test", "1", STATE_SECONDS, true));
+  return redirect(url.toString(), headers);
 }
 function decodePart(part) {
   const padded = part.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - part.length % 4) % 4);
@@ -150,15 +153,23 @@ async function finishLogin(request, env) {
   if (url.origin !== new URL(env.CUSTOMER_AUTH_ORIGIN).origin) return json({ error: "Invalid callback origin." }, 400);
   const state = url.searchParams.get("state") || "", code = url.searchParams.get("code") || "";
   const browserState = readCookie(request, "__Host-rtn_oauth_state");
+  const testMode = readCookie(request, "__Host-rtn_customer_test") === "1";
   const clearState = clearCookie("__Host-rtn_oauth_state", true);
+  const clearTestMode = clearCookie("__Host-rtn_customer_test", true);
   if (!state || !browserState || state !== browserState || !code || url.searchParams.has("error")) {
-    return json({ error: "Google sign-in state validation failed. Please restart sign-in." }, 400,
-      { "set-cookie": clearState });
+    const headers = new Headers();
+    headers.append("set-cookie", clearState);
+    headers.append("set-cookie", clearTestMode);
+    return json({ error: "Google sign-in state validation failed. Please restart sign-in." }, 400, headers);
   }
   const saved = await env.DB.prepare("DELETE FROM customer_oauth_states WHERE state_hash=? AND created_at >= datetime('now','-10 minutes') RETURNING nonce,code_verifier,created_at")
     .bind(await digest(state)).first();
-  if (!saved) return json({ error: "Login state expired or already used. Please try again." }, 400,
-    { "set-cookie": clearState });
+  if (!saved) {
+    const headers = new Headers();
+    headers.append("set-cookie", clearState);
+    headers.append("set-cookie", clearTestMode);
+    return json({ error: "Login state expired or already used. Please try again." }, 400, headers);
+  }
   const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -168,7 +179,10 @@ async function finishLogin(request, env) {
   });
   if (!tokenResponse.ok) {
     await audit(env.DB, "login_denied", null, "code_exchange_failed");
-    return json({ error: "Google sign-in could not be verified." }, 401, { "set-cookie": clearState });
+    const headers = new Headers();
+    headers.append("set-cookie", clearState);
+    headers.append("set-cookie", clearTestMode);
+    return json({ error: "Google sign-in could not be verified." }, 401, headers);
   }
   const tokens = await tokenResponse.json();
   try {
@@ -195,13 +209,19 @@ async function finishLogin(request, env) {
     headers.append("set-cookie", clearState);
     headers.append("set-cookie", cookie("__Host-rtn_customer", sessionToken, SESSION_SECONDS, true));
     headers.append("set-cookie", cookie("__Host-rtn_customer_csrf", csrfToken, SESSION_SECONDS, false));
-    return redirect(new URL("/", safeFrontendOrigin(env)).toString(), headers);
+    headers.append("set-cookie", clearTestMode);
+    const destination = testMode
+      ? new URL("/login-test?login=success", env.CUSTOMER_AUTH_ORIGIN).toString()
+      : new URL("/", safeFrontendOrigin(env)).toString();
+    return redirect(destination, headers);
   } catch (error) {
     const reason = ["email_already_linked", "identity_email_changed"].includes(error.message)
       ? error.message : "token_validation_failed";
     await audit(env.DB, "login_denied", null, reason);
-    return json({ error: "This Google identity could not be linked to a customer account." }, 403,
-      { "set-cookie": clearState });
+    const headers = new Headers();
+    headers.append("set-cookie", clearState);
+    headers.append("set-cookie", clearTestMode);
+    return json({ error: "This Google identity could not be linked to a customer account." }, 403, headers);
   }
 }
 async function getSession(request, env) {
@@ -236,7 +256,9 @@ async function csrfValid(request, session, env) {
   const origin = request.headers.get("Origin");
   let expectedOrigin;
   try { expectedOrigin = safeFrontendOrigin(env); } catch { return false; }
-  return Boolean(origin && origin === expectedOrigin);
+  let authOrigin;
+  try { authOrigin = new URL(env.CUSTOMER_AUTH_ORIGIN).origin; } catch { return false; }
+  return Boolean(origin && (origin === expectedOrigin || origin === authOrigin));
 }
 async function logout(request, env, session) {
   if (!await csrfValid(request, session, env)) return json({ error: "CSRF validation failed." }, 403);
@@ -248,8 +270,51 @@ async function logout(request, env, session) {
   headers.append("set-cookie", clearCookie("__Host-rtn_customer_csrf", false));
   return new Response(null, { status: 204, headers });
 }
+function loginTestHtml() {
+  return new Response(`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RegTech Nexus AI — Google Login Test</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:light;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f8fb;color:#14283d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(100%,520px);background:#fff;border:1px solid #dce6ee;border-radius:20px;padding:32px;box-shadow:0 16px 48px #163b5512}
+.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#087c83;font-weight:700}
+h1{font-size:28px;margin:12px 0 8px}p{line-height:1.55;color:#52677a}
+button,a.button{display:flex;width:100%;justify-content:center;align-items:center;gap:10px;padding:14px 18px;border-radius:10px;border:1px solid #cbd7e1;background:#fff;color:#17324b;font-weight:650;text-decoration:none;font-size:15px;margin-top:12px;cursor:pointer}
+a.primary{background:#0956a8;color:#fff;border-color:#0956a8}
+#status{margin-top:22px;padding:14px;border-radius:10px;background:#f1f6fa;overflow-wrap:anywhere}
+small{display:block;margin-top:22px;color:#718295;line-height:1.5}
+</style></head><body><main><div class="brand">RegTech Nexus AI</div><h1>Google Login Test</h1>
+<p>This isolated staging page tests Google sign-in, the server-side session cookie, session lookup and logout. It does not change the main website.</p>
+<a class="button primary" href="/auth/test-login">Continue with Google</a>
+<button id="refresh" type="button">Check login status</button><button id="logout" type="button">Sign out</button>
+<div id="status" role="status" aria-live="polite">Checking session…</div>
+<small>Staging test only. No password or Google Client Secret is entered on this page. Do not use this page for production access.</small>
+</main><script src="/login-test.js" defer></script></body></html>`,
+  {status:200,headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store",
+    "x-content-type-options":"nosniff","referrer-policy":"no-referrer",
+    "content-security-policy":"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"}});
+}
+function loginTestScript() {
+  return new Response(`"use strict";
+const statusNode=document.getElementById("status");
+function csrfCookie(){const item=document.cookie.split(";").map(v=>v.trim()).find(v=>v.startsWith("__Host-rtn_customer_csrf="));return item?decodeURIComponent(item.slice(item.indexOf("=")+1)):"";}
+async function refresh(){statusNode.textContent="Checking session…";try{const r=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});const data=await r.json();if(r.ok&&data.authenticated){statusNode.textContent="Signed in as "+(data.customer?.email||"verified Google account")+". Session is active on this staging Worker.";}else{statusNode.textContent="Not signed in. Use “Continue with Google” to start a fresh test.";}}catch{statusNode.textContent="Could not reach the staging session endpoint.";}}
+document.getElementById("refresh").addEventListener("click",refresh);
+document.getElementById("logout").addEventListener("click",async()=>{const csrf=csrfCookie();if(!csrf){statusNode.textContent="No active CSRF session token found. Refresh login status.";return;}try{const r=await fetch("/auth/logout",{method:"POST",credentials:"same-origin",headers:{"X-CSRF-Token":csrf}});if(r.status===204){statusNode.textContent="Signed out. The staging session was revoked.";return;}const data=await r.json().catch(()=>({}));statusNode.textContent=data.error||"Sign-out failed (HTTP "+r.status+").";}catch{statusNode.textContent="Could not reach the staging logout endpoint.";}});
+refresh();`,{status:200,headers:{"content-type":"text/javascript; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer"}});
+}
 async function routeRequest(request, env) {
   const url = new URL(request.url);
+  if (request.method === "GET" && url.pathname === "/login-test") {
+    return env.CUSTOMER_AUTH_TEST_PAGE_ENABLED === "true" ? loginTestHtml() : json({ error: "Not found." }, 404);
+  }
+  if (request.method === "GET" && url.pathname === "/login-test.js") {
+    return env.CUSTOMER_AUTH_TEST_PAGE_ENABLED === "true" ? loginTestScript() : json({ error: "Not found." }, 404);
+  }
+  if (request.method === "GET" && url.pathname === "/auth/test-login") {
+    return env.CUSTOMER_AUTH_TEST_PAGE_ENABLED === "true" ? beginLogin(env, true) : json({ error: "Not found." }, 404);
+  }
   if (request.method === "GET" && url.pathname === "/health") {
     return json({ status: "ok", service: "customer-auth", mode: "staging-only", entitlement_enforcement: "not_configured" });
   }
@@ -311,9 +376,11 @@ function corsResponse(request, env, response) {
   try { allowed = safeFrontendOrigin(env); } catch {
     return json({ error: "Customer frontend origin is not configured." }, 503);
   }
-  if (origin !== allowed) return json({ error: "Origin is not allowed." }, 403);
+  let authOrigin;
+  try { authOrigin = new URL(env.CUSTOMER_AUTH_ORIGIN).origin; } catch { return json({ error: "Customer auth origin is not configured." }, 503); }
+  if (origin !== allowed && origin !== authOrigin) return json({ error: "Origin is not allowed." }, 403);
   const headers = new Headers(response.headers);
-  headers.set("Access-Control-Allow-Origin", allowed);
+  headers.set("Access-Control-Allow-Origin", origin);
   headers.set("Access-Control-Allow-Credentials", "true");
   headers.append("Vary", "Origin");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
@@ -326,7 +393,9 @@ export async function handleRequest(request, env) {
     try { allowed = safeFrontendOrigin(env); } catch {
       return json({ error: "Customer frontend origin is not configured." }, 503);
     }
-    if (origin !== allowed) return json({ error: "Origin is not allowed." }, 403);
+    let authOrigin;
+    try { authOrigin = new URL(env.CUSTOMER_AUTH_ORIGIN).origin; } catch { return json({ error: "Customer auth origin is not configured." }, 503); }
+    if (origin !== allowed && origin !== authOrigin) return json({ error: "Origin is not allowed." }, 403);
     const requestedMethod = request.headers.get("Access-Control-Request-Method") || "";
     const requestedHeaders = (request.headers.get("Access-Control-Request-Headers") || "")
       .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
@@ -335,7 +404,7 @@ export async function handleRequest(request, env) {
       return json({ error: "CORS preflight request is not allowed." }, 403);
     }
     return new Response(null, { status: 204, headers: {
-      "Access-Control-Allow-Origin": allowed,
+      "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Credentials": "true",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, X-CSRF-Token",
