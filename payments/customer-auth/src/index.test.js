@@ -93,7 +93,10 @@ test("OAuth callback rejects state not bound to the initiating browser cookie", 
   assert.deepEqual(await response.json(), {
     error: "Google sign-in state validation failed. Please restart sign-in."
   });
-  assert.match(response.headers.get("set-cookie"), /__Host-rtn_oauth_state=.*Max-Age=0/);
+  const cookies = typeof response.headers.getSetCookie === "function"
+    ? response.headers.getSetCookie() : [response.headers.get("set-cookie") || ""];
+  assert.ok(cookies.some(value => /__Host-rtn_oauth_state=.*Max-Age=0/.test(value)));
+  assert.ok(cookies.some(value => /__Host-rtn_customer_test=.*Max-Age=0/.test(value)));
   assert.equal(databaseTouched, false);
 });
 
