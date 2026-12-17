@@ -60,9 +60,13 @@ function clearCookie(name, httpOnly = true) {
   return name + "=; Path=/; Secure; SameSite=Lax; Max-Age=0" + (httpOnly ? "; HttpOnly" : "");
 }
 function configReady(env) {
-  return Boolean(env.DB && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET &&
-    env.CUSTOMER_AUTH_CALLBACK_URL && env.CUSTOMER_AUTH_ORIGIN &&
-    env.CUSTOMER_FRONTEND_ORIGIN);
+  try {
+    return Boolean(env.DB && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET &&
+      env.CUSTOMER_AUTH_CALLBACK_URL && env.CUSTOMER_AUTH_ORIGIN &&
+      safeFrontendOrigin(env));
+  } catch {
+    return false;
+  }
 }
 function safeFrontendOrigin(env) {
   const frontend = new URL(env.CUSTOMER_FRONTEND_ORIGIN);
