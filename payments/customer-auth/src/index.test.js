@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handleRequest, redirect } from "./index.js";
+import { handleRequest, redirect, signEntitlementRequest } from "./index.js";
 
 
 test("redirect preserves every Set-Cookie header when given a Headers object", () => {
@@ -94,4 +94,74 @@ test("OAuth callback rejects state not bound to the initiating browser cookie", 
   });
   assert.match(response.headers.get("set-cookie"), /__Host-rtn_oauth_state=.*Max-Age=0/);
   assert.equal(databaseTouched, false);
+});
+
+test("authenticated entitlement lookup calls the internal adapter with session identity and signed request", async () => {
+  const token = "session-token-for-test";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const tokenHash = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
+  const now = new Date();
+  const row = {
+    session_id: "session-1",
+    customer_id: "customer-1",
+    csrf_hash: "unused",
+    expires_at: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
+    last_seen_at: now.toISOString(),
+    email: "verified.customer@example.com",
+    display_name: "Verified Customer"
+  };
+  const db = {
+    prepare(sql) {
+      return {
+        bind(value) { this.value = value; return this; },
+        async first() { assert.equal(this.value, tokenHash); return row; },
+        async run() { return { success: true }; }
+      };
+    }
+  };
+  let captured;
+  const adapter = {
+    async fetch(request) {
+      captured = request;
+      return new Response(JSON.stringify({
+        active: true, product_key: "icms_pro", plan_tier: "pro", valid_until: "2027-06-17"
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+  };
+  const secret = "test-adapter-secret";
+  const response = await handleRequest(
+    new Request("https://customer-auth.example.test/api/entitlements?product_key=icms_pro", {
+      headers: { cookie: "__Host-rtn_customer=" + token }
+    }),
+    { DB: db, ENTITLEMENT_ADAPTER: adapter, ENTITLEMENT_ADAPTER_SECRET: secret }
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    active: true, product_key: "icms_pro", plan_tier: "pro", valid_until: "2027-06-17"
+  });
+  assert.equal(captured.method, "POST");
+  const body = await captured.text();
+  assert.deepEqual(JSON.parse(body), { email: "verified.customer@example.com", product_key: "icms_pro" });
+  const timestamp = captured.headers.get("x-rtn-timestamp");
+  assert.equal(captured.headers.get("x-rtn-signature"), await signEntitlementRequest(secret, timestamp, body));
+});
+
+test("authenticated entitlement lookup fails closed when adapter binding is absent", async () => {
+  const token = "session-token-for-test";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const tokenHash = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
+  const now = new Date();
+  const row = {
+    session_id: "session-1", customer_id: "customer-1", csrf_hash: "unused",
+    expires_at: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
+    last_seen_at: now.toISOString(), email: "verified.customer@example.com", display_name: null
+  };
+  const db = { prepare() { return { bind() { return this; }, async first() { return row; }, async run() { return {}; } }; } };
+  const response = await handleRequest(
+    new Request("https://customer-auth.example.test/api/entitlements?product_key=mdceo_pro", {
+      headers: { cookie: "__Host-rtn_customer=" + token }
+    }),
+    { DB: db, ENTITLEMENT_ADAPTER_SECRET: "test-secret" }
+  );
+  assert.equal(response.status, 503);
 });
