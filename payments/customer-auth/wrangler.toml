@@ -5,6 +5,11 @@ compatibility_date = "2026-12-16"
 workers_dev = true
 preview_urls = false
 
+# Preserve dashboard-managed runtime variables not declared in this file.
+# Review the remote/local diff before every deployment; this is not a substitute
+# for checking the actual values and required bindings.
+keep_vars = true
+
 [[d1_databases]]
 binding = "DB"
 database_name = "regtech-customer-auth-staging"
@@ -12,9 +17,6 @@ database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
 migrations_dir = "schema"
 
 [vars]
-# Public OAuth client identifier; not a secret. Keep in source-controlled staging config
-# so Workers Builds does not remove the dashboard-configured value on deploy.
-GOOGLE_CLIENT_ID = "1077528261457-12p5b644sn7qcm75ojlq1prsnrstuv02.apps.googleusercontent.com"
 CUSTOMER_AUTH_ORIGIN = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev"
 CUSTOMER_AUTH_CALLBACK_URL = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev/auth/callback"
 
