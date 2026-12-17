@@ -208,3 +208,58 @@ test("login rejects a frontend URL that is not an exact HTTPS origin", async () 
   });
   assert.equal(response.status, 503);
 });
+
+
+test("isolated login test page is served only when the staging flag is enabled", async () => {
+  const enabled = await handleRequest(new Request("https://customer-auth.example.test/login-test"), {
+    CUSTOMER_AUTH_TEST_PAGE_ENABLED: "true"
+  });
+  assert.equal(enabled.status, 200);
+  assert.match(enabled.headers.get("content-type"), /text\/html/);
+  const page = await enabled.text();
+  assert.match(page, /Continue with Google/);
+  assert.match(page, /\/auth\/test-login/);
+  assert.match(page, /login-test\.js/);
+  assert.match(page, /noindex,nofollow/);
+  const disabled = await handleRequest(new Request("https://customer-auth.example.test/login-test"), {});
+  assert.equal(disabled.status, 503); // DB binding is checked before unknown routes.
+});
+
+test("isolated test page script is served with same-origin session calls", async () => {
+  const response = await handleRequest(new Request("https://customer-auth.example.test/login-test.js"), {
+    CUSTOMER_AUTH_TEST_PAGE_ENABLED: "true"
+  });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /javascript/);
+  const script = await response.text();
+  assert.match(script, /fetch\("\/api\/me"/);
+  assert.match(script, /fetch\("\/auth\/logout"/);
+  assert.match(script, /X-CSRF-Token/);
+});
+
+test("test login uses the configured Google callback and sets a test-flow cookie", async () => {
+  const origin = "https://customer-auth.example.test";
+  const db = { prepare() { return { bind() { return this; }, async run() { return { success: true }; } }; } };
+  const env = {
+    DB: db,
+    GOOGLE_CLIENT_ID: "staging-client-id",
+    GOOGLE_CLIENT_SECRET: "test-only-secret",
+    CUSTOMER_AUTH_ORIGIN: origin,
+    CUSTOMER_AUTH_CALLBACK_URL: origin + "/auth/callback",
+    CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com",
+    CUSTOMER_AUTH_TEST_PAGE_ENABLED: "true"
+  };
+  const response = await handleRequest(new Request(origin + "/auth/test-login"), env);
+  assert.equal(response.status, 302);
+  const google = new URL(response.headers.get("location"));
+  assert.equal(google.origin, "https://accounts.google.com");
+  assert.equal(google.pathname, "/o/oauth2/v2/auth");
+  assert.equal(google.searchParams.get("client_id"), "staging-client-id");
+  assert.equal(google.searchParams.get("redirect_uri"), origin + "/auth/callback");
+  assert.equal(google.searchParams.get("code_challenge_method"), "S256");
+  const cookies = typeof response.headers.getSetCookie === "function"
+    ? response.headers.getSetCookie() : [response.headers.get("set-cookie") || ""];
+  assert.ok(cookies.some(value => value.startsWith("__Host-rtn_oauth_state=")));
+  assert.ok(cookies.some(value => value.startsWith("__Host-rtn_customer_test=1")));
+  assert.ok(cookies.every(value => /Secure/.test(value) && /SameSite=Lax/.test(value)));
+});
