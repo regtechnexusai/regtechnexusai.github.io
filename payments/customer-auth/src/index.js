@@ -14,10 +14,23 @@ function json(data, status = 200, extra = {}) {
     ...extra
   }});
 }
-function redirect(url, headers = {}) {
-  return new Response(null, { status: 302, headers: {
-    location: url, "cache-control": "no-store", "referrer-policy": "no-referrer", ...headers
-  }});
+export function redirect(url, headers = {}) {
+  const responseHeaders = new Headers({
+    location: url,
+    "cache-control": "no-store",
+    "referrer-policy": "no-referrer"
+  });
+  const suppliedHeaders = headers instanceof Headers ? headers : new Headers(headers);
+  const cookies = typeof suppliedHeaders.getSetCookie === "function"
+    ? suppliedHeaders.getSetCookie() : [];
+  suppliedHeaders.forEach((value, name) => {
+    if (name.toLowerCase() !== "set-cookie") responseHeaders.set(name, value);
+  });
+  for (const value of cookies) responseHeaders.append("set-cookie", value);
+  if (cookies.length === 0 && suppliedHeaders.has("set-cookie")) {
+    responseHeaders.append("set-cookie", suppliedHeaders.get("set-cookie"));
+  }
+  return new Response(null, { status: 302, headers: responseHeaders });
 }
 function b64url(bytes) {
   let binary = "";
