@@ -10,7 +10,7 @@ This service is separate from `payments/admin-worker`. It authenticates customer
 - `GET /auth/login?return_to=https://approved-origin` — starts Google sign-in. The return origin must exactly match `ALLOWED_ORIGINS`.
 - `GET /auth/callback` — consumes single-use state, exchanges the code, verifies the Google ID-token signature and claims, and creates a server-side session.
 - `GET /api/session` — returns only the current customer's basic identity; credentialed CORS is restricted to exact allowed origins.
-- `POST /api/logout` — revokes the server-side session and clears the cookie; requires the CSRF cookie to be echoed in the `X-CSRF-Token` header.
+- `POST /api/logout` — revokes the server-side session and clears both cookies; requires the CSRF cookie to be echoed in the `X-CSRF-Token` header and validates its stored hash.
 
 ## Required Cloudflare configuration
 
@@ -32,7 +32,7 @@ Create a dedicated Google OAuth Web client for customer sign-in only after the W
 - Authorised redirect URI: `<PUBLIC_BASE_URL>/auth/callback`
 - Authorised JavaScript origins: leave empty; this implementation uses a server-side redirect flow.
 
-Request only `openid email profile`. Keep the OAuth app in Testing mode until test accounts and end-to-end checks pass. Never reuse the owner-admin OAuth client.
+Request only `openid email`. Keep the OAuth app in Testing mode until test accounts and end-to-end checks pass. Never reuse the owner-admin OAuth client.
 
 ## Important implementation boundary
 
