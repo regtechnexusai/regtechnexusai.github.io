@@ -5,14 +5,24 @@ const ISSUERS = new Set(["https://accounts.google.com", "accounts.google.com"]);
 const PRODUCTS = new Set(["icms_pro", "mdceo_pro"]);
 
 function json(data, status = 200, extra = {}) {
-  return new Response(JSON.stringify(data), { status, headers: {
+  const headers = new Headers({
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
-    "content-security-policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
-    ...extra
-  }});
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+  });
+  if (extra instanceof Headers) {
+    const cookies = typeof extra.getSetCookie === "function" ? extra.getSetCookie() : [];
+    extra.forEach((value, name) => {
+      if (name.toLowerCase() !== "set-cookie") headers.set(name, value);
+    });
+    for (const value of cookies) headers.append("set-cookie", value);
+    if (cookies.length === 0 && extra.has("set-cookie")) headers.append("set-cookie", extra.get("set-cookie"));
+  } else {
+    for (const [name, value] of Object.entries(extra)) headers.set(name, value);
+  }
+  return new Response(JSON.stringify(data), { status, headers });
 }
 export function redirect(url, headers = {}) {
   const responseHeaders = new Headers({
