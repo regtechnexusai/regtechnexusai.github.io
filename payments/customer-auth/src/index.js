@@ -81,7 +81,7 @@ async function verifyGoogleIdToken(token, env, nonce) {
   return {
     google_sub: String(claims.sub),
     email: String(claims.email).trim().toLowerCase(),
-    name: String(claims.name || "").slice(0, 160)
+    name: ""
   };
 }
 function configured(env) {
@@ -103,7 +103,7 @@ async function startLogin(request, env) {
   auth.search = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID,
     redirect_uri: env.PUBLIC_BASE_URL.replace(/\/$/, "") + "/auth/callback",
-    response_type: "code", scope: "openid email profile", state, nonce,
+    response_type: "code", scope: "openid email", state, nonce,
     code_challenge: challenge, code_challenge_method: "S256", prompt: "select_account"
   }).toString();
   return redirect(auth.toString());
@@ -184,7 +184,7 @@ export default {
     if (path === "/health" && request.method === "GET") return json({ ok: true, service: "customer-auth" });
     if (path === "/auth/login" && request.method === "GET") return startLogin(request, env);
     if (path === "/auth/callback" && request.method === "GET") return finishLogin(request, env);
-    if (path === "/api/session" && request.method === "OPTIONS") {
+    if ((path === "/api/session" || path === "/api/logout") && request.method === "OPTIONS") {
       const headers = cors(request, env);
       if (!headers["access-control-allow-origin"]) return new Response(null, { status: 403 });
       return new Response(null, { status: 204, headers: {
