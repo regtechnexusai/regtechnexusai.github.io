@@ -3,11 +3,7 @@ name = "regtech-customer-auth-staging"
 main = "src/index.js"
 compatibility_date = "2026-12-16"
 workers_dev = true
-preview_urls = true
-
-# Preserve dashboard-managed runtime variables not declared in this file.
-# Review the remote/local diff before every deployment; this is not a substitute
-# for checking the actual values and required bindings.
+preview_urls = false
 keep_vars = true
 
 [[d1_databases]]
@@ -16,25 +12,14 @@ database_name = "regtech-customer-auth-staging"
 database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
 migrations_dir = "schema"
 
-# Cloudflare Workers Builds runs `wrangler preview`; declare the same
-# dedicated staging D1 binding for preview without referencing production.
-[[previews.d1_databases]]
-binding = "DB"
-database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
-
-# Preview runtime values are intentionally non-production placeholders.
-# Google OAuth secrets are not configured for Previews; /auth/login must fail closed.
-[previews.vars]
-CUSTOMER_AUTH_ORIGIN = "https://preview.invalid"
-CUSTOMER_AUTH_CALLBACK_URL = "https://preview.invalid/auth/callback"
-CUSTOMER_FRONTEND_ORIGIN = "https://preview.invalid"
-
 [vars]
 CUSTOMER_AUTH_ORIGIN = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev"
 CUSTOMER_AUTH_CALLBACK_URL = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev/auth/callback"
 CUSTOMER_FRONTEND_ORIGIN = "https://regtechnexusai.com"
 CUSTOMER_AUTH_TEST_PAGE_ENABLED = "true"
 
-# The entitlement adapter Worker is not yet provisioned in Cloudflare.
-# Keep this binding absent until the adapter is deployed and its encrypted
-# ENTITLEMENT_ADAPTER_SECRET is configured. The API remains fail-closed (503).
+# Internal service binding to the isolated, read-only entitlement adapter.
+# Create/deploy this staging Worker before deploying customer-auth with this binding.
+[[services]]
+binding = "ENTITLEMENT_ADAPTER"
+service = "regtech-entitlement-adapter-staging"
