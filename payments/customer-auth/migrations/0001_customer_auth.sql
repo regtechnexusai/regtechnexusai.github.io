@@ -3,6 +3,7 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS customer_sessions (
   id TEXT PRIMARY KEY,
   token_hash TEXT NOT NULL UNIQUE,
+  csrf_hash TEXT NOT NULL,
   google_sub TEXT NOT NULL,
   email TEXT NOT NULL,
   display_name TEXT,
