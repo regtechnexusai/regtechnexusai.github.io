@@ -14,3 +14,9 @@ migrations_dir = "schema"
 [vars]
 CUSTOMER_AUTH_ORIGIN = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev"
 CUSTOMER_AUTH_CALLBACK_URL = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev/auth/callback"
+
+# Internal service binding to the isolated, read-only entitlement adapter.
+# Create/deploy this staging Worker before deploying customer-auth with this binding.
+[[services]]
+binding = "ENTITLEMENT_ADAPTER"
+service = "regtech-entitlement-adapter-staging"
