@@ -60,8 +60,21 @@ function clearCookie(name, httpOnly = true) {
   return name + "=; Path=/; Secure; SameSite=Lax; Max-Age=0" + (httpOnly ? "; HttpOnly" : "");
 }
 function configReady(env) {
-  return Boolean(env.DB && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET &&
-    env.CUSTOMER_AUTH_CALLBACK_URL && env.CUSTOMER_AUTH_ORIGIN);
+  try {
+    return Boolean(env.DB && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET &&
+      env.CUSTOMER_AUTH_CALLBACK_URL && env.CUSTOMER_AUTH_ORIGIN &&
+      safeFrontendOrigin(env));
+  } catch {
+    return false;
+  }
+}
+function safeFrontendOrigin(env) {
+  const frontend = new URL(env.CUSTOMER_FRONTEND_ORIGIN);
+  if (frontend.protocol !== "https:" || frontend.username || frontend.password ||
+      frontend.pathname !== "/" || frontend.search || frontend.hash) {
+    throw new Error("invalid_customer_frontend_origin");
+  }
+  return frontend.origin;
 }
 function safeCallback(env) {
   const callback = new URL(env.CUSTOMER_AUTH_CALLBACK_URL);
@@ -182,7 +195,7 @@ async function finishLogin(request, env) {
     headers.append("set-cookie", clearState);
     headers.append("set-cookie", cookie("__Host-rtn_customer", sessionToken, SESSION_SECONDS, true));
     headers.append("set-cookie", cookie("__Host-rtn_customer_csrf", csrfToken, SESSION_SECONDS, false));
-    return redirect(new URL("/", env.CUSTOMER_AUTH_ORIGIN).toString(), headers);
+    return redirect(new URL("/", safeFrontendOrigin(env)).toString(), headers);
   } catch (error) {
     const reason = ["email_already_linked", "identity_email_changed"].includes(error.message)
       ? error.message : "token_validation_failed";
@@ -215,16 +228,18 @@ export async function signEntitlementRequest(secret, timestamp, body) {
   return [...new Uint8Array(signature)].map(value => value.toString(16).padStart(2, "0")).join("");
 }
 
-async function csrfValid(request, session) {
+async function csrfValid(request, session, env) {
   const cookieToken = readCookie(request, "__Host-rtn_customer_csrf");
   const headerToken = request.headers.get("X-CSRF-Token") || "";
   if (!cookieToken || !headerToken || cookieToken !== headerToken ||
       await digest(cookieToken) !== session.csrf_hash) return false;
   const origin = request.headers.get("Origin");
-  return !origin || origin === new URL(request.url).origin;
+  let expectedOrigin;
+  try { expectedOrigin = safeFrontendOrigin(env); } catch { return false; }
+  return Boolean(origin && origin === expectedOrigin);
 }
 async function logout(request, env, session) {
-  if (!await csrfValid(request, session)) return json({ error: "CSRF validation failed." }, 403);
+  if (!await csrfValid(request, session, env)) return json({ error: "CSRF validation failed." }, 403);
   await env.DB.prepare("UPDATE customer_sessions SET revoked_at=? WHERE id=?")
     .bind(new Date().toISOString(), session.session_id).run();
   await audit(env.DB, "logout", session.customer_id, null);
@@ -233,7 +248,7 @@ async function logout(request, env, session) {
   headers.append("set-cookie", clearCookie("__Host-rtn_customer_csrf", false));
   return new Response(null, { status: 204, headers });
 }
-export async function handleRequest(request, env) {
+async function routeRequest(request, env) {
   const url = new URL(request.url);
   if (request.method === "GET" && url.pathname === "/health") {
     return json({ status: "ok", service: "customer-auth", mode: "staging-only", entitlement_enforcement: "not_configured" });
@@ -288,5 +303,47 @@ export async function handleRequest(request, env) {
     });
   }
   return json({ error: "Not found." }, 404);
+}
+function corsResponse(request, env, response) {
+  const origin = request.headers.get("Origin");
+  if (!origin) return response;
+  let allowed;
+  try { allowed = safeFrontendOrigin(env); } catch {
+    return json({ error: "Customer frontend origin is not configured." }, 503);
+  }
+  if (origin !== allowed) return json({ error: "Origin is not allowed." }, 403);
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", allowed);
+  headers.set("Access-Control-Allow-Credentials", "true");
+  headers.append("Vary", "Origin");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+export async function handleRequest(request, env) {
+  const origin = request.headers.get("Origin");
+  if (request.method === "OPTIONS") {
+    if (!origin) return new Response(null, { status: 204 });
+    let allowed;
+    try { allowed = safeFrontendOrigin(env); } catch {
+      return json({ error: "Customer frontend origin is not configured." }, 503);
+    }
+    if (origin !== allowed) return json({ error: "Origin is not allowed." }, 403);
+    const requestedMethod = request.headers.get("Access-Control-Request-Method") || "";
+    const requestedHeaders = (request.headers.get("Access-Control-Request-Headers") || "")
+      .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+    if (!["GET", "POST"].includes(requestedMethod) ||
+        requestedHeaders.some(value => !["content-type", "x-csrf-token"].includes(value))) {
+      return json({ error: "CORS preflight request is not allowed." }, 403);
+    }
+    return new Response(null, { status: 204, headers: {
+      "Access-Control-Allow-Origin": allowed,
+      "Access-Control-Allow-Credentials": "true",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, X-CSRF-Token",
+      "Access-Control-Max-Age": "600",
+      "Vary": "Origin"
+    }});
+  }
+  const response = await routeRequest(request, env);
+  return corsResponse(request, env, response);
 }
 export default { fetch: handleRequest };

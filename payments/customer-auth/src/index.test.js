@@ -82,7 +82,8 @@ test("OAuth callback rejects state not bound to the initiating browser cookie", 
     GOOGLE_CLIENT_ID: "test-client-id",
     GOOGLE_CLIENT_SECRET: "test-client-secret",
     CUSTOMER_AUTH_ORIGIN: "https://customer-auth.example.test",
-    CUSTOMER_AUTH_CALLBACK_URL: "https://customer-auth.example.test/auth/callback"
+    CUSTOMER_AUTH_CALLBACK_URL: "https://customer-auth.example.test/auth/callback",
+    CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com"
   };
   const response = await handleRequest(
     new Request("https://customer-auth.example.test/auth/callback?code=fake-code&state=attacker-state"),
@@ -163,5 +164,47 @@ test("authenticated entitlement lookup fails closed when adapter binding is abse
     }),
     { DB: db, ENTITLEMENT_ADAPTER_SECRET: "test-secret" }
   );
+  assert.equal(response.status, 503);
+});
+
+
+test("CORS preflight permits only the configured frontend and approved headers", async () => {
+  const env = { CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com" };
+  const allowed = await handleRequest(new Request("https://customer-auth.example.test/api/me", {
+    method: "OPTIONS",
+    headers: { Origin: "https://regtechnexusai.com", "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "content-type,x-csrf-token" }
+  }), env);
+  assert.equal(allowed.status, 204);
+  assert.equal(allowed.headers.get("access-control-allow-origin"), "https://regtechnexusai.com");
+  assert.equal(allowed.headers.get("access-control-allow-credentials"), "true");
+  const denied = await handleRequest(new Request("https://customer-auth.example.test/api/me", {
+    method: "OPTIONS", headers: { Origin: "https://evil.example", "Access-Control-Request-Method": "GET" }
+  }), env);
+  assert.equal(denied.status, 403);
+});
+
+test("API responses return credentialed CORS only to the exact configured frontend", async () => {
+  const db = { prepare() { return { bind() { return this; }, async first() { return null; } }; } };
+  const env = { DB: db, CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com" };
+  const allowed = await handleRequest(new Request("https://customer-auth.example.test/api/me", {
+    headers: { Origin: "https://regtechnexusai.com" }
+  }), env);
+  assert.equal(allowed.status, 401);
+  assert.equal(allowed.headers.get("access-control-allow-origin"), "https://regtechnexusai.com");
+  assert.equal(allowed.headers.get("access-control-allow-credentials"), "true");
+  const denied = await handleRequest(new Request("https://customer-auth.example.test/api/me", {
+    headers: { Origin: "https://evil.example" }
+  }), env);
+  assert.equal(denied.status, 403);
+});
+
+test("login rejects a frontend URL that is not an exact HTTPS origin", async () => {
+  const response = await handleRequest(new Request("https://customer-auth.example.test/auth/login"), {
+    DB: {}, GOOGLE_CLIENT_ID: "test-client-id", GOOGLE_CLIENT_SECRET: "test-client-secret",
+    CUSTOMER_AUTH_ORIGIN: "https://customer-auth.example.test",
+    CUSTOMER_AUTH_CALLBACK_URL: "https://customer-auth.example.test/auth/callback",
+    CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com/path"
+  });
   assert.equal(response.status, 503);
 });
