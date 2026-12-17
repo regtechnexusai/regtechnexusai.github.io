@@ -135,15 +135,17 @@ async function finishLogin(request, env) {
     const now = new Date();
     const expires = new Date(now.getTime() + SESSION_TTL * 1000).toISOString();
     const sessionToken = randomToken(32);
+    const csrfToken = randomToken(32);
     await env.DB.prepare(`INSERT INTO customer_sessions
-      (id,token_hash,google_sub,email,display_name,created_at,last_seen_at,expires_at)
-      VALUES (?,?,?,?,?,?,?,?)`)
-      .bind(crypto.randomUUID(), await sha256(sessionToken), identity.google_sub, identity.email,
+      (id,token_hash,csrf_hash,google_sub,email,display_name,created_at,last_seen_at,expires_at)
+      VALUES (?,?,?,?,?,?,?,?,?)`)
+      .bind(crypto.randomUUID(), await sha256(sessionToken), await sha256(csrfToken), identity.google_sub, identity.email,
         identity.name, now.toISOString(), now.toISOString(), expires).run();
     await env.DB.prepare("INSERT INTO customer_auth_events (id,event_type,email,created_at) VALUES (?,?,?,?)")
       .bind(crypto.randomUUID(), "login_succeeded", identity.email, now.toISOString()).run();
     const headers = new Headers();
     headers.append("set-cookie", cookie("__Host-rtn_customer", sessionToken, SESSION_TTL, true));
+    headers.append("set-cookie", cookie("__Host-rtn_customer_csrf", csrfToken, SESSION_TTL, false));
     return redirect(saved.return_origin + "/?customer_login=success", headers);
   } catch {
     await env.DB.prepare("INSERT INTO customer_auth_events (id,event_type,created_at) VALUES (?,?,?)")
@@ -199,9 +201,15 @@ export default {
       return json(session ? { authenticated: true, email: session.email, name: session.display_name, csrf_token: parseCookie(request, "__Host-rtn_customer_csrf") } :
         { authenticated: false }, 200, headers);
     }
-    if (path === "/auth/logout" && request.method === "POST") {
-      const headers = new Headers({ "cache-control": "no-store" });
+    if (path === "/api/logout" && request.method === "POST") {
+      const corsHeaders = cors(request, env);
+      if (!corsHeaders["access-control-allow-origin"]) return json({ error: "Origin not allowed." }, 403);
+      const csrfCookie = parseCookie(request, "__Host-rtn_customer_csrf");
+      const csrfHeader = request.headers.get("X-CSRF-Token") || "";
+      if (!csrfCookie || !csrfHeader || csrfCookie !== csrfHeader) return json({ error: "CSRF validation failed." }, 403, corsHeaders);
       const session = await getSession(request, env);
+      if (session && (await sha256(csrfCookie)) !== session.csrf_hash) return json({ error: "CSRF validation failed." }, 403, corsHeaders);
+      const headers = new Headers({ ...corsHeaders, "cache-control": "no-store" });
       if (session) {
         await env.DB.prepare("UPDATE customer_sessions SET revoked_at=? WHERE id=? AND revoked_at IS NULL")
           .bind(new Date().toISOString(), session.id).run();
@@ -209,6 +217,7 @@ export default {
           .bind(crypto.randomUUID(), "logout", session.email, new Date().toISOString()).run();
       }
       headers.append("set-cookie", clearCookie("__Host-rtn_customer"));
+      headers.append("set-cookie", clearCookie("__Host-rtn_customer_csrf", false));
       return new Response(null, { status: 204, headers });
     }
     return json({ error: "Not found." }, 404);
