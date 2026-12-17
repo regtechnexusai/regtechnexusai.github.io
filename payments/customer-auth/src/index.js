@@ -196,7 +196,7 @@ export default {
       const headers = cors(request, env);
       if (!headers["access-control-allow-origin"]) return json({ error: "Origin not allowed." }, 403);
       const session = await getSession(request, env);
-      return json(session ? { authenticated: true, email: session.email, name: session.display_name } :
+      return json(session ? { authenticated: true, email: session.email, name: session.display_name, csrf_token: parseCookie(request, "__Host-rtn_customer_csrf") } :
         { authenticated: false }, 200, headers);
     }
     if (path === "/auth/logout" && request.method === "POST") {
