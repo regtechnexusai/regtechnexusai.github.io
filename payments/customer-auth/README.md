@@ -10,11 +10,11 @@ This service is separate from `payments/admin-worker`. It authenticates customer
 - `GET /auth/login?return_to=https://approved-origin` — starts Google sign-in. The return origin must exactly match `ALLOWED_ORIGINS`.
 - `GET /auth/callback` — consumes single-use state, exchanges the code, verifies the Google ID-token signature and claims, and creates a server-side session.
 - `GET /api/session` — returns only the current customer's basic identity; credentialed CORS is restricted to exact allowed origins.
-- `POST /auth/logout` — revokes the server-side session and clears the cookie.
+- `POST /api/logout` — revokes the server-side session and clears the cookie; requires the CSRF cookie to be echoed in the `X-CSRF-Token` header.
 
 ## Required Cloudflare configuration
 
-Create a **new, separate** Worker project with root directory `payments/customer-auth`. Bind a new D1 database to `DB`; do not bind the owner-admin database or any product payment ledger.
+Create a **new, separate** Worker project with root directory `payments/customer-auth`. Bind a new D1 database to `DB`; do not bind the owner-admin database or any product payment ledger. Use a dedicated custom hostname under `regtechnexusai.com` (for example, an approved `auth.` subdomain) so the host-only `SameSite=Lax` session cookie remains same-site with the product pages. Do not use a `workers.dev` hostname for the final browser integration unless cookie behaviour is redesigned and independently tested.
 
 Required non-secret Worker variables:
 - `GOOGLE_CLIENT_ID`
