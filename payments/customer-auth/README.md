@@ -38,7 +38,8 @@ The Wrangler configuration binds only this dedicated customer-auth D1. Do not re
 
 ## OAuth configuration management
 
-- `GOOGLE_CLIENT_ID` is a public OAuth client identifier and is declared in this staging Wrangler `[vars]` block so a Workers Builds deployment does not remove the dashboard-configured variable as an undeclared remote variable.
+- The Cloudflare dashboard currently holds `GOOGLE_CLIENT_ID` as a plain-text runtime variable and `GOOGLE_CLIENT_SECRET` as an encrypted secret, according to the supplied screenshots.
+- The Wrangler config sets `keep_vars = true` to preserve dashboard-managed variables not declared in the file during deployment. This does not validate their values; confirm `GOOGLE_CLIENT_ID` is present and matches the Google OAuth Web Client before deploying.
 - `GOOGLE_CLIENT_SECRET` must remain an encrypted Cloudflare secret. Never put it in this file, GitHub, build logs or client-side code.
 - `CUSTOMER_AUTH_ORIGIN` and `CUSTOMER_AUTH_CALLBACK_URL` are declared in `[vars]` and must remain aligned with the registered Google OAuth redirect URI.
 - Before deployment, inspect Wrangler's remote/local configuration diff. Stop if it proposes removing or changing any required variable, secret, D1 binding or service binding.
