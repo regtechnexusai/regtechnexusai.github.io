@@ -222,7 +222,7 @@ test("isolated login test page is served only when the staging flag is enabled",
   assert.match(page, /login-test\.js/);
   assert.match(page, /noindex,nofollow/);
   const disabled = await handleRequest(new Request("https://customer-auth.example.test/login-test"), {});
-  assert.equal(disabled.status, 503); // DB binding is checked before unknown routes.
+  assert.equal(disabled.status, 404);
 });
 
 test("isolated test page script is served with same-origin session calls", async () => {
