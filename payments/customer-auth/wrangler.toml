@@ -4,6 +4,7 @@ main = "src/index.js"
 compatibility_date = "2026-12-16"
 workers_dev = true
 preview_urls = false
+keep_vars = true
 
 [[d1_databases]]
 binding = "DB"
@@ -14,6 +15,8 @@ migrations_dir = "schema"
 [vars]
 CUSTOMER_AUTH_ORIGIN = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev"
 CUSTOMER_AUTH_CALLBACK_URL = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev/auth/callback"
+CUSTOMER_FRONTEND_ORIGIN = "https://regtechnexusai.com"
+CUSTOMER_AUTH_TEST_PAGE_ENABLED = "true"
 
 # Internal service binding to the isolated, read-only entitlement adapter.
 # Create/deploy this staging Worker before deploying customer-auth with this binding.
