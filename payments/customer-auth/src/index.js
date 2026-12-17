@@ -207,7 +207,7 @@ async function getSession(request, env) {
     .bind(new Date().toISOString(), row.session_id).run();
   return row;
 }
-async function signEntitlementRequest(secret, timestamp, body) {
+export async function signEntitlementRequest(secret, timestamp, body) {
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
   );
