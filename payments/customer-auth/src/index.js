@@ -376,8 +376,8 @@ function corsResponse(request, env, response) {
   try { allowed = safeFrontendOrigin(env); } catch {
     return json({ error: "Customer frontend origin is not configured." }, 503);
   }
-  let authOrigin;
-  try { authOrigin = new URL(env.CUSTOMER_AUTH_ORIGIN).origin; } catch { return json({ error: "Customer auth origin is not configured." }, 503); }
+  let authOrigin = "";
+  try { authOrigin = new URL(env.CUSTOMER_AUTH_ORIGIN).origin; } catch {}
   if (origin !== allowed && origin !== authOrigin) return json({ error: "Origin is not allowed." }, 403);
   const headers = new Headers(response.headers);
   headers.set("Access-Control-Allow-Origin", origin);
@@ -393,8 +393,8 @@ export async function handleRequest(request, env) {
     try { allowed = safeFrontendOrigin(env); } catch {
       return json({ error: "Customer frontend origin is not configured." }, 503);
     }
-    let authOrigin;
-    try { authOrigin = new URL(env.CUSTOMER_AUTH_ORIGIN).origin; } catch { return json({ error: "Customer auth origin is not configured." }, 503); }
+    let authOrigin = "";
+    try { authOrigin = new URL(env.CUSTOMER_AUTH_ORIGIN).origin; } catch {}
     if (origin !== allowed && origin !== authOrigin) return json({ error: "Origin is not allowed." }, 403);
     const requestedMethod = request.headers.get("Access-Control-Request-Method") || "";
     const requestedHeaders = (request.headers.get("Access-Control-Request-Headers") || "")
