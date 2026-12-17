@@ -12,11 +12,14 @@ database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
 migrations_dir = "schema"
 
 [vars]
+# Public OAuth client identifier; not a secret. Keep in source-controlled staging config
+# so Workers Builds does not remove the dashboard-configured value on deploy.
+GOOGLE_CLIENT_ID = "1077528261457-12p5b644sn7qcm75ojlq1prsnrstuv02.apps.googleusercontent.com"
 CUSTOMER_AUTH_ORIGIN = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev"
 CUSTOMER_AUTH_CALLBACK_URL = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev/auth/callback"
 
 # Internal service binding to the isolated, read-only entitlement adapter.
-# Create/deploy this staging Worker before deploying customer-auth with this binding.
+# Deploy and verify the adapter before deploying customer-auth with this binding.
 [[services]]
 binding = "ENTITLEMENT_ADAPTER"
 service = "regtech-entitlement-adapter-staging"
