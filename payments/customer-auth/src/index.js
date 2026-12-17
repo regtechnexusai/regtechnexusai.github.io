@@ -189,7 +189,7 @@ export default {
       if (!headers["access-control-allow-origin"]) return new Response(null, { status: 403 });
       return new Response(null, { status: 204, headers: {
         ...headers, "access-control-allow-methods": "GET,POST,OPTIONS",
-        "access-control-allow-headers": "content-type", "access-control-max-age": "600"
+        "access-control-allow-headers": "content-type,x-csrf-token", "access-control-max-age": "600"
       }});
     }
     if (path === "/api/session" && request.method === "GET") {
