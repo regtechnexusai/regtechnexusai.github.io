@@ -1,0 +1,45 @@
+name: Customer auth and entitlement adapter tests
+
+on:
+  pull_request:
+    paths:
+      - "payments/customer-auth/**"
+      - "payments/entitlement-adapter/**"
+      - ".github/workflows/customer-auth-entitlement-adapter-tests.yml"
+  push:
+    branches:
+      - "feat/staging-entitlement-adapter-no-duplicate-ledger-20261217"
+    paths:
+      - "payments/customer-auth/**"
+      - "payments/entitlement-adapter/**"
+      - ".github/workflows/customer-auth-entitlement-adapter-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  customer-auth-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: payments/customer-auth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run check
+
+  entitlement-adapter-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: payments/entitlement-adapter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: node --check src/index.js
