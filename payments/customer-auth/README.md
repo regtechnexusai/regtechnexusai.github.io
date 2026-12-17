@@ -1,6 +1,6 @@
 # Customer authentication Worker — staging only
 
-Status: source implementation and dedicated D1 schema are prepared. The database and a Cloudflare Worker shell have been created, but **the application source has not been deployed and Google OAuth has not been configured**. The Worker shell currently serves Cloudflare's default Hello World response. This service is separate from `payments/admin-worker`, which remains owner-only.
+Status: customer Google OIDC login and session verification are operational in the isolated staging Worker, as verified on 2026-12-17. The entitlement endpoint remains fail-closed until the separate read-only adapter is deployed and its service binding/secret are configured. This service is separate from `payments/admin-worker`, which remains owner-only.
 
 ## Verified staging resources
 
@@ -20,7 +20,7 @@ The Wrangler configuration binds only this dedicated D1 and uses the verified st
 - `GET /auth/callback` — consumes one-time state, exchanges the code, validates the Google ID-token signature and claims, then creates a customer session.
 - `GET /api/me` — returns the authenticated customer identity.
 - `POST /auth/logout` — revokes the session; requires matching CSRF cookie/header and same-origin request.
-- `GET /api/entitlements?product_key=icms_pro|mdceo_pro` — deliberately returns HTTP 503 after authentication until a separately reviewed server-to-server entitlement adapter is implemented. No Pro access is granted.
+- `GET /api/entitlements?product_key=icms_pro|mdceo_pro` — after customer authentication, makes a signed internal request to `regtech-entitlement-adapter-staging`. The adapter reads the existing subscription-admin staging ledger and returns a minimal product-specific decision. It fails closed with HTTP 503 until the service binding and shared encrypted secret are configured.
 
 ## Security boundaries
 
@@ -34,31 +34,37 @@ The Wrangler configuration binds only this dedicated D1 and uses the verified st
 - No client-supplied email, product, price, payment state or local-storage flag can grant entitlement.
 - No Google API scope beyond OpenID/email.
 
-## Remaining staging setup — do not deploy until complete
+## Completed initial staging setup
 
-1. Configure `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as encrypted secrets on this staging Worker. Never commit secrets.
-2. Deploy this Worker source to the staging Worker only, using the checked-in Wrangler configuration.
-3. Verify `/health` and that `/auth/login` redirects to Google with the exact callback `https://regtech-customer-auth-staging.regtechnexusai.workers.dev/auth/callback`.
-4. Only after verifying the deployed callback, create the Google OAuth Web Client with that exact authorized redirect URI. Keep the OAuth app in Testing mode and allow only approved test accounts.
-5. Run the full staging security test plan, including real OIDC login, signature/claim rejection, session expiry/revocation, CSRF, rate limiting, log redaction and edge controls.
+- Dedicated customer-auth D1 and four tables are configured.
+- Google OAuth Web Client is created in Testing mode.
+- `GOOGLE_CLIENT_ID` (Text), `GOOGLE_CLIENT_SECRET` (encrypted Secret), `CUSTOMER_AUTH_CALLBACK_URL`, `CUSTOMER_AUTH_ORIGIN`, and D1 binding `DB` are configured on the staging Worker.
+- Live staging Google login and `/api/me` were verified on 2026-12-17. The test identity was returned as authenticated.
+- The OAuth redirect/callback and cookie delivery fix was merged in PR #674.
 
-Do not create or reuse the owner OAuth callback. Do not deploy this code to the production domain or production Worker.
+Do not reuse the owner OAuth callback or deploy this code to the production domain or production Worker.
 
-## Entitlement integration remains a separate gate
+## Entitlement adapter — staging integration in progress
 
-The existing admin Worker records payment verification and provisioning but does not by itself technically enforce customer Pro access. Before connecting entitlements, implement a mutually authenticated server-to-server adapter that resolves the verified Google `sub` to an approved customer record and returns product-specific status. It must independently check product key, verified payment, provisioned activation, start/end dates, and reject pending, rejected, reversed, suspended and expired records. Never trust email alone as the binding key and never let customer-auth write payment or entitlement state.
+The existing admin Worker records payment verification and provisioning in `managed_subscriptions`. The new `payments/entitlement-adapter` Worker reuses that same table in the existing subscription-admin STAGING D1; it creates no second payment, subscription, entitlement, identity or audit ledger.
 
-Keep `icms_pro` and `mdceo_pro` isolated. Login to one product must not grant the other. Public calculators, formulas, weights, scoring, URLs and SEO remain unchanged.
+The customer-auth Worker sends a signed internal request using the email from its authenticated server-side session. The adapter checks the exact product key, verified payment, provisioned activation, and current subscription start/end dates. It returns only a minimal decision. It does not write to the subscription ledger.
+
+The separate `pro_access_requests` table remains a manual access-approval register. It is not payment evidence and is not included in the paid entitlement decision.
+
+The adapter source and customer-auth service-binding integration are proposed in PR #675. The adapter Worker, D1 binding, shared encrypted secret and service binding have not yet been configured in Cloudflare. Until all are deployed and tested, `/api/entitlements` must remain fail-closed with HTTP 503.
+
+Keep `icms_pro` and `mdceo_pro` isolated. Login to one product must not grant the other. Public calculators, formulas, weights, scoring, URLs and SEO remain unchanged. This API decision alone does not protect static GitHub Pages assets; product-side protected feature enforcement remains a separate release gate.
 
 ## Validation boundary
 
-Repository CI currently validates syntax, unit tests and the SQL schema. No successful live Google OAuth flow, application Worker deployment, deployed callback, entitlement decision or production release has been verified. Passing CI is not production approval.
+Live staging Google login and `/api/me` were verified on 2026-12-17. The entitlement adapter source is under review and has not yet been deployed or connected. No paid entitlement decision, protected product feature enforcement or production release has been verified. Passing CI is not production approval.
 
 ## Cloudflare Git build integration
 
 - Connected to the existing `regtech-customer-auth-staging` Worker through Cloudflare Workers Builds.
-- Production branch for this Worker is `fix/customer-auth-staging-config-review-20261217`.
+- Current Cloudflare build branch for this Worker is `fix/customer-auth-staging-config-review-20261217`. The proposed adapter integration requires updating the branch only after the adapter Worker and service binding exist.
 - Repository working directory is `payments/customer-auth`.
 - Build command is intentionally blank; deploy command is `npx wrangler deploy`.
 - This integration is restricted to the staging Worker configuration in this directory. Do not connect it to Pages or the production site.
-- A Git commit is required to trigger the first Cloudflare build. OAuth secrets remain unconfigured; login is not ready for use until those secrets and the Google OAuth client are configured and verified.
+- A Git commit triggers a Cloudflare build. OAuth login is already verified in staging; do not merge or deploy the new service-binding configuration until `regtech-entitlement-adapter-staging` exists and the encrypted shared secret is configured.

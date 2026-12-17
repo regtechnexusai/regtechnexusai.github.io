@@ -207,6 +207,14 @@ async function getSession(request, env) {
     .bind(new Date().toISOString(), row.session_id).run();
   return row;
 }
+export async function signEntitlementRequest(secret, timestamp, body) {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(timestamp + "." + body));
+  return [...new Uint8Array(signature)].map(value => value.toString(16).padStart(2, "0")).join("");
+}
+
 async function csrfValid(request, session) {
   const cookieToken = readCookie(request, "__Host-rtn_customer_csrf");
   const headerToken = request.headers.get("X-CSRF-Token") || "";
@@ -247,9 +255,37 @@ export async function handleRequest(request, env) {
     if (!session) return json({ error: "Authentication required." }, 401);
     const product = url.searchParams.get("product_key");
     if (!PRODUCTS.has(product)) return json({ error: "Unsupported product." }, 400);
-    // Deliberately fail closed until an independently reviewed, authenticated
-    // server-to-server entitlement adapter is implemented and configured.
-    return json({ error: "Product entitlement service is not connected; access is not granted." }, 503);
+    if (!env.ENTITLEMENT_ADAPTER || !env.ENTITLEMENT_ADAPTER_SECRET) {
+      return json({ error: "Product entitlement service is not connected; access is not granted." }, 503);
+    }
+    const body = JSON.stringify({ email: session.email, product_key: product });
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = await signEntitlementRequest(env.ENTITLEMENT_ADAPTER_SECRET, timestamp, body);
+    const adapterResponse = await env.ENTITLEMENT_ADAPTER.fetch(new Request(
+      "https://entitlement-adapter.internal/internal/entitlements/check",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-rtn-timestamp": timestamp,
+          "x-rtn-signature": signature
+        },
+        body
+      }
+    ));
+    if (!adapterResponse.ok) {
+      return json({ error: "Entitlement verification is temporarily unavailable; access is not granted." }, 503);
+    }
+    const entitlement = await adapterResponse.json();
+    if (entitlement.active !== true || entitlement.product_key !== product) {
+      return json({ active: false, product_key: product });
+    }
+    return json({
+      active: true,
+      product_key: product,
+      plan_tier: entitlement.plan_tier,
+      valid_until: entitlement.valid_until
+    });
   }
   return json({ error: "Not found." }, 404);
 }
