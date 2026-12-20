@@ -30,8 +30,8 @@ CUSTOMER_AUTH_CALLBACK_URL = "https://preview.invalid/auth/callback"
 CUSTOMER_FRONTEND_ORIGIN = "https://preview.invalid"
 
 [vars]
-CUSTOMER_AUTH_ORIGIN = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev"
-CUSTOMER_AUTH_CALLBACK_URL = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev/auth/callback"
+CUSTOMER_AUTH_ORIGIN = "https://auth-staging.regtechnexusai.com"
+CUSTOMER_AUTH_CALLBACK_URL = "https://auth-staging.regtechnexusai.com/auth/callback"
 CUSTOMER_FRONTEND_ORIGIN = "https://regtechnexusai.com"
 
 # The entitlement adapter Worker is not yet provisioned in Cloudflare.
