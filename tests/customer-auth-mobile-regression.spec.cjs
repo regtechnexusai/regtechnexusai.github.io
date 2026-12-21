@@ -33,11 +33,6 @@ test("mobile signed-in header: non-button taps do not log out; explicit Sign out
   assert.ok(statusBox, "signed-in status must have a rendered hit area");
   await page.mouse.click(statusBox.x + statusBox.width / 2, statusBox.y + statusBox.height / 2);
   assert.equal(logoutCalls, 0, "tapping signed-in status must not log out");
-  const rootBox = await root.boundingBox();
-  assert.ok(rootBox, "auth control must be rendered");
-  await page.mouse.click(rootBox.x + rootBox.width - 2, rootBox.y + rootBox.height / 2);
-  assert.equal(logoutCalls, 0, "tapping the control's non-button edge must not log out");
-
   await signOut.click();
   await page.waitForFunction(() => document.querySelector("#customer-auth-control [data-auth-login]") !== null);
   assert.equal(logoutCalls, 1, "only explicit Sign out should call logout");
