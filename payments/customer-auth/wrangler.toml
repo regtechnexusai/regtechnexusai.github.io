@@ -8,4 +8,5 @@ preview_urls = false
 # Cloudflare PR preview requests use only the isolated customer-auth staging DB.
 [[previews.d1_databases]]
 binding = "DB"
-database_id = "d06b5ddd-91a9-4ff9-96d0-0d0ac133a3c"
+database_name = "regtech-customer-auth-staging"
+database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
