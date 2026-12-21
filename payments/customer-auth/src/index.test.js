@@ -97,6 +97,46 @@ test("OAuth callback rejects state not bound to the initiating browser cookie", 
   assert.equal(databaseTouched, false);
 });
 
+test("authenticated CSRF endpoint returns the session-bound token only to the configured frontend", async () => {
+  const sessionToken = "csrf-session-token";
+  const csrfToken = "csrf-readable-token";
+  const hash = async value => {
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+    return [...new Uint8Array(bytes)].map(value => value.toString(16).padStart(2, "0")).join("");
+  };
+  const sessionHash = await hash(sessionToken);
+  const csrfHash = await hash(csrfToken);
+  const now = new Date();
+  const row = {
+    session_id: "session-csrf",
+    customer_id: "customer-csrf",
+    csrf_hash: csrfHash,
+    expires_at: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
+    last_seen_at: now.toISOString(),
+    email: "verified.customer@example.com",
+    display_name: "Verified Customer"
+  };
+  const db = {
+    prepare(sql) {
+      return {
+        bind(value) { this.value = value; return this; },
+        async first() { assert.equal(this.value, sessionHash); return row; },
+        async run() { return { success: true }; }
+      };
+    }
+  };
+  const response = await handleRequest(new Request("https://auth-staging.example.test/api/csrf", {
+    headers: {
+      cookie: "__Host-rtn_customer=" + sessionToken + "; __Host-rtn_customer_csrf=" + csrfToken,
+      Origin: "https://regtechnexusai.com"
+    }
+  }), { DB: db, CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com" });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://regtechnexusai.com");
+  assert.equal(response.headers.get("access-control-allow-credentials"), "true");
+  assert.deepEqual(await response.json(), { csrf_token: csrfToken });
+});
+
 test("authenticated entitlement lookup calls the internal adapter with session identity and signed request", async () => {
   const token = "session-token-for-test";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
