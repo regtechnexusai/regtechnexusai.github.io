@@ -73,6 +73,7 @@ jobs:
             sleep 1
           done
           NODE_PATH="$RUNNER_TEMP/regtech-browser-tools/node_modules" TEST_BASE_URL=http://127.0.0.1:4173 node --test tests/browser-workflow-regression.cjs
+          NODE_PATH="$RUNNER_TEMP/regtech-browser-tools/node_modules" TEST_BASE_URL=http://127.0.0.1:4173 node --test tests/customer-auth-mobile-regression.spec.cjs
 
       - name: Validate homepage LCP asset remains filter-free
         run: python3 scripts/test_homepage_lcp.py
