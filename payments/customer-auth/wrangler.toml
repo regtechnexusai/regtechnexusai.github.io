@@ -1,0 +1,11 @@
+name = "regtech-customer-auth-staging"
+main = "src/index.js"
+compatibility_date = "2026-12-21"
+workers_dev = true
+preview_urls = false
+
+# Intentionally no default/production D1 binding.
+# Cloudflare PR preview requests use only the isolated customer-auth staging DB.
+[[previews.d1_databases]]
+binding = "DB"
+database_id = "d06b5ddd-91a9-4ff9-96d0-0d0ac133a3c"
