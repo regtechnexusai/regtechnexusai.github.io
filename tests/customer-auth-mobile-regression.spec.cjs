@@ -7,10 +7,12 @@ let browser;
 test.before(async () => { browser = await chromium.launch({ headless: true }); });
 test.after(async () => { if (browser) await browser.close(); });
 
-test("mobile signed-in header: non-button taps do not log out; explicit Sign out does", async () => {
+test("mobile signed-in header: account menu stays visible; only explicit Sign out logs out", async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   let logoutCalls = 0;
+  let logoutMethod = "";
+  let logoutCsrf = "";
   await page.route("https://auth-staging.regtechnexusai.com/api/me", route => route.fulfill({
     status: 200, contentType: "application/json",
     body: JSON.stringify({ authenticated: true, customer: { email: "qa.customer@example.com" } })
@@ -20,32 +22,41 @@ test("mobile signed-in header: non-button taps do not log out; explicit Sign out
   }));
   await page.route("https://auth-staging.regtechnexusai.com/auth/logout", route => {
     logoutCalls += 1;
+    logoutMethod = route.request().method();
+    logoutCsrf = route.request().headers()["x-csrf-token"] || "";
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
   await page.goto(base, { waitUntil: "domcontentloaded" });
   const root = page.locator("#customer-auth-control");
-  const status = root.locator(".customer-auth-status");
+  const account = root.locator("details.customer-auth-account");
+  const accountTrigger = account.locator("summary");
   const signOut = root.locator("button[data-auth-logout]");
-  await status.waitFor({ state: "visible" });
+  await accountTrigger.waitFor({ state: "visible" });
+  assert.equal((await accountTrigger.innerText()).trim(), "My Account");
+  const triggerBox = await accountTrigger.boundingBox();
+  assert.ok(triggerBox && triggerBox.width > 0 && triggerBox.height > 0, "account control must have a mobile hit area");
+  await accountTrigger.click();
+  await root.getByText("Signed in as qa.customer@example.com").waitFor({ state: "visible" });
   await signOut.waitFor({ state: "visible" });
+  assert.equal(logoutCalls, 0, "opening the account menu must not log out");
 
-  const statusBox = await status.boundingBox();
-  assert.ok(statusBox, "signed-in status must have a rendered hit area");
-  await page.mouse.click(statusBox.x + statusBox.width / 2, statusBox.y + statusBox.height / 2);
-  assert.equal(logoutCalls, 0, "tapping signed-in status must not log out");
   await signOut.click();
   await page.waitForFunction(() => document.querySelector("#customer-auth-control [data-auth-login]") !== null);
   assert.equal(logoutCalls, 1, "only explicit Sign out should call logout");
+  assert.equal(logoutMethod, "POST", "logout must use POST");
+  assert.equal(logoutCsrf, "test-csrf", "logout must carry the CSRF token");
   await context.close();
 });
 
-test("mobile signed-out header exposes Customer sign in", async () => {
+test("mobile signed-out header exposes the Log in control", async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   await page.route("https://auth-staging.regtechnexusai.com/api/me", route => route.fulfill({
     status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: false })
   }));
   await page.goto(base, { waitUntil: "domcontentloaded" });
-  await page.locator("#customer-auth-control [data-auth-login]").waitFor({ state: "visible" });
+  const login = page.locator("#customer-auth-control [data-auth-login]");
+  await login.waitFor({ state: "visible" });
+  assert.equal((await login.innerText()).trim(), "Log in");
   await context.close();
 });
