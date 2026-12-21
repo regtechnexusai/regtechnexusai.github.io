@@ -6,7 +6,7 @@
   if (!root) return;
 
   const renderSignedOut = () => {
-    root.innerHTML = '<a class="customer-auth-button" href="' + AUTH_ORIGIN + '/auth/login">Customer sign in</a>';
+    root.innerHTML = '<a class="customer-auth-button" data-auth-login href="' + AUTH_ORIGIN + '/auth/login">Customer sign in</a>';
   };
 
   const renderSignedIn = email => {
