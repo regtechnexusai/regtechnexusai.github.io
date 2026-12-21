@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com 'sha256-5uTqTjndPaQz2y84dslsQj5a/822ilzGQSo7j6/19sg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com 'sha256-5uTqTjndPaQz2y84dslsQj5a/822ilzGQSo7j6/19sg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; https://auth-staging.regtechnexusai.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TF41MZMKPN"></script>
@@ -305,6 +305,15 @@ body.homepage-redesign #work.section.intro p{overflow-wrap:anywhere}
 @media(max-width:760px){.alfiq-gaas-home-callout{align-items:flex-start!important;flex-direction:column!important}.alfiq-gaas-home-callout .alfiq-gaas-home-copy,.alfiq-gaas-home-callout .alfiq-gaas-home-action{width:100%;flex-basis:auto}.alfiq-gaas-home-callout .alfiq-gaas-home-action .site-3d-btn{width:100%;justify-content:center;box-sizing:border-box}}
 </style>
 
+<style id="customer-auth-header-ui">
+.customer-auth-control{display:flex;align-items:center;gap:8px;margin-left:10px;flex:0 0 auto}
+.customer-auth-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 16px;border:1px solid #b9d5e8;border-radius:12px;background:#f4faff;color:#075b9b;font:700 13px/1.2 inherit;text-decoration:none;white-space:nowrap;box-shadow:0 3px 0 rgba(9,86,168,.12)}
+.customer-auth-button:hover{background:#eaf5ff}
+.customer-auth-status{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#17334c;font-size:12px;font-weight:700}
+@media(max-width:1100px){.customer-auth-control{margin:0 8px 0 auto}.customer-auth-button{min-height:40px;padding:9px 12px;font-size:12px}}
+@media(max-width:520px){.customer-auth-status{display:none}.customer-auth-button{padding:9px 10px;font-size:11px}}
+</style>
+
 </head>
 
 <body class="homepage-redesign">
@@ -382,6 +391,10 @@ body.homepage-redesign #work.section.intro p{overflow-wrap:anywhere}
     <a href="/trust/">Trust &amp; Verification</a>
     <a href="/vendor-due-diligence/">Vendor Due Diligence</a>
 </nav>
+
+  <div id="customer-auth-control" class="customer-auth-control" aria-live="polite">
+    <a class="customer-auth-button" href="https://auth-staging.regtechnexusai.com/auth/login" data-auth-login>Customer sign in</a>
+  </div>
 
   <a class="nav-cta nav-cta-gloss" href="#solutions">
     Explore solutions ↗
