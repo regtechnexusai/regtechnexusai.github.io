@@ -1,0 +1,35 @@
+# Staging-only customer authentication Worker configuration.
+# This file must never reference production databases or MUKUL resources.
+name = "regtech-customer-auth-staging"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+workers_dev = true
+preview_urls = true
+keep_vars = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "regtech-customer-auth-staging"
+database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
+migrations_dir = "schema"
+
+# Workers Builds invokes wrangler preview; provide a preview D1 binding
+# pointing only to the dedicated staging database.
+[[previews.d1_databases]]
+binding = "DB"
+database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
+
+# Preview OAuth is intentionally disabled by using non-routable origins.
+# No production OAuth secrets are copied into preview configuration.
+[previews.vars]
+CUSTOMER_AUTH_ORIGIN = "https://preview.invalid"
+CUSTOMER_AUTH_CALLBACK_URL = "https://preview.invalid/auth/callback"
+CUSTOMER_FRONTEND_ORIGIN = "https://preview.invalid"
+
+[vars]
+CUSTOMER_AUTH_ORIGIN = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev"
+CUSTOMER_AUTH_CALLBACK_URL = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev/auth/callback"
+CUSTOMER_FRONTEND_ORIGIN = "https://regtechnexusai.com"
+
+# Entitlement adapter is not provisioned yet. Keep it fail-closed (503)
+# until its staging Worker and encrypted shared secret are configured.
