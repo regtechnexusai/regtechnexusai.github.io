@@ -7,10 +7,11 @@ Status: **build bootstrap only; authentication is not implemented or enabled**.
 - Worker: `regtech-customer-auth-staging`
 - Worker entry point: `src/index.js`
 - Preview-only D1 binding: `DB`
-- Preview D1 ID: `d06b5ddd-91a9-4ff9-96d0-0d0ac133a3c`
+- Preview D1 database name: `regtech-customer-auth-staging`
+- Preview D1 ID: `d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c`
 - No default/production D1 binding is configured in this file.
 
-The D1 ID matches the full ID emitted by the Cloudflare Wrangler preview error and the visible database ID prefix/name in the operator screenshot. Confirm the full ID in Cloudflare before any schema migration or data operation.
+The preview binding targets the separately identified customer-auth staging D1 database. Do not add a top-level or production D1 binding to this bootstrap.
 
 ## Deliberate fail-closed behaviour
 
