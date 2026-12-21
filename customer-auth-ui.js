@@ -5,20 +5,87 @@
   const root = document.getElementById("customer-auth-control");
   if (!root) return;
 
+  const styleId = "customer-auth-account-menu-style";
+  if (!document.getElementById(styleId)) {
+    const style = document.createElement("style");
+    style.id = styleId;
+    style.textContent = `
+      #customer-auth-control { display:flex!important; align-items:center; flex:0 0 auto; min-width:0; }
+      #customer-auth-control .customer-auth-account { position:relative; }
+      #customer-auth-control .customer-auth-account > summary { list-style:none; cursor:pointer; }
+      #customer-auth-control .customer-auth-account > summary::-webkit-details-marker { display:none; }
+      #customer-auth-control .customer-auth-account[open] > summary { outline:2px solid rgba(9,86,168,.18); }
+      #customer-auth-control .customer-auth-account-panel {
+        position:absolute; z-index:1000; top:calc(100% + 8px); right:0;
+        min-width:190px; max-width:min(280px, calc(100vw - 24px));
+        padding:12px; border:1px solid #d5e2eb; border-radius:12px;
+        background:#fff; color:#17334c; box-shadow:0 10px 28px rgba(16,32,59,.16);
+      }
+      #customer-auth-control .customer-auth-account-email {
+        display:block; margin:0 0 10px; overflow-wrap:anywhere;
+        color:#526779; font-size:12px; line-height:1.4;
+      }
+      #customer-auth-control .customer-auth-account-panel .customer-auth-button { width:100%; }
+      @media(max-width:520px) {
+        #customer-auth-control { max-width:160px!important; }
+        #customer-auth-control .customer-auth-account > summary { min-height:34px!important; padding:7px 9px!important; font-size:11px!important; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  const makeButton = (label, type = "button") => {
+    const button = document.createElement("button");
+    button.className = "customer-auth-button";
+    button.type = type;
+    button.textContent = label;
+    return button;
+  };
+
   const renderSignedOut = () => {
-    root.innerHTML = '<a class="customer-auth-button" data-auth-login href="' + AUTH_ORIGIN + '/auth/login">Log in</a>';
+    root.replaceChildren();
+    const login = document.createElement("a");
+    login.className = "customer-auth-button";
+    login.href = AUTH_ORIGIN + "/auth/login";
+    login.dataset.authLogin = "";
+    login.textContent = "Log in";
+    root.appendChild(login);
   };
 
   const renderSignedIn = email => {
-    root.innerHTML = '<span class="customer-auth-status" title="' + String(email).replace(/[&<>"']/g, "") + '">Signed in: ' + String(email).replace(/[&<>"']/g, "") + '</span><button class="customer-auth-button" type="button" data-auth-logout>Sign out</button>';
-    const button = root.querySelector("[data-auth-logout]");
-    button.addEventListener("click", async () => {
-      button.disabled = true;
-      button.textContent = "Signing out…";
+    root.replaceChildren();
+    const account = document.createElement("details");
+    account.className = "customer-auth-account";
+
+    const summary = document.createElement("summary");
+    summary.className = "customer-auth-button";
+    summary.setAttribute("aria-label", "Open account menu");
+    summary.textContent = "My Account";
+
+    const panel = document.createElement("div");
+    panel.className = "customer-auth-account-panel";
+
+    const identity = document.createElement("span");
+    identity.className = "customer-auth-account-email";
+    identity.textContent = email ? "Signed in as " + email : "You are signed in.";
+
+    const logout = makeButton("Sign out");
+    logout.dataset.authLogout = "";
+
+    panel.append(identity, logout);
+    account.append(summary, panel);
+    root.appendChild(account);
+
+    logout.addEventListener("click", async () => {
+      logout.disabled = true;
+      logout.textContent = "Signing out…";
       try {
-        const csrfResponse = await fetch(AUTH_ORIGIN + "/api/csrf", { method: "GET", credentials: "include", headers: { "Accept": "application/json" } });
+        const csrfResponse = await fetch(AUTH_ORIGIN + "/api/csrf", {
+          method: "GET", credentials: "include", headers: { "Accept": "application/json" }
+        });
         if (!csrfResponse.ok) throw new Error("Could not obtain logout security token.");
         const csrf = await csrfResponse.json();
+        if (!csrf || !csrf.csrf_token) throw new Error("Logout security token was not returned.");
         const response = await fetch(AUTH_ORIGIN + "/auth/logout", {
           method: "POST",
           credentials: "include",
@@ -27,18 +94,24 @@
         if (!response.ok) throw new Error("Sign out failed.");
         renderSignedOut();
       } catch (error) {
-        button.disabled = false;
-        button.textContent = "Sign out";
-        button.title = error.message || "Sign out failed";
+        logout.disabled = false;
+        logout.textContent = "Sign out";
+        logout.title = error && error.message ? error.message : "Sign out failed";
       }
     });
   };
 
-  fetch(AUTH_ORIGIN + "/api/me", { method: "GET", credentials: "include", headers: { "Accept": "application/json" } })
+  fetch(AUTH_ORIGIN + "/api/me", {
+    method: "GET", credentials: "include", headers: { "Accept": "application/json" }
+  })
     .then(response => response.ok ? response.json() : null)
     .then(data => {
-      if (data && data.authenticated && data.customer && data.customer.email) renderSignedIn(data.customer.email);
-      else renderSignedOut();
+      if (data && data.authenticated === true) {
+        const email = data.customer && typeof data.customer.email === "string" ? data.customer.email : "";
+        renderSignedIn(email);
+      } else {
+        renderSignedOut();
+      }
     })
     .catch(renderSignedOut);
 })();
