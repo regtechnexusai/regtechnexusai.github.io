@@ -256,6 +256,15 @@ async function routeRequest(request, env) {
   if (!env.DB) return json({ error: "Customer authentication database is not bound." }, 503);
   if (request.method === "GET" && url.pathname === "/auth/login") return beginLogin(env);
   if (request.method === "GET" && url.pathname === "/auth/callback") return finishLogin(request, env);
+  if (request.method === "GET" && url.pathname === "/api/csrf") {
+    const session = await getSession(request, env);
+    if (!session) return json({ error: "Authentication required." }, 401);
+    const csrfToken = readCookie(request, "__Host-rtn_customer_csrf");
+    if (!csrfToken || await digest(csrfToken) !== session.csrf_hash) {
+      return json({ error: "CSRF token is unavailable; sign in again." }, 403);
+    }
+    return json({ csrf_token: csrfToken });
+  }
   if (request.method === "GET" && url.pathname === "/api/me") {
     const session = await getSession(request, env);
     return session ? json({ authenticated: true, customer: { email: session.email, display_name: session.display_name } })
