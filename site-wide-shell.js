@@ -6,7 +6,7 @@
   if (!document.querySelector('link[data-rt-glossy-actions]')) {
     var glossyActions = document.createElement("link");
     glossyActions.rel = "stylesheet";
-    glossyActions.href = "/site-wide-shell.css?v=20261126-text-navigation2";
+    glossyActions.href = "/site-wide-shell.css?v=20261222-product-login1";
     glossyActions.setAttribute("data-rt-glossy-actions", "true");
     document.head.appendChild(glossyActions);
   }
