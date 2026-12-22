@@ -1,0 +1,12 @@
+# Staging-only read adapter. Uses the existing subscription-admin STAGING D1.
+# No new entitlement or payment ledger is created.
+name = "regtech-entitlement-adapter-staging"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+workers_dev = false
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "regtech-pro-subscription-admin-staging"
+database_id = "6280aed9-eaad-4454-b3e8-c6e4c5e79f4e"

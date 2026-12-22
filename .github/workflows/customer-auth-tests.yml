@@ -1,0 +1,54 @@
+name: Customer Auth Worker Tests
+
+on:
+  pull_request:
+    paths:
+      - "payments/customer-auth/**"
+      - ".github/workflows/customer-auth-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "payments/customer-auth/**"
+      - ".github/workflows/customer-auth-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  customer-auth:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: payments/customer-auth
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Worker syntax
+        run: npm run check
+      - name: Run customer-auth unit tests
+        run: npm test
+      - name: Validate isolated D1 schema
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect(":memory:")
+          db.executescript(Path("schema/0001_customer_auth.sql").read_text())
+          expected = {
+              "customer_identities",
+              "customer_oauth_states",
+              "customer_sessions",
+              "customer_auth_audit",
+          }
+          actual = {row[0] for row in db.execute(
+              "SELECT name FROM sqlite_master WHERE type='table'"
+          )}
+          missing = expected - actual
+          if missing:
+              raise SystemExit(f"Missing schema tables: {sorted(missing)}")
+          print("Customer-auth schema validated:", ", ".join(sorted(expected)))
+          PY
