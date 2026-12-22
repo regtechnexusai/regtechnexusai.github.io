@@ -18,7 +18,7 @@ The Wrangler configuration binds only this dedicated customer-auth D1. Do not re
 ## Routes
 
 - `GET /health` — non-sensitive service status.
-- `GET /auth/login` — starts Google OIDC Authorization Code flow with PKCE S256, state and nonce. Optional `return_to` accepts only exact allowlisted same-site product paths (`/`, `/icms-2026/`, `/icms-2026/pro/`, `/md-ceo-performance-calculator/`, `/md-ceo-performance-calculator/pro/`, `/finance-operations/`, `/alfiq/`). Any other value safely falls back to `/`; external URLs, query strings and fragments are not accepted. The selected path is held in a short-lived Secure, HttpOnly, host-only cookie and cleared at callback. OAuth state remains browser-bound and one-time.
+- `GET /auth/login` — starts Google OIDC Authorization Code flow with PKCE S256, state and nonce. Optional `return_to` accepts only exact allowlisted same-site product paths (`/`, `/icms-2026/`, `/icms-2026/pro/`, `/md-ceo-performance-calculator/`, `/md-ceo-performance-calculator/pro/`, `/finance-operations/`, `/alfiq/`). Any other value safely falls back to `/`; external URLs, query strings and fragments are not accepted. The selected path is stored server-side in the same one-time D1 OAuth state row (`customer_oauth_states.return_to`) and consumed atomically by the callback. The browser-bound Secure, HttpOnly state cookie remains the CSRF/state binding; no return-path cookie is used for the redirect.
 - `GET /auth/callback` — consumes one-time state, exchanges the code, validates the Google ID-token signature and claims, then creates a customer session.
 - `GET /api/me` — returns the authenticated customer identity.
 - `POST /auth/logout` — revokes the session; requires matching CSRF cookie/header and same-origin request.
@@ -51,6 +51,8 @@ The Wrangler configuration binds only this dedicated customer-auth D1. Do not re
 - The Cloudflare dashboard showed `GOOGLE_CLIENT_ID` (Text), `GOOGLE_CLIENT_SECRET` (encrypted Secret), `CUSTOMER_AUTH_CALLBACK_URL`, `CUSTOMER_AUTH_ORIGIN`, and D1 binding `DB`.
 - Live staging Google login and `/api/me` were reported verified on 2026-12-17.
 - The OAuth redirect/callback and cookie delivery fix was merged in PR #674.
+- Server-side OAuth return-path persistence is implemented in `src/index.js` and migration `schema/0002_oauth_return_path.sql`; staging D1's `return_to` column was confirmed present in the supplied Cloudflare console screenshot on 2026-12-22.
+- The Cloudflare Workers Builds connection uses this repository and the customer-auth working directory; a push to the configured build branch triggers `npx wrangler deploy`. A staging redeployment is required for the live Worker to run the server-side return-path code.
 
 Do not reuse the owner OAuth callback or deploy this code to the production domain or production Worker.
 
