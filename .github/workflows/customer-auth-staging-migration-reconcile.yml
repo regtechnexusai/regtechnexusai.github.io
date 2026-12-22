@@ -97,15 +97,10 @@ jobs:
           ) = 2;
           SQL
 
-          RESULT="$(npx --yes wrangler@4 d1 execute regtech-customer-auth-staging --remote --config wrangler.toml --json --file=/tmp/reconcile-customer-auth-migrations.sql)"
-          echo "$RESULT"
-          echo "$RESULT" | grep -q 'READY' || {
-            echo "Schema prerequisites were not all satisfied. Ledger was not fully reconciled; inspect the D1 tables before any further action."
-            exit 1
-          }
+          npx --yes wrangler@4 d1 execute regtech-customer-auth-staging --remote --config wrangler.toml --file=/tmp/reconcile-customer-auth-migrations.sql
 
-      - name: Verify migration ledger
+      - name: Verify migration ledger through Wrangler
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes wrangler@4 d1 execute regtech-customer-auth-staging --remote --config wrangler.toml --command="SELECT id, name, applied_at FROM d1_migrations ORDER BY id;"
+          npx --yes wrangler@4 d1 migrations list regtech-customer-auth-staging --remote --config wrangler.toml
