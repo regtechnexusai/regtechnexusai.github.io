@@ -14,14 +14,23 @@ const RETURN_PATHS = new Set([
 ]);
 
 function json(data, status = 200, extra = {}) {
-  return new Response(JSON.stringify(data), { status, headers: {
+  const headers = new Headers({
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
-    "content-security-policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
-    ...extra
-  }});
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+  });
+  const supplied = extra instanceof Headers ? extra : new Headers(extra);
+  const cookies = typeof supplied.getSetCookie === "function" ? supplied.getSetCookie() : [];
+  supplied.forEach((value, name) => {
+    if (name.toLowerCase() !== "set-cookie") headers.set(name, value);
+  });
+  for (const value of cookies) headers.append("set-cookie", value);
+  if (cookies.length === 0 && supplied.has("set-cookie")) {
+    headers.append("set-cookie", supplied.get("set-cookie"));
+  }
+  return new Response(JSON.stringify(data), { status, headers });
 }
 export function redirect(url, headers = {}) {
   const responseHeaders = new Headers({
