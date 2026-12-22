@@ -25,7 +25,28 @@
         display:block; margin:0 0 10px; overflow-wrap:anywhere;
         color:#526779; font-size:12px; line-height:1.4;
       }
-      #customer-auth-control .customer-auth-account-panel .customer-auth-button { width:100%; }
+      #customer-auth-control .customer-auth-account-panel {
+        display:flex!important; flex-direction:column!important; align-items:stretch!important; gap:8px!important;
+      }
+      #customer-auth-control .customer-auth-account-panel button.customer-auth-button[data-auth-logout] {
+        display:flex!important; visibility:visible!important; opacity:1!important;
+        align-items:center!important; justify-content:center!important;
+        width:100%!important; min-height:40px!important; box-sizing:border-box!important;
+        margin:0!important; padding:10px 14px!important;
+        border:1px solid #b9d5e8!important; border-radius:9px!important;
+        background:#f4faff!important; color:#075b9b!important;
+        font:700 13px/1.2 Arial,sans-serif!important; text-align:center!important;
+        white-space:nowrap!important; cursor:pointer!important;
+      }
+      #customer-auth-control .customer-auth-account-panel button.customer-auth-button[data-auth-logout]:hover {
+        background:#e3f1fc!important; color:#064b80!important;
+      }
+      #customer-auth-control .customer-auth-account-panel button.customer-auth-button[data-auth-logout]:focus-visible {
+        outline:3px solid rgba(9,86,168,.35)!important; outline-offset:2px!important;
+      }
+      #customer-auth-control .customer-auth-account-panel button.customer-auth-button[data-auth-logout]:disabled {
+        opacity:.7!important; cursor:wait!important;
+      }
       @media(max-width:520px) {
         #customer-auth-control { max-width:160px!important; }
         #customer-auth-control .customer-auth-account > summary { min-height:34px!important; padding:7px 9px!important; font-size:11px!important; }
