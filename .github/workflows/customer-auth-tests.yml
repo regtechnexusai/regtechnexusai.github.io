@@ -38,6 +38,7 @@ jobs:
           from pathlib import Path
           db = sqlite3.connect(":memory:")
           db.executescript(Path("schema/0001_customer_auth.sql").read_text())
+          db.executescript(Path("schema/0002_oauth_return_path.sql").read_text())
           expected = {
               "customer_identities",
               "customer_oauth_states",
@@ -50,5 +51,15 @@ jobs:
           missing = expected - actual
           if missing:
               raise SystemExit(f"Missing schema tables: {sorted(missing)}")
-          print("Customer-auth schema validated:", ", ".join(sorted(expected)))
+          columns = {row[1] for row in db.execute(
+              "PRAGMA table_info(customer_oauth_states)"
+          )}
+          if "return_to" not in columns:
+              raise SystemExit("Missing customer_oauth_states.return_to migration column")
+          default_value = next(row[4] for row in db.execute(
+              "PRAGMA table_info(customer_oauth_states)"
+          ) if row[1] == "return_to")
+          if default_value != "'/'":
+              raise SystemExit(f"Unexpected return_to default: {default_value!r}")
+          print("Customer-auth schema and OAuth return-path migration validated:", ", ".join(sorted(expected)))
           PY
