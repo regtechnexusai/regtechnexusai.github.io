@@ -38,6 +38,16 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
   await accountTrigger.click();
   await root.getByText("Signed in as qa.customer@example.com").waitFor({ state: "visible" });
   await signOut.waitFor({ state: "visible" });
+  const signOutStyle = await signOut.evaluate(el => {
+    const css = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    return { display: css.display, visibility: css.visibility, opacity: css.opacity,
+      color: css.color, backgroundColor: css.backgroundColor, width: rect.width, height: rect.height };
+  });
+  assert.notEqual(signOutStyle.display, "none", "Sign out must be rendered");
+  assert.equal(signOutStyle.visibility, "visible", "Sign out must be visible");
+  assert.equal(signOutStyle.opacity, "1", "Sign out must not be transparent");
+  assert.ok(signOutStyle.width > 0 && signOutStyle.height >= 40, "Sign out must have a usable mobile hit area");
   assert.equal(logoutCalls, 0, "opening the account menu must not log out");
 
   await signOut.click();
