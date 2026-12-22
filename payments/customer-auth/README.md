@@ -18,7 +18,7 @@ The Wrangler configuration binds only this dedicated customer-auth D1. Do not re
 ## Routes
 
 - `GET /health` — non-sensitive service status.
-- `GET /auth/login` — starts Google OIDC Authorization Code flow with PKCE S256, state and nonce.
+- `GET /auth/login` — starts Google OIDC Authorization Code flow with PKCE S256, state and nonce. Optional `return_to` accepts only exact allowlisted same-site product paths (`/`, `/icms-2026/`, `/icms-2026/pro/`, `/md-ceo-performance-calculator/`, `/md-ceo-performance-calculator/pro/`, `/finance-operations/`, `/alfiq/`). Any other value safely falls back to `/`; external URLs, query strings and fragments are not accepted. The selected path is held in a short-lived Secure, HttpOnly, host-only cookie and cleared at callback. OAuth state remains browser-bound and one-time.
 - `GET /auth/callback` — consumes one-time state, exchanges the code, validates the Google ID-token signature and claims, then creates a customer session.
 - `GET /api/me` — returns the authenticated customer identity.
 - `POST /auth/logout` — revokes the session; requires matching CSRF cookie/header and same-origin request.

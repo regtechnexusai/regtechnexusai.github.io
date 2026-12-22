@@ -248,3 +248,56 @@ test("login rejects a frontend URL that is not an exact HTTPS origin", async () 
   });
   assert.equal(response.status, 503);
 });
+
+
+test("login return path is restricted to exact product routes and ignores external redirects", async () => {
+  const makeDb = () => ({
+    prepare() {
+      return { bind() { return this; }, async run() { return { success: true }; } };
+    }
+  });
+  const env = {
+    DB: makeDb(),
+    GOOGLE_CLIENT_ID: "test-client-id",
+    GOOGLE_CLIENT_SECRET: "test-client-secret",
+    CUSTOMER_AUTH_ORIGIN: "https://customer-auth.example.test",
+    CUSTOMER_AUTH_CALLBACK_URL: "https://customer-auth.example.test/auth/callback",
+    CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com"
+  };
+  const allowed = await handleRequest(new Request(
+    "https://customer-auth.example.test/auth/login?return_to=%2Ficms-2026%2Fpro%2F"
+  ), env);
+  assert.equal(allowed.status, 302);
+  assert.match(allowed.headers.get("location"), /^https:\/\/accounts\.google\.com\//);
+  const cookies = typeof allowed.headers.getSetCookie === "function"
+    ? allowed.headers.getSetCookie() : [allowed.headers.get("set-cookie") || ""];
+  assert.ok(cookies.some(value => value.startsWith("__Host-rtn_return_to=%2Ficms-2026%2Fpro%2F")));
+  assert.ok(cookies.some(value => value.startsWith("__Host-rtn_oauth_state=")));
+
+  const external = await handleRequest(new Request(
+    "https://customer-auth.example.test/auth/login?return_to=https%3A%2F%2Fevil.example%2F"
+  ), env);
+  const externalCookies = typeof external.headers.getSetCookie === "function"
+    ? external.headers.getSetCookie() : [external.headers.get("set-cookie") || ""];
+  assert.ok(externalCookies.some(value => value.startsWith("__Host-rtn_return_to=%2F;")));
+});
+
+test("unsupported and encoded traversal return paths fall back to the homepage", async () => {
+  const env = {
+    DB: { prepare() { return { bind() { return this; }, async run() { return {}; } }; } },
+    GOOGLE_CLIENT_ID: "test-client-id",
+    GOOGLE_CLIENT_SECRET: "test-client-secret",
+    CUSTOMER_AUTH_ORIGIN: "https://customer-auth.example.test",
+    CUSTOMER_AUTH_CALLBACK_URL: "https://customer-auth.example.test/auth/callback",
+    CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com"
+  };
+  for (const path of ["/unknown/", "/../admin", "//evil.example/", "/alfiq/?next=https://evil.example"]) {
+    const response = await handleRequest(new Request(
+      "https://customer-auth.example.test/auth/login?return_to=" + encodeURIComponent(path)
+    ), env);
+    assert.equal(response.status, 302);
+    const cookies = typeof response.headers.getSetCookie === "function"
+      ? response.headers.getSetCookie() : [response.headers.get("set-cookie") || ""];
+    assert.ok(cookies.some(value => value.startsWith("__Host-rtn_return_to=%2F;")));
+  }
+});

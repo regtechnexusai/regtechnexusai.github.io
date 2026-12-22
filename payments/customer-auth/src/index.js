@@ -3,16 +3,34 @@ const IDLE_SECONDS = 30 * 60;
 const STATE_SECONDS = 10 * 60;
 const ISSUERS = new Set(["https://accounts.google.com", "accounts.google.com"]);
 const PRODUCTS = new Set(["icms_pro", "mdceo_pro"]);
+const RETURN_PATHS = new Set([
+  "/",
+  "/icms-2026/",
+  "/icms-2026/pro/",
+  "/md-ceo-performance-calculator/",
+  "/md-ceo-performance-calculator/pro/",
+  "/finance-operations/",
+  "/alfiq/"
+]);
 
 function json(data, status = 200, extra = {}) {
-  return new Response(JSON.stringify(data), { status, headers: {
+  const headers = new Headers({
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
-    "content-security-policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
-    ...extra
-  }});
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+  });
+  const supplied = extra instanceof Headers ? extra : new Headers(extra);
+  const cookies = typeof supplied.getSetCookie === "function" ? supplied.getSetCookie() : [];
+  supplied.forEach((value, name) => {
+    if (name.toLowerCase() !== "set-cookie") headers.set(name, value);
+  });
+  for (const value of cookies) headers.append("set-cookie", value);
+  if (cookies.length === 0 && supplied.has("set-cookie")) {
+    headers.append("set-cookie", supplied.get("set-cookie"));
+  }
+  return new Response(JSON.stringify(data), { status, headers });
 }
 export function redirect(url, headers = {}) {
   const responseHeaders = new Headers({
@@ -90,10 +108,20 @@ async function audit(db, eventType, customerId = null, reasonCode = null) {
   await db.prepare("INSERT INTO customer_auth_audit (id,event_type,customer_id,reason_code) VALUES (?,?,?,?)")
     .bind(crypto.randomUUID(), eventType, customerId, reasonCode).run();
 }
-async function beginLogin(env) {
+function safeReturnPath(value) {
+  return typeof value === "string" && RETURN_PATHS.has(value) ? value : "/";
+}
+function clearOAuthCookies() {
+  const headers = new Headers();
+  headers.append("set-cookie", clearCookie("__Host-rtn_oauth_state", true));
+  headers.append("set-cookie", clearCookie("__Host-rtn_return_to", true));
+  return headers;
+}
+async function beginLogin(request, env) {
   if (!configReady(env)) return json({ error: "Customer authentication staging is not configured." }, 503);
   let callback;
   try { callback = safeCallback(env); } catch { return json({ error: "Customer authentication callback configuration is invalid." }, 503); }
+  const returnPath = safeReturnPath(new URL(request.url).searchParams.get("return_to"));
   const state = randomToken(), nonce = randomToken(), verifier = randomToken(48);
   const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   await env.DB.prepare("DELETE FROM customer_oauth_states WHERE created_at < datetime('now','-15 minutes')").run();
@@ -106,7 +134,10 @@ async function beginLogin(env) {
     code_challenge: challenge, code_challenge_method: "S256",
     prompt: "select_account"
   }).toString();
-  return redirect(url.toString(), { "set-cookie": cookie("__Host-rtn_oauth_state", state, STATE_SECONDS, true) });
+  const headers = new Headers();
+  headers.append("set-cookie", cookie("__Host-rtn_oauth_state", state, STATE_SECONDS, true));
+  headers.append("set-cookie", cookie("__Host-rtn_return_to", returnPath, STATE_SECONDS, true));
+  return redirect(url.toString(), headers);
 }
 function decodePart(part) {
   const padded = part.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - part.length % 4) % 4);
@@ -150,15 +181,15 @@ async function finishLogin(request, env) {
   if (url.origin !== new URL(env.CUSTOMER_AUTH_ORIGIN).origin) return json({ error: "Invalid callback origin." }, 400);
   const state = url.searchParams.get("state") || "", code = url.searchParams.get("code") || "";
   const browserState = readCookie(request, "__Host-rtn_oauth_state");
-  const clearState = clearCookie("__Host-rtn_oauth_state", true);
+  const clearState = clearOAuthCookies();
   if (!state || !browserState || state !== browserState || !code || url.searchParams.has("error")) {
     return json({ error: "Google sign-in state validation failed. Please restart sign-in." }, 400,
-      { "set-cookie": clearState });
+      clearState);
   }
   const saved = await env.DB.prepare("DELETE FROM customer_oauth_states WHERE state_hash=? AND created_at >= datetime('now','-10 minutes') RETURNING nonce,code_verifier,created_at")
     .bind(await digest(state)).first();
   if (!saved) return json({ error: "Login state expired or already used. Please try again." }, 400,
-    { "set-cookie": clearState });
+    clearState);
   const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -168,7 +199,7 @@ async function finishLogin(request, env) {
   });
   if (!tokenResponse.ok) {
     await audit(env.DB, "login_denied", null, "code_exchange_failed");
-    return json({ error: "Google sign-in could not be verified." }, 401, { "set-cookie": clearState });
+    return json({ error: "Google sign-in could not be verified." }, 401, clearState);
   }
   const tokens = await tokenResponse.json();
   try {
@@ -192,16 +223,18 @@ async function finishLogin(request, env) {
         new Date(Date.now() + SESSION_SECONDS * 1000).toISOString()).run();
     await audit(env.DB, "login_succeeded", customerId, null);
     const headers = new Headers();
-    headers.append("set-cookie", clearState);
+    headers.append("set-cookie", clearCookie("__Host-rtn_oauth_state", true));
+    headers.append("set-cookie", clearCookie("__Host-rtn_return_to", true));
     headers.append("set-cookie", cookie("__Host-rtn_customer", sessionToken, SESSION_SECONDS, true));
     headers.append("set-cookie", cookie("__Host-rtn_customer_csrf", csrfToken, SESSION_SECONDS, false));
-    return redirect(new URL("/", safeFrontendOrigin(env)).toString(), headers);
+    const returnPath = safeReturnPath(readCookie(request, "__Host-rtn_return_to"));
+    return redirect(new URL(returnPath, safeFrontendOrigin(env)).toString(), headers);
   } catch (error) {
     const reason = ["email_already_linked", "identity_email_changed"].includes(error.message)
       ? error.message : "token_validation_failed";
     await audit(env.DB, "login_denied", null, reason);
     return json({ error: "This Google identity could not be linked to a customer account." }, 403,
-      { "set-cookie": clearState });
+      clearState);
   }
 }
 async function getSession(request, env) {
@@ -254,7 +287,7 @@ async function routeRequest(request, env) {
     return json({ status: "ok", service: "customer-auth", mode: "staging-only", entitlement_enforcement: "not_configured" });
   }
   if (!env.DB) return json({ error: "Customer authentication database is not bound." }, 503);
-  if (request.method === "GET" && url.pathname === "/auth/login") return beginLogin(env);
+  if (request.method === "GET" && url.pathname === "/auth/login") return beginLogin(request, env);
   if (request.method === "GET" && url.pathname === "/auth/callback") return finishLogin(request, env);
   if (request.method === "GET" && url.pathname === "/api/csrf") {
     const session = await getSession(request, env);
