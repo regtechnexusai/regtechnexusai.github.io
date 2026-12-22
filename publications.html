@@ -150,6 +150,40 @@ body.wide-logo-page .article-hero .return-home:hover{transform:translateY(-2px)}
 @media(prefers-reduced-motion:reduce){
   body.wide-logo-page .series-banner,body.wide-logo-page .publications-archive .archive-card,body.wide-logo-page .publications-archive .archive-card>a,body.wide-logo-page .article-hero .return-home{transition:none}
 }
+
+/* Banking Cyber Resilience: paired, distinct glossy PDF actions */
+body.wide-logo-page .publications-archive .archive-card .cyber-pdf-actions{
+  display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:.8rem;
+  width:100%;margin-top:1.1rem;flex-wrap:nowrap;
+}
+body.wide-logo-page .publications-archive .archive-card .cyber-pdf-actions>a.cyber-pdf-btn{
+  display:inline-flex;flex:1 1 0;min-width:0;max-width:none;min-height:48px;box-sizing:border-box;
+  align-items:center;justify-content:center;text-align:center;margin:0;padding:.8rem .9rem;
+  border-radius:12px;color:#fff!important;text-decoration:none!important;font-size:12px;font-weight:800;line-height:1.3;
+  text-shadow:0 1px 1px rgba(0,0,0,.25);position:relative;isolation:isolate;overflow:hidden;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+body.wide-logo-page .publications-archive .archive-card .cyber-pdf-btn-en{
+  border:1px solid #15558e;background:linear-gradient(180deg,#75d5ff 0%,#258bd9 45%,#07539b 100%);
+  box-shadow:0 4px 0 #063b70,0 8px 14px rgba(7,83,155,.24),inset 0 2px 0 rgba(255,255,255,.72);
+}
+body.wide-logo-page .publications-archive .archive-card .cyber-pdf-btn-bn{
+  border:1px solid #087354;background:linear-gradient(180deg,#8af0c6 0%,#28bd8c 45%,#087b59 100%);
+  box-shadow:0 4px 0 #07573f,0 8px 14px rgba(8,123,89,.23),inset 0 2px 0 rgba(255,255,255,.72);
+}
+body.wide-logo-page .publications-archive .archive-card .cyber-pdf-actions>a.cyber-pdf-btn::before{
+  content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:48%;
+  background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0));pointer-events:none;
+}
+body.wide-logo-page .publications-archive .archive-card .cyber-pdf-actions>a.cyber-pdf-btn:hover{
+  transform:translateY(-2px);filter:saturate(1.12) brightness(1.04);
+}
+body.wide-logo-page .publications-archive .archive-card .cyber-pdf-actions>a.cyber-pdf-btn:active{transform:translateY(2px)}
+body.wide-logo-page .publications-archive .archive-card .cyber-pdf-actions>a.cyber-pdf-btn:focus-visible{outline:3px solid #e5a72d;outline-offset:4px}
+@media(max-width:420px){
+  body.wide-logo-page .publications-archive .archive-card .cyber-pdf-actions{gap:.5rem}
+  body.wide-logo-page .publications-archive .archive-card .cyber-pdf-actions>a.cyber-pdf-btn{padding:.7rem .45rem;font-size:11px}
+}
 </style>
 </head>
 <body class="article-page wide-logo-page">
@@ -176,7 +210,7 @@ body.wide-logo-page .article-hero .return-home:hover{transform:translateY(-2px)}
 
     <section class="posts-wrap publications-archive">
       <div class="archive-grid">
-        <article class="archive-card"><div class="post-meta">BANKING CYBER RESILIENCE · CYBERSECURITY · OPERATIONAL RESILIENCE</div><h3>Banking Cyber Resilience: Protecting Customer Funds, Transaction Integrity and Critical Services</h3><p>An independent professional publication covering cyber incident preparedness, detection and containment, payment integrity, SWIFT and domestic payment rails, identity and directory recovery, forensic evidence, backup integrity, disaster recovery and operational resilience.</p><p><strong>Publication edition · 22 December 2026</strong></p><p><em>Independent guidance; not a Bangladesh Bank directive, instruction or endorsement, and does not impose new requirements on banks.</em></p><a href="publications/cyber-resilience/RegTech_Nexus_AI_Banking_Cyber_Resilience_EN_PUBLICATION_EDITION_v15_2026-12-22.pdf" target="_blank" rel="noopener noreferrer">Read English PDF ↗</a><a href="publications/cyber-resilience/RegTech_Nexus_AI_Banking_Cyber_Resilience_BN_PUBLICATION_EDITION_v15_2026-12-22.pdf" target="_blank" rel="noopener noreferrer">বাংলা PDF পড়ুন ↗</a></article>
+        <article class="archive-card"><div class="post-meta">BANKING CYBER RESILIENCE · CYBERSECURITY · OPERATIONAL RESILIENCE</div><h3>Banking Cyber Resilience: Protecting Customer Funds, Transaction Integrity and Critical Services</h3><p>An independent professional publication covering cyber incident preparedness, detection and containment, payment integrity, SWIFT and domestic payment rails, identity and directory recovery, forensic evidence, backup integrity, disaster recovery and operational resilience.</p><p><strong>Publication edition · 22 December 2026</strong></p><p><em>Independent guidance; not a Bangladesh Bank directive, instruction or endorsement, and does not impose new requirements on banks.</em></p><div class="cyber-pdf-actions"><a class="cyber-pdf-btn cyber-pdf-btn-en" href="publications/cyber-resilience/RegTech_Nexus_AI_Banking_Cyber_Resilience_EN_PUBLICATION_EDITION_v15_2026-12-22.pdf" target="_blank" rel="noopener noreferrer">Read English PDF ↗</a><a class="cyber-pdf-btn cyber-pdf-btn-bn" href="publications/cyber-resilience/RegTech_Nexus_AI_Banking_Cyber_Resilience_BN_PUBLICATION_EDITION_v15_2026-12-22.pdf" target="_blank" rel="noopener noreferrer">বাংলা PDF পড়ুন ↗</a></div></article>
         <article class="archive-card"><div class="post-meta">RESEARCH PAPER · FOREIGN EXCHANGE · BANGLADESH</div><h3>Foreign Exchange Auction Processing in Bangladesh</h3><p>A professional research article examining Bangladesh Bank’s foreign exchange auction framework, regulatory requirements, auction mechanisms, AD-bank operations, settlement and liquidity risks, reserve management, international practices and economic implications.</p><a href="https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/2065274884/a11bd013-216a-4549-af65-a048dae7553a/Foreign_Exchange_Auction_Processing_Bangladesh_RegTech_Nexus_AI_FINAL_v3.pdf" target="_blank" rel="noopener noreferrer">Read Research Article (PDF) ↗</a></article>
         <article class="archive-card"><div class="post-meta">RESEARCH PAPER · ARTIFICIAL INTELLIGENCE &amp; BANKING SUPERVISION</div><h3>Artificial Intelligence in Banking Supervision</h3><p>Research paper examining the role of artificial intelligence in banking supervision. Read the paper and assess its discussion in light of current supervisory practice and applicable sources.</p><a href="https://drive.google.com/file/d/1LOtfydjTToqyAEYv24lk-sUwuq41TyKK/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Read Research Paper ↗</a></article>
         <article class="archive-card"><div class="post-meta">AI BANKING PLAYBOOK · VOLUME 1</div><h3>Foundations of Prompt Engineering</h3><p>Chapter 1 for banking professionals, regulators, auditors and risk managers.</p><a href="https://rezwana6.gumroad.com/l/btueeg" target="_blank" rel="noopener noreferrer">Buy on Gumroad ↗</a></article>
