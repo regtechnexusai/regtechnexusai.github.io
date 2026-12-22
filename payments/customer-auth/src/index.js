@@ -125,8 +125,8 @@ async function beginLogin(request, env) {
   const state = randomToken(), nonce = randomToken(), verifier = randomToken(48);
   const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   await env.DB.prepare("DELETE FROM customer_oauth_states WHERE created_at < datetime('now','-15 minutes')").run();
-  await env.DB.prepare("INSERT INTO customer_oauth_states (state_hash,nonce,code_verifier) VALUES (?,?,?)")
-    .bind(await digest(state), nonce, verifier).run();
+  await env.DB.prepare("INSERT INTO customer_oauth_states (state_hash,nonce,code_verifier,return_to) VALUES (?,?,?,?)")
+    .bind(await digest(state), nonce, verifier, returnPath).run();
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.search = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID, redirect_uri: callback,
@@ -186,7 +186,7 @@ async function finishLogin(request, env) {
     return json({ error: "Google sign-in state validation failed. Please restart sign-in." }, 400,
       clearState);
   }
-  const saved = await env.DB.prepare("DELETE FROM customer_oauth_states WHERE state_hash=? AND created_at >= datetime('now','-10 minutes') RETURNING nonce,code_verifier,created_at")
+  const saved = await env.DB.prepare("DELETE FROM customer_oauth_states WHERE state_hash=? AND created_at >= datetime('now','-10 minutes') RETURNING nonce,code_verifier,return_to,created_at")
     .bind(await digest(state)).first();
   if (!saved) return json({ error: "Login state expired or already used. Please try again." }, 400,
     clearState);
@@ -227,7 +227,7 @@ async function finishLogin(request, env) {
     headers.append("set-cookie", clearCookie("__Host-rtn_return_to", true));
     headers.append("set-cookie", cookie("__Host-rtn_customer", sessionToken, SESSION_SECONDS, true));
     headers.append("set-cookie", cookie("__Host-rtn_customer_csrf", csrfToken, SESSION_SECONDS, false));
-    const returnPath = safeReturnPath(readCookie(request, "__Host-rtn_return_to"));
+    const returnPath = safeReturnPath(saved.return_to);
     return redirect(new URL(returnPath, safeFrontendOrigin(env)).toString(), headers);
   } catch (error) {
     const reason = ["email_already_linked", "identity_email_changed"].includes(error.message)
