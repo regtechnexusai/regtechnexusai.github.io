@@ -1223,3 +1223,25 @@ html body.homepage-redesign header.nav.open nav a:focus-visible{
   background:transparent!important;background-image:none!important;box-shadow:none!important;
   text-decoration:underline!important;text-underline-offset:3px;
 }
+
+
+/* Product-specific customer login CTA: keep visible despite the shared shell's generic CTA suppression. */
+body:not(.homepage-redesign) .rt-shell-header .product-login-cta,
+body:not(.homepage-redesign) header .product-login-cta {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;z-index:2!important;margin:0 0 0 10px!important;
+  padding:10px 16px!important;border:1px solid #b9d6e7!important;border-radius:12px!important;
+  background:linear-gradient(180deg,#fff 0%,#eaf4fb 100%)!important;color:#075b91!important;
+  font-size:14px!important;font-weight:750!important;line-height:1.2!important;text-decoration:none!important;
+  box-shadow:0 2px 0 #dce9f1,0 5px 12px rgba(16,70,110,.09)!important;
+}
+body:not(.homepage-redesign) .rt-shell-header .product-login-cta:hover,
+body:not(.homepage-redesign) .rt-shell-header .product-login-cta:focus-visible {
+  background:#e4f2fa!important;color:#064c78!important;text-decoration:none!important;
+}
+@media(max-width:650px){
+  body:not(.homepage-redesign) .rt-shell-header .product-login-cta {
+    margin-left:6px!important;padding:8px 10px!important;font-size:12px!important;white-space:nowrap!important;
+  }
+}
