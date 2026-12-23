@@ -16,14 +16,18 @@ database_name = "regtech-customer-auth-staging"
 database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
 migrations_dir = "schema"
 
-# Cloudflare Workers Builds runs `wrangler preview`; declare the same
-# dedicated staging D1 binding for preview without referencing production.
+# Cloudflare Workers Builds Preview Base uses a separate, isolated customer-auth D1.
+# Keep this binding aligned with the Cloudflare Dashboard Preview Base binding.
+# Never point Preview at the staging or production database.
 [[previews.d1_databases]]
 binding = "DB"
-database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
+database_name = "regtech-customer-auth-preview"
+database_id = "6de99fb3-0bdd-493d-ad1c-1ff9ca2787f0"
+migrations_dir = "schema"
 
 # Preview runtime values are intentionally non-production placeholders.
-# Google OAuth secrets are not configured for Previews; /auth/login must fail closed.
+# Do not enable Google OAuth on ephemeral preview URLs until a stable preview
+# hostname and matching Google OAuth redirect URI are configured.
 [previews.vars]
 CUSTOMER_AUTH_ORIGIN = "https://preview.invalid"
 CUSTOMER_AUTH_CALLBACK_URL = "https://preview.invalid/auth/callback"
