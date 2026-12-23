@@ -10,7 +10,8 @@
     const style = document.createElement("style");
     style.id = styleId;
     style.textContent = `
-      #customer-auth-control { display:flex!important; align-items:center; flex:0 0 auto; min-width:0; }
+      #customer-auth-control { display:flex!important; align-items:center!important; justify-content:flex-end!important; gap:8px!important; flex:0 0 auto!important; min-width:0!important; margin-left:auto!important; position:relative!important; z-index:1001!important; }
+      #customer-auth-control .customer-auth-button { display:inline-flex!important; align-items:center!important; justify-content:center!important; min-height:40px!important; padding:9px 13px!important; border:1px solid #b9d5e8!important; border-radius:10px!important; background:#f4faff!important; color:#075b9b!important; font:700 12px/1.2 Arial,sans-serif!important; text-decoration:none!important; white-space:nowrap!important; box-shadow:0 2px 0 rgba(9,86,168,.12)!important; }
       #customer-auth-control .customer-auth-account { position:relative; }
       #customer-auth-control .customer-auth-account > summary { list-style:none; cursor:pointer; }
       #customer-auth-control .customer-auth-account > summary::-webkit-details-marker { display:none; }
@@ -67,7 +68,9 @@
     root.replaceChildren();
     const login = document.createElement("a");
     login.className = "customer-auth-button";
-    login.href = AUTH_ORIGIN + "/auth/login";
+    const allowedReturnPaths = ["/", "/icms-2026/", "/icms-2026/pro/", "/md-ceo-performance-calculator/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/alfiq/"];
+    const returnTo = allowedReturnPaths.includes(window.location.pathname) ? window.location.pathname : "/";
+    login.href = AUTH_ORIGIN + "/auth/login?return_to=" + encodeURIComponent(returnTo);
     login.dataset.authLogin = "";
     login.textContent = "Log in";
     root.appendChild(login);

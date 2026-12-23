@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
 const base = process.env.TEST_BASE_URL || "http://127.0.0.1:4173";
+const productBase = base.replace(/\/$/, "") + "/icms-2026/pro/";
 let browser;
 test.before(async () => { browser = await chromium.launch({ headless: true }); });
 test.after(async () => { if (browser) await browser.close(); });
@@ -26,7 +27,7 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
     logoutCsrf = route.request().headers()["x-csrf-token"] || "";
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
-  await page.goto(base, { waitUntil: "domcontentloaded" });
+  await page.goto(productBase, { waitUntil: "domcontentloaded" });
   const root = page.locator("#customer-auth-control");
   const account = root.locator("details.customer-auth-account");
   const accountTrigger = account.locator("summary");
@@ -64,7 +65,7 @@ test("mobile signed-out header exposes the Log in control", async () => {
   await page.route("https://auth-staging.regtechnexusai.com/api/me", route => route.fulfill({
     status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: false })
   }));
-  await page.goto(base, { waitUntil: "domcontentloaded" });
+  await page.goto(productBase, { waitUntil: "domcontentloaded" });
   const login = page.locator("#customer-auth-control [data-auth-login]");
   await login.waitFor({ state: "visible" });
   assert.equal((await login.innerText()).trim(), "Log in");
