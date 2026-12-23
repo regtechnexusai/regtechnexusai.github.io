@@ -253,6 +253,25 @@
     });
   }
 
+  function ensureCustomerAuthControl() {
+    var header = document.querySelector("body > header.rt-shell-header");
+    if (!header) return;
+    var control = header.querySelector("#customer-auth-control");
+    if (!control) {
+      control = make("div", { id: "customer-auth-control", class: "customer-auth-control", "aria-live": "polite" });
+      var nav = header.querySelector("nav");
+      if (nav && nav.parentElement === header) header.insertBefore(control, nav.nextSibling);
+      else header.appendChild(control);
+    }
+    if (!document.querySelector('script[data-rt-customer-auth-ui]')) {
+      var authScript = document.createElement("script");
+      authScript.src = "/customer-auth-ui.js?v=20261224-shared-account-menu1";
+      authScript.defer = true;
+      authScript.setAttribute("data-rt-customer-auth-ui", "true");
+      document.body.appendChild(authScript);
+    }
+  }
+
   function addBackHome() {
     if (document.querySelector(".rt-back-home")) return;
     var a = make("a", { "class": "rt-back-home", "href": "/", "aria-label": "Back to RegTech Nexus AI homepage" },
@@ -281,6 +300,7 @@
     if (!document.body) return;
     ensureShellStyles();
     addStandardHeader();
+    ensureCustomerAuthControl();
     addStandardFooter();
     ensureTrustNavLinks();
     ensureCentralContactLinks();
