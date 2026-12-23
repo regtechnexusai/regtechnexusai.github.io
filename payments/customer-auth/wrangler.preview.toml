@@ -1,0 +1,26 @@
+# Dedicated customer-auth PREVIEW Worker.
+# This configuration must never be used for the staging or production Worker.
+name = "regtech-customer-auth-preview"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+workers_dev = true
+preview_urls = false
+
+# Preserve dashboard-managed Preview secrets/variables during subsequent deploys.
+keep_vars = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "regtech-customer-auth-preview"
+database_id = "6de99fb3-0bdd-493d-ad1c-1ff9ca2787f0"
+migrations_dir = "schema"
+
+[vars]
+CUSTOMER_AUTH_ORIGIN = "https://auth-preview.regtechnexusai.com"
+CUSTOMER_AUTH_CALLBACK_URL = "https://auth-preview.regtechnexusai.com/auth/callback"
+CUSTOMER_FRONTEND_ORIGIN = "https://regtechnexusai.com"
+
+# Google OAuth credentials must be added as encrypted Worker secrets in the
+# Cloudflare dashboard for this Worker. Never commit secrets to this file.
+# ENTITLEMENT_ADAPTER binding/secret intentionally omitted; entitlement checks
+# remain fail-closed until a dedicated Preview adapter is provisioned.
