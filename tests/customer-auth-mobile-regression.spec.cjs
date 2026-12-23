@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
 const base = process.env.TEST_BASE_URL || "http://127.0.0.1:4173";
-const productBase = base.replace(/\\/$/, "") + "/icms-2026/pro/";
+const productBase = base.replace(/\/$/, "") + "/icms-2026/pro/";
 let browser;
 test.before(async () => { browser = await chromium.launch({ headless: true }); });
 test.after(async () => { if (browser) await browser.close(); });
