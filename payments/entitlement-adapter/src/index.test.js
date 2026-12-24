@@ -132,8 +132,8 @@ test("returns inactive when no qualifying subscription row exists", async () => 
   assert.match(sqlSeen, /product_key = \?/);
   assert.match(sqlSeen, /payment_status = 'verified'/);
   assert.match(sqlSeen, /activation_status = 'provisioned'/);
-  assert.match(sqlSeen, /date\(subscription_start\) <= date\('now'\)/);
-  assert.match(sqlSeen, /date\(subscription_end\) >= date\('now'\)/);
+  assert.match(sqlSeen, /date\(s\.subscription_start\) <= date\('now'\)/);
+  assert.match(sqlSeen, /date\(s\.subscription_end\) >= date\('now'\)/);
 });
 
 test("returns only a current verified and provisioned product-matched subscription", async () => {
