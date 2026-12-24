@@ -60,7 +60,21 @@ def test_local_pdf_docx_intake_and_synchronized_panes(page: Page, tmp_path: Path
     external_requests = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     # Check only the AlfiQ parent frame: RegIntel is an intentional isolated iframe with its own assets.
-    page.on("request", lambda req: external_requests.append(req.url) if req.frame == page.main_frame and not req.url.startswith("http://127.0.0.1:8765/") and urlparse(req.url).hostname not in {"www.googletagmanager.com", "www.google-analytics.com"} else None)
+    # The shared customer-auth shell makes one expected, read-only session lookup.
+    # Permit only GET /api/me on the known staging auth origin; all other off-origin
+    # parent-frame requests remain unexpected.
+    def record_unexpected_parent_request(req):
+        parsed = urlparse(req.url)
+        local = req.url.startswith("http://127.0.0.1:8765/")
+        analytics = parsed.hostname in {"www.googletagmanager.com", "www.google-analytics.com"}
+        expected_session_lookup = (
+            parsed.hostname == "auth-staging.regtechnexusai.com"
+            and parsed.path == "/api/me"
+            and req.method == "GET"
+        )
+        if req.frame == page.main_frame and not (local or analytics or expected_session_lookup):
+            external_requests.append(req.url)
+    page.on("request", record_unexpected_parent_request)
     response = page.goto("http://127.0.0.1:8765/alfiq/", wait_until="domcontentloaded")
     assert response and response.status == 200
     expect(page.locator("#earlierFile")).to_be_visible()
