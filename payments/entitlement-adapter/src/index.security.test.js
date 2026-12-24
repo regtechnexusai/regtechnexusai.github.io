@@ -110,8 +110,8 @@ test("returns inactive when no eligible subscription row exists", async () => {
   assert.match(sql, /product_key = \?/);
   assert.match(sql, /payment_status = 'verified'/);
   assert.match(sql, /activation_status = 'provisioned'/);
-  assert.match(sql, /date\(subscription_start\) <= date\('now'\)/);
-  assert.match(sql, /date\(subscription_end\) >= date\('now'\)/);
+  assert.match(sql, /date\(s\.subscription_start\) <= date\('now'\)/);
+  assert.match(sql, /date\(s\.subscription_end\) >= date\('now'\)/);
 });
 
 test("returns only minimal active entitlement fields for a matching product", async () => {
