@@ -130,3 +130,27 @@ test("does not query the database for an unapproved product", async () => {
   assert.equal((await handleRequest(request, { DB: db, ENTITLEMENT_ADAPTER_SECRET: SECRET })).status, 400);
   assert.equal(db.calls.length, 0);
 });
+
+
+test("fails closed when the staging ledger lacks the identity column or D1 query fails", async () => {
+  const db = {
+    prepare() {
+      return {
+        bind() { return this; },
+        async first() { throw new Error("no such column: google_sub"); }
+      };
+    }
+  };
+  const request = await signedRequest({ google_sub: "google-sub-123", product_key: "icms_pro" });
+  const response = await handleRequest(request, { DB: db, ENTITLEMENT_ADAPTER_SECRET: SECRET });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), {
+    error: "Entitlement lookup unavailable; access is not granted."
+  });
+});
+
+test("rejects non-object JSON bodies", async () => {
+  const request = await signedRequest(null, { body: "null" });
+  const response = await handleRequest(request, { DB: fakeDb(), ENTITLEMENT_ADAPTER_SECRET: SECRET });
+  assert.equal(response.status, 400);
+});
