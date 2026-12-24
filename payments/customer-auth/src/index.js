@@ -237,7 +237,7 @@ async function finishLogin(request, env) {
 async function getSession(request, env) {
   const token = readCookie(request, "__Host-rtn_customer");
   if (!token) return null;
-  const row = await env.DB.prepare("SELECT s.id AS session_id,s.customer_id,s.csrf_hash,s.expires_at,s.last_seen_at,c.email,c.display_name FROM customer_sessions s JOIN customer_identities c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL")
+  const row = await env.DB.prepare("SELECT s.id AS session_id,s.customer_id,s.csrf_hash,s.expires_at,s.last_seen_at,c.google_sub,c.email,c.display_name FROM customer_sessions s JOIN customer_identities c ON c.id=s.customer_id WHERE s.token_hash=? AND s.revoked_at IS NULL")
     .bind(await digest(token)).first();
   if (!row) return null;
   const now = Date.now(), expiry = Date.parse(row.expires_at), last = Date.parse(row.last_seen_at);
@@ -333,7 +333,7 @@ async function routeRequest(request, env) {
   if (request.method === "GET" && url.pathname === "/auth/callback") return finishLogin(request, env);
   if (request.method === "GET" && url.pathname === "/api/me") {
     const session = await getSession(request, env);
-    return session ? json({ authenticated: true, customer: { email: session.email, display_name: session.display_name } })
+    return session ? json({ authenticated: true, customer: { google_sub: session.google_sub, email: session.email, display_name: session.display_name } })
       : json({ authenticated: false }, 401);
   }
   if (request.method === "POST" && url.pathname === "/auth/logout") {
@@ -348,7 +348,7 @@ async function routeRequest(request, env) {
     if (!env.ENTITLEMENT_ADAPTER || !env.ENTITLEMENT_ADAPTER_SECRET) {
       return json({ error: "Product entitlement service is not connected; access is not granted." }, 503);
     }
-    const body = JSON.stringify({ email: session.email, product_key: product });
+    const body = JSON.stringify({ google_sub: session.google_sub, product_key: product });
     const timestamp = String(Math.floor(Date.now() / 1000));
     const signature = await signEntitlementRequest(env.ENTITLEMENT_ADAPTER_SECRET, timestamp, body);
     const adapterResponse = await env.ENTITLEMENT_ADAPTER.fetch(new Request(
