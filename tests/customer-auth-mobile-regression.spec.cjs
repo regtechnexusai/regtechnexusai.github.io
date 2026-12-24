@@ -30,8 +30,6 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
   await page.goto(productBase, { waitUntil: "domcontentloaded" });
   const menuButton = page.locator("button.rt-shell-menu");
   await menuButton.waitFor({ state: "visible" });
-  await menuButton.click();
-  await page.locator("nav.rt-shell-nav.is-open").waitFor({ state: "visible" });
   const root = page.locator("#customer-auth-control");
   const account = root.locator("details.customer-auth-account");
   const accountTrigger = account.locator("summary");
@@ -63,8 +61,8 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
   await context.close();
 });
 
-test("mobile signed-out account control is inside the hamburger on all product pages", async () => {
-  const paths = ["/icms-2026/pro/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/fintech-intelligence-hub/"];
+test("mobile signed-out account control is in the header beside the hamburger on all four product pages", async () => {
+  const paths = ["/icms-2026/pro/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/alfiq/"];
   for (const path of paths) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
@@ -74,11 +72,15 @@ test("mobile signed-out account control is inside the hamburger on all product p
     await page.goto((base.endsWith("/") ? base.slice(0, -1) : base) + path, { waitUntil: "domcontentloaded" });
     const menuButton = page.locator("button.rt-shell-menu");
     await menuButton.waitFor({ state: "visible" });
-    await menuButton.click();
-    await page.locator("nav.rt-shell-nav.is-open").waitFor({ state: "visible" });
-    const login = page.locator("nav.rt-shell-nav #customer-auth-control [data-auth-login]");
+    const accountControl = page.locator("header.rt-shell-header #customer-auth-control");
+    await accountControl.waitFor({ state: "visible" });
+    const login = accountControl.locator("[data-auth-login]");
     await login.waitFor({ state: "visible" });
-    assert.equal((await login.innerText()).trim(), "Log in", `Log in should appear in hamburger for ${path}`);
+    assert.equal((await login.innerText()).trim(), "Log in", `Log in should appear in the header for ${path}`);
+    const loginBox = await login.boundingBox();
+    const menuBox = await menuButton.boundingBox();
+    assert.ok(loginBox && menuBox && loginBox.right <= menuBox.x, `Log in must sit immediately before the hamburger for ${path}`);
+    await expect(page.locator("nav.rt-shell-nav.is-open")).to_have_count(0);
     await context.close();
   }
 });
