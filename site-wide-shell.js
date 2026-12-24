@@ -256,37 +256,41 @@
   function ensureCustomerAuthControl() {
     var header = document.querySelector("body > header.rt-shell-header");
     if (!header) return;
-    var nav = header.querySelector("nav.rt-shell-nav, nav");
-    // Reuse a page-level auth mount when present, then move it into the
-    // hamburger panel so sign-in/account/sign-out are always in one place.
     var control = document.querySelector("#customer-auth-control");
     if (!control) {
       control = make("div", { id: "customer-auth-control", class: "customer-auth-control", "aria-live": "polite", "aria-label": "Customer account" });
     }
+    var menuButton = header.querySelector("button.rt-shell-menu, button.menu, button[aria-controls]");
+    if (menuButton) {
+      header.insertBefore(control, menuButton);
+      menuButton.style.setProperty("margin-left", "0", "important");
+    }
+    else header.appendChild(control);
+    control.classList.add("rt-header-account-control");
+    ["display","width","max-width","min-width","margin","padding","justify-content","align-items","flex","box-sizing","border-bottom"].forEach(function (name) {
+      control.style.removeProperty(name);
+    });
+    control.style.setProperty("display", "flex", "important");
+    control.style.setProperty("width", "auto", "important");
+    control.style.setProperty("max-width", "none", "important");
+    control.style.setProperty("min-width", "0", "important");
+    control.style.setProperty("margin", "0 12px 0 auto", "important");
+    control.style.setProperty("padding", "0", "important");
+    control.style.setProperty("justify-content", "flex-end", "important");
+    control.style.setProperty("align-items", "center", "important");
+    control.style.setProperty("flex", "0 0 auto", "important");
+    control.style.setProperty("box-sizing", "border-box", "important");
+    var accountButton = control.querySelector(".customer-auth-button");
+    if (accountButton) accountButton.style.setProperty("margin-left", "0", "important");
+    var accountPanel = control.querySelector(".customer-auth-account-panel");
+    if (accountPanel) {
+      accountPanel.style.setProperty("left", "auto", "important");
+      accountPanel.style.setProperty("right", "0", "important");
+    }
+    var nav = header.querySelector("nav.rt-shell-nav, nav");
     if (nav) {
-      nav.insertBefore(control, nav.firstChild);
-      control.classList.add("rt-nav-account-control");
-      ["display","width","max-width","min-width","margin","padding","justify-content","align-items","flex","box-sizing"].forEach(function (name) {
-        control.style.removeProperty(name);
-      });
-      control.style.setProperty("display", "flex", "important");
-      control.style.setProperty("width", "100%", "important");
-      control.style.setProperty("max-width", "none", "important");
-      control.style.setProperty("min-width", "0", "important");
-      control.style.setProperty("margin", "0 0 10px", "important");
-      control.style.setProperty("padding", "0 0 12px", "important");
-      control.style.setProperty("justify-content", "flex-start", "important");
-      control.style.setProperty("align-items", "center", "important");
-      control.style.setProperty("flex", "0 0 auto", "important");
-      control.style.setProperty("box-sizing", "border-box", "important");
-      control.style.setProperty("border-bottom", "1px solid #dce7ed", "important");
-      var accountButton = control.querySelector(".customer-auth-button");
-      if (accountButton) accountButton.style.setProperty("margin-left", "0", "important");
-      var accountPanel = control.querySelector(".customer-auth-account-panel");
-      if (accountPanel) {
-        accountPanel.style.setProperty("left", "0", "important");
-        accountPanel.style.setProperty("right", "auto", "important");
-      }
+      var oldAccount = nav.querySelector("#customer-auth-control");
+      if (oldAccount && oldAccount !== control) oldAccount.remove();
     }
     var emptyAccountBars = document.querySelectorAll(".account-bar");
     Array.prototype.forEach.call(emptyAccountBars, function (bar) {
@@ -294,7 +298,7 @@
     });
     if (!document.querySelector('script[data-rt-customer-auth-ui]')) {
       var authScript = document.createElement("script");
-      authScript.src = "/customer-auth-ui.js?v=20261224-shared-account-menu1";
+      authScript.src = "/customer-auth-ui.js?v=20261224-header-account1";
       authScript.defer = true;
       authScript.setAttribute("data-rt-customer-auth-ui", "true");
       document.body.appendChild(authScript);
@@ -311,18 +315,18 @@
   function ensureShellStyles() {
     var latest = document.querySelector('link[data-rt-shell-latest="true"]');
     if (latest) {
-      latest.setAttribute("href", "/site-wide-shell.css?v=20261126-text-navigation2");
+      latest.setAttribute("href", "/site-wide-shell.css?v=20261224-header-account1");
       return;
     }
     var links = document.querySelectorAll('link[rel="stylesheet"]');
     for (var i = 0; i < links.length; i++) {
       if (/\/site-wide-shell\.css(?:\?|$)/.test(links[i].getAttribute("href") || "")) {
-        links[i].setAttribute("href", "/site-wide-shell.css?v=20261126-home-mobile-overflow-footer-brand-v1");
+        links[i].setAttribute("href", "/site-wide-shell.css?v=20261224-header-account1");
         links[i].setAttribute("data-rt-shell-latest", "true");
         return;
       }
     }
-    document.head.appendChild(make("link", { "rel": "stylesheet", "href": "/site-wide-shell.css?v=20261126-home-mobile-overflow-footer-brand-v1", "data-rt-shell-latest": "true" }));
+    document.head.appendChild(make("link", { "rel": "stylesheet", "href": "/site-wide-shell.css?v=20261224-header-account1", "data-rt-shell-latest": "true" }));
   }
 
   function init() {
