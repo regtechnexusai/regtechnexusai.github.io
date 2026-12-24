@@ -105,7 +105,7 @@ test("rejects invalid product key after signature validation", async () => {
 test("rejects missing Google subject after signature validation", async () => {
   let queried = false;
   const response = await handleRequest(
-    await signedRequest({ email: "not-an-email", product_key: "icms_pro" }),
+    await signedRequest({ google_sub: "", product_key: "icms_pro" }),
     { DB: fakeDb(null, () => { queried = true; }), ENTITLEMENT_ADAPTER_SECRET: SECRET }
   );
   assert.equal(response.status, 400);
@@ -127,7 +127,7 @@ test("returns inactive when no qualifying subscription row exists", async () => 
     product_key: "icms_pro",
     reason: "no_current_verified_provisioned_subscription"
   });
-  assert.match(sqlSeen, /google_sub = \\?/);
+  assert.ok(sqlSeen.includes("google_sub = ?"));
   assert.match(sqlSeen, /product_key = \?/);
   assert.match(sqlSeen, /payment_status = 'verified'/);
   assert.match(sqlSeen, /activation_status = 'provisioned'/);
