@@ -58,9 +58,9 @@ export async function handleRequest(request, env) {
 
   let body;
   try { body = JSON.parse(rawBody); } catch { return json({ error: "Invalid JSON." }, 400); }
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const googleSub = typeof body.google_sub === "string" ? body.google_sub : "";
   const productKey = body.product_key;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !ALLOWED_PRODUCTS.has(productKey)) {
+  if (!googleSub || googleSub.length > 255 || /\\s/.test(googleSub) || !ALLOWED_PRODUCTS.has(productKey)) {
     return json({ error: "Invalid entitlement lookup." }, 400);
   }
 
@@ -79,7 +79,7 @@ export async function handleRequest(request, env) {
       AND date(subscription_end) >= date('now')
     ORDER BY date(subscription_end) DESC, created_at DESC
     LIMIT 1
-  `).bind(email, productKey).first();
+  `).bind(googleSub, productKey).first();
 
   if (!row) return json({ active: false, product_key: productKey, reason: "no_current_verified_provisioned_subscription" });
   return json({
