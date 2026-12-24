@@ -79,7 +79,11 @@ test("mobile signed-out account control is in the header beside the hamburger on
     assert.equal((await login.innerText()).trim(), "Log in", `Log in should appear in the header for ${path}`);
     const loginBox = await login.boundingBox();
     const menuBox = await menuButton.boundingBox();
-    assert.ok(loginBox && menuBox && loginBox.right <= menuBox.x, `Log in must sit immediately before the hamburger for ${path}`);
+    assert.ok(loginBox && menuBox, `Both account and hamburger controls must have visible hit areas for ${path}`);
+    const verticalCenterDelta = Math.abs((loginBox.y + loginBox.height / 2) - (menuBox.y + menuBox.height / 2));
+    const horizontalGap = menuBox.x - loginBox.right;
+    assert.ok(loginBox.x < menuBox.x && verticalCenterDelta <= 18 && horizontalGap >= -4 && horizontalGap <= 56,
+      `Log in must be left of and aligned with the hamburger in the same header row for ${path}; gap=${horizontalGap}, verticalDelta=${verticalCenterDelta}`);
     assert.equal(await page.locator("nav.rt-shell-nav.is-open").count(), 0, "navigation should remain closed when Log in is visible");
     await context.close();
   }
