@@ -23,12 +23,12 @@ The adapter test suite covers:
 | Malformed, stale or future timestamp (>60 seconds) | 401 |
 | Request body above 4,096 characters | 413 |
 | Malformed JSON | 400 |
-| Invalid email or unapproved product key | 400 |
+| Missing/invalid Google subject or unapproved product key | 400 |
 | No eligible subscription row | 200 with `active:false` |
 | Matching eligible row | 200 with minimal active response |
 | Unapproved product | 400; no D1 query |
 
-The eligibility query must constrain the same row by normalized customer email, exact product key, `payment_status='verified'`, `activation_status='provisioned'`, non-null subscription dates, start date not in the future, and end date not in the past.
+The eligibility query must constrain the same row by exact immutable `google_sub`, exact product key, `payment_status='verified'`, `activation_status='provisioned'`, non-null subscription dates, start date not in the future, and end date not in the past.
 
 ## Required live staging D1 cases
 
@@ -45,9 +45,9 @@ For each product independently (`icms_pro`, `mdceo_pro`), test:
 7. Verified + provisioned + future start date: inactive.
 8. Verified + provisioned + expired end date: inactive.
 9. Verified + provisioned for the other product: inactive for the requested product.
-10. Same email with one qualifying row for one product must not activate the other product.
+10. Same Google subject with one qualifying row for one product must not activate the other product.
 
-The adapter code does not mutate the D1. The live cases require controlled staging rows in the existing subscription-admin D1 and should be run by an authorized operator through the owner-only subscription admin workflow or a reviewed staging-only SQL procedure. Do not use the public customer endpoint to create or verify payment records.
+The adapter code does not mutate the D1. The live cases require controlled staging rows in the existing subscription-admin D1. Before positive tests, an authorized owner must link the verified Google subject to the matching subscription row(s) using the reviewed staging-only identity-link procedure. Preserve the identity-link audit record. Do not use the public customer endpoint to create or verify payment records.
 
 ## Customer-auth staging smoke test already observed
 
@@ -70,7 +70,7 @@ Do not enable production customer Pro access until all of the following are evid
 - Product-side server-side enforcement is implemented for each paid/protected operation. A static GitHub Pages page or a client-side flag is not access control.
 - Positive, negative, cross-product, expiry, revocation and session-recovery scenarios are tested end to end.
 - Audit evidence exists for payment verification, provisioning, access decisions and revocation.
-- Security review covers verified-email change/recovery, session revocation, HMAC key rotation, replay window and operational monitoring.
+- Security review covers verified-email change/recovery, owner-controlled Google-subject linking, session revocation, HMAC key rotation, replay window and operational monitoring.
 - Explicit release approval is recorded.
 
 ## Current conclusion
