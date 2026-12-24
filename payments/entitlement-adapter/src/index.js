@@ -69,7 +69,7 @@ export async function handleRequest(request, env) {
   const row = await env.DB.prepare(`
     SELECT plan_tier, subscription_end
     FROM managed_subscriptions
-    WHERE lower(customer_email) = ?
+    WHERE google_sub = ?
       AND product_key = ?
       AND payment_status = 'verified'
       AND activation_status = 'provisioned'
