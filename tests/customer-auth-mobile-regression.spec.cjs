@@ -80,7 +80,7 @@ test("mobile signed-out account control is in the header beside the hamburger on
     const loginBox = await login.boundingBox();
     const menuBox = await menuButton.boundingBox();
     assert.ok(loginBox && menuBox && loginBox.right <= menuBox.x, `Log in must sit immediately before the hamburger for ${path}`);
-    await expect(page.locator("nav.rt-shell-nav.is-open")).to_have_count(0);
+    assert.equal(await page.locator("nav.rt-shell-nav.is-open").count(), 0, "navigation should remain closed when Log in is visible");
     await context.close();
   }
 });
