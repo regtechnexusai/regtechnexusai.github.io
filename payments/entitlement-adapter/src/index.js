@@ -58,6 +58,7 @@ export async function handleRequest(request, env) {
 
   let body;
   try { body = JSON.parse(rawBody); } catch { return json({ error: "Invalid JSON." }, 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid request body." }, 400);
   const googleSub = typeof body.google_sub === "string" ? body.google_sub : "";
   const productKey = body.product_key;
   if (!googleSub || googleSub.length > 255 || /\\s/.test(googleSub) || !ALLOWED_PRODUCTS.has(productKey)) {
@@ -66,20 +67,25 @@ export async function handleRequest(request, env) {
 
   // Reuse the existing owner-managed subscription ledger. This adapter is
   // strictly read-only and creates no duplicate entitlement/payment records.
-  const row = await env.DB.prepare(`
-    SELECT plan_tier, subscription_end
-    FROM managed_subscriptions
-    WHERE google_sub = ?
-      AND product_key = ?
-      AND payment_status = 'verified'
-      AND activation_status = 'provisioned'
-      AND subscription_start IS NOT NULL
-      AND subscription_end IS NOT NULL
-      AND date(subscription_start) <= date('now')
-      AND date(subscription_end) >= date('now')
-    ORDER BY date(subscription_end) DESC, created_at DESC
-    LIMIT 1
-  `).bind(googleSub, productKey).first();
+  let row;
+  try {
+    row = await env.DB.prepare(`
+      SELECT plan_tier, subscription_end
+      FROM managed_subscriptions
+      WHERE google_sub = ?
+        AND product_key = ?
+        AND payment_status = 'verified'
+        AND activation_status = 'provisioned'
+        AND subscription_start IS NOT NULL
+        AND subscription_end IS NOT NULL
+        AND date(subscription_start) <= date('now')
+        AND date(subscription_end) >= date('now')
+      ORDER BY date(subscription_end) DESC, created_at DESC
+      LIMIT 1
+    `).bind(googleSub, productKey).first();
+  } catch {
+    return json({ error: "Entitlement lookup unavailable; access is not granted." }, 503);
+  }
 
   if (!row) return json({ active: false, product_key: productKey, reason: "no_current_verified_provisioned_subscription" });
   return json({
