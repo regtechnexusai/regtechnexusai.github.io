@@ -131,3 +131,54 @@ Important scope boundary: this records an administrator's access decision and
 term. It is not yet an authentication/entitlement enforcement layer for
 calculator assets hosted on public GitHub Pages. Do not describe approval as
 technical protection of public static files.
+
+
+## Immutable customer identity binding — staging only
+
+Migration `0004_google_subject_entitlement_binding.sql` adds a nullable `google_sub` column to the existing `managed_subscriptions` table and a separate identity-link audit table. It does not create a second subscription or payment ledger.
+
+Before any positive staging entitlement test:
+
+1. Confirm the selected D1 is the existing `regtech-pro-subscription-admin-staging` database used by `regtech-entitlement-adapter-staging`. Do not apply this migration to production or the customer-auth D1.
+2. Review D1 migration history and table schema. If the migration is not already applied, apply `0004_google_subject_entitlement_binding.sql` once to that staging database. Do not rerun the `ALTER TABLE` statement after successful application.
+3. Have the customer sign in to the isolated customer-auth staging Worker. Obtain the customer's own `customer.google_sub` value from their authenticated `GET /api/me` response.
+4. The subscription owner must independently verify the customer identity and subscription ownership. Before linking, query the staging ledger to ensure that this Google subject is not already associated with a different customer email.
+5. Link only verified-payment subscription rows for the confirmed customer and record each affected row in `subscription_identity_link_audit`. Keep the subject exact and case-sensitive; never derive it from email or accept a client-submitted subject as proof.
+6. Verify the link by querying the affected rows and then test each product independently. The adapter uses `google_sub` only for identity matching and still requires verified payment, provisioned activation and an in-term subscription.
+7. Preserve the identity-link audit evidence. For an incorrect link, stop entitlement tests and have the owner correct the staging record with a documented reason.
+
+Example owner-operated staging SQL pattern (replace every placeholder only after the identity check; do not run against production):
+
+```sql
+-- Pre-check: this subject must not be linked to another customer's email.
+SELECT id, customer_email, product_key, google_sub
+FROM managed_subscriptions
+WHERE google_sub = '<VERIFIED_GOOGLE_SUB>';
+
+-- Link verified subscriptions belonging to the confirmed customer.
+UPDATE managed_subscriptions
+SET google_sub = '<VERIFIED_GOOGLE_SUB>',
+    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+WHERE lower(customer_email) = lower('<CONFIRMED_CUSTOMER_EMAIL>')
+  AND payment_status = 'verified';
+
+-- Record the owner action for every row linked above.
+INSERT INTO subscription_identity_link_audit
+  (id, subscription_id, google_sub, customer_email, actor_email, reason)
+SELECT lower(hex(randomblob(16))), id, google_sub, customer_email,
+       '<OWNER_EMAIL>', 'Verified customer identity linked to Google OIDC subject'
+FROM managed_subscriptions
+WHERE google_sub = '<VERIFIED_GOOGLE_SUB>'
+  AND lower(customer_email) = lower('<CONFIRMED_CUSTOMER_EMAIL>')
+  AND payment_status = 'verified';
+
+-- Post-check.
+SELECT id, customer_email, product_key, payment_status, activation_status,
+       google_sub, subscription_start, subscription_end
+FROM managed_subscriptions
+WHERE google_sub = '<VERIFIED_GOOGLE_SUB>';
+```
+
+Run the pre-check, update, audit insert and post-check as separate reviewed steps in the staging D1 console, preserving their results. Do not copy a subject from an unverified browser, infer it from an email address, or expose it in public logs. The current customer-auth API returns only the signed-in user's own subject.
+
+This is a controlled staging identity-link procedure, not an automated customer self-linking flow. Production use requires a separately reviewed owner workflow, production-specific migration and approval.
