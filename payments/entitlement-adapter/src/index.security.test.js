@@ -105,7 +105,8 @@ test("returns inactive when no eligible subscription row exists", async () => {
   });
   assert.deepEqual(db.calls[0].values, ["google-sub-123", "icms_pro"]);
   const sql = db.calls[0].sql;
-  assert.ok(sql.includes("google_sub = ?"));
+  assert.ok(sql.includes("customer_google_identity_links"));
+  assert.ok(sql.includes("identity_link.google_sub = ?"));
   assert.match(sql, /product_key = \?/);
   assert.match(sql, /payment_status = 'verified'/);
   assert.match(sql, /activation_status = 'provisioned'/);
