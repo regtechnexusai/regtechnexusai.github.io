@@ -28,7 +28,7 @@ The adapter test suite covers:
 | Matching eligible row | 200 with minimal active response |
 | Unapproved product | 400; no D1 query |
 
-The eligibility query must constrain the same row by exact immutable `google_sub`, exact product key, `payment_status='verified'`, `activation_status='provisioned'`, non-null subscription dates, start date not in the future, and end date not in the past.
+The eligibility query must resolve the exact immutable `google_sub` through the owner-controlled `customer_google_identity_links` mapping and then constrain one `managed_subscriptions` row by the mapped email, exact product key, `payment_status='verified'`, `activation_status='provisioned'`, non-null subscription dates, start date not in the future, and end date not in the past. The request cannot supply or override the mapped email.
 
 ## Required live staging D1 cases
 
@@ -47,7 +47,7 @@ For each product independently (`icms_pro`, `mdceo_pro`), test:
 9. Verified + provisioned for the other product: inactive for the requested product.
 10. Same Google subject with one qualifying row for one product must not activate the other product.
 
-The adapter code does not mutate the D1. The live cases require controlled staging rows in the existing subscription-admin D1. Before positive tests, an authorized owner must link the verified Google subject to the matching subscription row(s) using the reviewed staging-only identity-link procedure. Preserve the identity-link audit record. Do not use the public customer endpoint to create or verify payment records.
+The adapter code does not mutate the D1. The live cases require controlled staging rows in the existing subscription-admin D1. Before positive tests, an authorized owner must create the verified Google-subject-to-customer-email mapping in `customer_google_identity_links` and record the action in `subscription_identity_link_audit`. Preserve the identity-link audit record. Do not use the public customer endpoint to create or verify payment records.
 
 ## Customer-auth staging smoke test already observed
 
