@@ -28,6 +28,10 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
   await page.goto(productBase, { waitUntil: "domcontentloaded" });
+  const menuButton = page.locator("button.rt-shell-menu");
+  await menuButton.waitFor({ state: "visible" });
+  await menuButton.click();
+  await page.locator("nav.rt-shell-nav.is-open").waitFor({ state: "visible" });
   const root = page.locator("#customer-auth-control");
   const account = root.locator("details.customer-auth-account");
   const accountTrigger = account.locator("summary");
@@ -66,6 +70,10 @@ test("mobile signed-out header exposes the Log in control", async () => {
     status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: false })
   }));
   await page.goto(productBase, { waitUntil: "domcontentloaded" });
+  const menuButton = page.locator("button.rt-shell-menu");
+  await menuButton.waitFor({ state: "visible" });
+  await menuButton.click();
+  await page.locator("nav.rt-shell-nav.is-open").waitFor({ state: "visible" });
   const login = page.locator("#customer-auth-control [data-auth-login]");
   await login.waitFor({ state: "visible" });
   assert.equal((await login.innerText()).trim(), "Log in");
