@@ -63,19 +63,22 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
   await context.close();
 });
 
-test("mobile signed-out header exposes the Log in control", async () => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const page = await context.newPage();
-  await page.route("https://auth-staging.regtechnexusai.com/api/me", route => route.fulfill({
-    status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: false })
-  }));
-  await page.goto(productBase, { waitUntil: "domcontentloaded" });
-  const menuButton = page.locator("button.rt-shell-menu");
-  await menuButton.waitFor({ state: "visible" });
-  await menuButton.click();
-  await page.locator("nav.rt-shell-nav.is-open").waitFor({ state: "visible" });
-  const login = page.locator("#customer-auth-control [data-auth-login]");
-  await login.waitFor({ state: "visible" });
-  assert.equal((await login.innerText()).trim(), "Log in");
-  await context.close();
+test("mobile signed-out account control is inside the hamburger on all product pages", async () => {
+  const paths = ["/icms-2026/pro/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/fintech-intelligence-hub/"];
+  for (const path of paths) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    await page.route("https://auth-staging.regtechnexusai.com/api/me", route => route.fulfill({
+      status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: false })
+    }));
+    await page.goto(base.replace(/\\/$/, "") + path, { waitUntil: "domcontentloaded" });
+    const menuButton = page.locator("button.rt-shell-menu");
+    await menuButton.waitFor({ state: "visible" });
+    await menuButton.click();
+    await page.locator("nav.rt-shell-nav.is-open").waitFor({ state: "visible" });
+    const login = page.locator("nav.rt-shell-nav #customer-auth-control [data-auth-login]");
+    await login.waitFor({ state: "visible" });
+    assert.equal((await login.innerText()).trim(), "Log in", `Log in should appear in hamburger for ${path}`);
+    await context.close();
+  }
 });
