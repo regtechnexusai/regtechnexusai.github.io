@@ -70,17 +70,19 @@ export async function handleRequest(request, env) {
   let row;
   try {
     row = await env.DB.prepare(`
-      SELECT plan_tier, subscription_end
-      FROM managed_subscriptions
-      WHERE google_sub = ?
-        AND product_key = ?
-        AND payment_status = 'verified'
-        AND activation_status = 'provisioned'
-        AND subscription_start IS NOT NULL
-        AND subscription_end IS NOT NULL
-        AND date(subscription_start) <= date('now')
-        AND date(subscription_end) >= date('now')
-      ORDER BY date(subscription_end) DESC, created_at DESC
+      SELECT s.plan_tier, s.subscription_end
+      FROM managed_subscriptions AS s
+      INNER JOIN customer_google_identity_links AS identity_link
+        ON lower(s.customer_email) = lower(identity_link.customer_email)
+      WHERE identity_link.google_sub = ?
+        AND s.product_key = ?
+        AND s.payment_status = 'verified'
+        AND s.activation_status = 'provisioned'
+        AND s.subscription_start IS NOT NULL
+        AND s.subscription_end IS NOT NULL
+        AND date(s.subscription_start) <= date('now')
+        AND date(s.subscription_end) >= date('now')
+      ORDER BY date(s.subscription_end) DESC, s.created_at DESC
       LIMIT 1
     `).bind(googleSub, productKey).first();
   } catch {
