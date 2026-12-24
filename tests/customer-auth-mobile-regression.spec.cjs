@@ -71,7 +71,7 @@ test("mobile signed-out account control is inside the hamburger on all product p
     await page.route("https://auth-staging.regtechnexusai.com/api/me", route => route.fulfill({
       status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: false })
     }));
-    await page.goto(base.replace(/\\/$/, "") + path, { waitUntil: "domcontentloaded" });
+    await page.goto((base.endsWith("/") ? base.slice(0, -1) : base) + path, { waitUntil: "domcontentloaded" });
     const menuButton = page.locator("button.rt-shell-menu");
     await menuButton.waitFor({ state: "visible" });
     await menuButton.click();
