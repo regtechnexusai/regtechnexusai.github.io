@@ -111,6 +111,7 @@ test("authenticated entitlement lookup calls the internal adapter with session i
     csrf_hash: "unused",
     expires_at: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
     last_seen_at: now.toISOString(),
+    google_sub: "google-sub-verified-123",
     email: "verified.customer@example.com",
     display_name: "Verified Customer"
   };
@@ -145,7 +146,7 @@ test("authenticated entitlement lookup calls the internal adapter with session i
   });
   assert.equal(captured.method, "POST");
   const body = await captured.text();
-  assert.deepEqual(JSON.parse(body), { email: "verified.customer@example.com", product_key: "icms_pro" });
+  assert.deepEqual(JSON.parse(body), { google_sub: "google-sub-verified-123", product_key: "icms_pro" });
   const timestamp = captured.headers.get("x-rtn-timestamp");
   assert.equal(captured.headers.get("x-rtn-signature"), await signEntitlementRequest(secret, timestamp, body));
 });
@@ -158,7 +159,7 @@ test("authenticated entitlement lookup fails closed when adapter binding is abse
   const row = {
     session_id: "session-1", customer_id: "customer-1", csrf_hash: "unused",
     expires_at: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
-    last_seen_at: now.toISOString(), email: "verified.customer@example.com", display_name: null
+    last_seen_at: now.toISOString(), google_sub: "google-sub-verified-123", email: "verified.customer@example.com", display_name: null
   };
   const db = { prepare() { return { bind() { return this; }, async first() { return row; }, async run() { return {}; } }; } };
   const response = await handleRequest(
