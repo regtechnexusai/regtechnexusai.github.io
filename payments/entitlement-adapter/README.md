@@ -21,7 +21,7 @@ The adapter test suite exercises the following read-only decision boundary:
 | No row satisfying all subscription conditions | 200 with `active: false` |
 | Current, verified, provisioned, product-matched row | 200 with minimal active decision |
 
-The D1 lookup is read-only and uses the existing `managed_subscriptions` table in the subscription-admin STAGING database. It matches exact immutable `google_sub` plus product key, verified payment, provisioned activation, non-null start/end dates, and a subscription period covering the current UTC date. Email is not used as an authorization key. The adapter creates no payment or subscription records.
+The D1 lookup is read-only. It first resolves exact immutable `google_sub` through the owner-controlled `customer_google_identity_links` table, then joins the existing `managed_subscriptions` ledger by the mapped customer email. The same subscription row must match the exact product key, verified payment, provisioned activation, non-null start/end dates, and a subscription period covering the current UTC date. Client-supplied email is never accepted as the authorization key. The adapter creates no payment or subscription records.
 
 ### Live staging evidence and limits
 
