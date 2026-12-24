@@ -58,7 +58,7 @@ Do not reuse the owner OAuth callback or deploy this code to the production doma
 
 The existing admin Worker records payment verification and provisioning in `managed_subscriptions`. The `payments/entitlement-adapter` Worker is intended to reuse that table in the existing subscription-admin STAGING D1; it must not create a second payment, subscription, entitlement, identity or audit ledger.
 
-The customer-auth Worker sends a signed internal request using the immutable Google OIDC `sub` from its authenticated server-side session. Email is profile/contact data only and is never the entitlement authorization key. The adapter resolves the exact `google_sub` against the `google_sub` column in the existing subscription-admin staging `managed_subscriptions` ledger, then checks exact product key, verified payment, provisioned activation, and current subscription start/end dates. It returns only a minimal decision and must not write to the subscription ledger.
+The customer-auth Worker sends a signed internal request using the immutable Google OIDC `sub` from its authenticated server-side session. Email is profile/contact data only and is never the entitlement authorization key. The adapter resolves the exact `google_sub` against the owner-controlled `customer_google_identity_links` mapping table in the existing subscription-admin staging D1, then checks exact product key, verified payment, provisioned activation, and current subscription start/end dates. It returns only a minimal decision and must not write to the subscription ledger.
 
 The separate `pro_access_requests` table is a manual access-approval register. It is not payment evidence and must not grant paid entitlement.
 
