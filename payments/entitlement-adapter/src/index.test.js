@@ -127,7 +127,8 @@ test("returns inactive when no qualifying subscription row exists", async () => 
     product_key: "icms_pro",
     reason: "no_current_verified_provisioned_subscription"
   });
-  assert.ok(sqlSeen.includes("google_sub = ?"));
+  assert.ok(sqlSeen.includes("customer_google_identity_links"));
+  assert.ok(sqlSeen.includes("identity_link.google_sub = ?"));
   assert.match(sqlSeen, /product_key = \?/);
   assert.match(sqlSeen, /payment_status = 'verified'/);
   assert.match(sqlSeen, /activation_status = 'provisioned'/);
