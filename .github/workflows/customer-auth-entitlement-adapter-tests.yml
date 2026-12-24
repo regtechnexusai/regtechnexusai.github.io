@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - "feat/staging-entitlement-adapter-no-duplicate-ledger-20261217"
+      - "fix/customer-auth-staging-config-review-20261217"
     paths:
       - "payments/customer-auth/**"
       - "payments/entitlement-adapter/**"
