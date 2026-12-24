@@ -135,50 +135,52 @@ technical protection of public static files.
 
 ## Immutable customer identity binding — staging only
 
-Migration `0004_google_subject_entitlement_binding.sql` adds a nullable `google_sub` column to the existing `managed_subscriptions` table and a separate identity-link audit table. It does not create a second subscription or payment ledger.
+Migration `0004_google_subject_entitlement_binding.sql` creates an owner-controlled mapping table from the immutable Google OIDC `sub` to the customer email recorded in the existing `managed_subscriptions` ledger, plus a separate audit table. It does not alter subscription rows or create a second payment, subscription or entitlement ledger.
 
 Before any positive staging entitlement test:
 
 1. Confirm the selected D1 is the existing `regtech-pro-subscription-admin-staging` database used by `regtech-entitlement-adapter-staging`. Do not apply this migration to production or the customer-auth D1.
-2. Review D1 migration history and table schema. If the migration is not already applied, apply `0004_google_subject_entitlement_binding.sql` once to that staging database. Do not rerun the `ALTER TABLE` statement after successful application.
+2. Review D1 migration history. If migration 0004 is not applied, apply `0004_google_subject_entitlement_binding.sql` once to that staging database. The migration uses `CREATE TABLE IF NOT EXISTS` and can safely be inspected before execution.
 3. Have the customer sign in to the isolated customer-auth staging Worker. Obtain the customer's own `customer.google_sub` value from their authenticated `GET /api/me` response.
-4. The subscription owner must independently verify the customer identity and subscription ownership. Before linking, query the staging ledger to ensure that this Google subject is not already associated with a different customer email.
-5. Link only verified-payment subscription rows for the confirmed customer and record each affected row in `subscription_identity_link_audit`. Keep the subject exact and case-sensitive; never derive it from email or accept a client-submitted subject as proof.
-6. Verify the link by querying the affected rows and then test each product independently. The adapter uses `google_sub` only for identity matching and still requires verified payment, provisioned activation and an in-term subscription.
-7. Preserve the identity-link audit evidence. For an incorrect link, stop entitlement tests and have the owner correct the staging record with a documented reason.
+4. The subscription owner independently verifies customer identity and subscription ownership. Check that neither the Google subject nor the customer email is already mapped to a different counterpart.
+5. Create the identity mapping as the owner, recording the action in `subscription_identity_link_audit`. The subject is exact and case-sensitive; never derive it from email or accept a client-submitted subject as proof.
+6. Confirm the mapping and corresponding verified subscription rows. Test each product independently. The adapter resolves the Google subject through this owner-controlled mapping, then still requires exact product key, verified payment, provisioned activation and an in-term subscription.
+7. Preserve identity-link audit evidence. If a mapping conflict or incorrect link is found, stop entitlement tests and have the owner resolve it with a documented reason.
 
-Example owner-operated staging SQL pattern (replace every placeholder only after the identity check; do not run against production):
+Example owner-operated staging SQL pattern (replace placeholders only after identity verification; run only against the staging D1):
 
 ```sql
--- Pre-check: this subject must not be linked to another customer's email.
-SELECT id, customer_email, product_key, google_sub
-FROM managed_subscriptions
-WHERE google_sub = '<VERIFIED_GOOGLE_SUB>';
-
--- Link verified subscriptions belonging to the confirmed customer.
-UPDATE managed_subscriptions
-SET google_sub = '<VERIFIED_GOOGLE_SUB>',
-    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-WHERE lower(customer_email) = lower('<CONFIRMED_CUSTOMER_EMAIL>')
-  AND payment_status = 'verified';
-
--- Record the owner action for every row linked above.
-INSERT INTO subscription_identity_link_audit
-  (id, subscription_id, google_sub, customer_email, actor_email, reason)
-SELECT lower(hex(randomblob(16))), id, google_sub, customer_email,
-       '<OWNER_EMAIL>', 'Verified customer identity linked to Google OIDC subject'
-FROM managed_subscriptions
+-- Pre-check: either value already mapped means stop and review first.
+SELECT google_sub, customer_email, linked_by, reason
+FROM customer_google_identity_links
 WHERE google_sub = '<VERIFIED_GOOGLE_SUB>'
-  AND lower(customer_email) = lower('<CONFIRMED_CUSTOMER_EMAIL>')
-  AND payment_status = 'verified';
+   OR lower(customer_email) = lower('<CONFIRMED_CUSTOMER_EMAIL>');
+
+-- Confirm the subscription ledger contains the expected verified rows.
+SELECT id, customer_email, product_key, payment_status, activation_status
+FROM managed_subscriptions
+WHERE lower(customer_email) = lower('<CONFIRMED_CUSTOMER_EMAIL>');
+
+-- Insert only when the pre-check confirms there is no existing mapping.
+INSERT INTO customer_google_identity_links
+  (google_sub, customer_email, linked_by, reason)
+VALUES
+  ('<VERIFIED_GOOGLE_SUB>', '<CONFIRMED_CUSTOMER_EMAIL>',
+   '<OWNER_EMAIL>', 'Owner verified customer identity and subscription ownership');
+
+INSERT INTO subscription_identity_link_audit
+  (id, google_sub, customer_email, actor_email, action, reason)
+VALUES
+  (lower(hex(randomblob(16))), '<VERIFIED_GOOGLE_SUB>',
+   '<CONFIRMED_CUSTOMER_EMAIL>', '<OWNER_EMAIL>', 'linked',
+   'Owner verified customer identity and subscription ownership');
 
 -- Post-check.
-SELECT id, customer_email, product_key, payment_status, activation_status,
-       google_sub, subscription_start, subscription_end
-FROM managed_subscriptions
+SELECT google_sub, customer_email, linked_by, created_at
+FROM customer_google_identity_links
 WHERE google_sub = '<VERIFIED_GOOGLE_SUB>';
 ```
 
-Run the pre-check, update, audit insert and post-check as separate reviewed steps in the staging D1 console, preserving their results. Do not copy a subject from an unverified browser, infer it from an email address, or expose it in public logs. The current customer-auth API returns only the signed-in user's own subject.
+Run each statement as a separately reviewed staging operation and preserve its result. Do not insert a mapping when either side already maps to a different counterpart. Never copy a subject from an unverified browser, infer it from an email address, or expose it in public logs. The customer-auth API returns only the signed-in user's own subject.
 
 This is a controlled staging identity-link procedure, not an automated customer self-linking flow. Production use requires a separately reviewed owner workflow, production-specific migration and approval.
