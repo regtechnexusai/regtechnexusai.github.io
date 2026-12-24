@@ -135,7 +135,7 @@ technical protection of public static files.
 
 ## Immutable customer identity binding — staging only
 
-Migration `0004_google_subject_entitlement_binding.sql` creates an owner-controlled mapping table from the immutable Google OIDC `sub` to the customer email recorded in the existing `managed_subscriptions` ledger, plus a separate audit table. It does not alter subscription rows or create a second payment, subscription or entitlement ledger.
+Migration `0004_google_subject_entitlement_binding.sql` creates an owner-controlled mapping table from the immutable Google OIDC `sub` to the customer email recorded in the existing `managed_subscriptions` ledger, plus a separate audit table. Database triggers write an audit event atomically for link, update and unlink operations. It does not alter subscription rows or create a second payment, subscription or entitlement ledger.
 
 Before any positive staging entitlement test:
 
@@ -143,7 +143,7 @@ Before any positive staging entitlement test:
 2. Review D1 migration history. If migration 0004 is not applied, apply `0004_google_subject_entitlement_binding.sql` once to that staging database. The migration uses `CREATE TABLE IF NOT EXISTS` and can safely be inspected before execution.
 3. Have the customer sign in to the isolated customer-auth staging Worker. Obtain the customer's own `customer.google_sub` value from their authenticated `GET /api/me` response.
 4. The subscription owner independently verifies customer identity and subscription ownership. Check that neither the Google subject nor the customer email is already mapped to a different counterpart.
-5. Create the identity mapping as the owner, recording the action in `subscription_identity_link_audit`. The subject is exact and case-sensitive; never derive it from email or accept a client-submitted subject as proof.
+5. Create the identity mapping as the owner; database triggers record the action in `subscription_identity_link_audit` atomically. The subject is exact and case-sensitive; never derive it from email or accept a client-submitted subject as proof.
 6. Confirm the mapping and corresponding verified subscription rows. Test each product independently. The adapter resolves the Google subject through this owner-controlled mapping, then still requires exact product key, verified payment, provisioned activation and an in-term subscription.
 7. Preserve identity-link audit evidence. If a mapping conflict or incorrect link is found, stop entitlement tests and have the owner resolve it with a documented reason.
 
@@ -168,19 +168,12 @@ VALUES
   ('<VERIFIED_GOOGLE_SUB>', '<CONFIRMED_CUSTOMER_EMAIL>',
    '<OWNER_EMAIL>', 'Owner verified customer identity and subscription ownership');
 
-INSERT INTO subscription_identity_link_audit
-  (id, google_sub, customer_email, actor_email, action, reason)
-VALUES
-  (lower(hex(randomblob(16))), '<VERIFIED_GOOGLE_SUB>',
-   '<CONFIRMED_CUSTOMER_EMAIL>', '<OWNER_EMAIL>', 'linked',
-   'Owner verified customer identity and subscription ownership');
-
 -- Post-check.
 SELECT google_sub, customer_email, linked_by, created_at
 FROM customer_google_identity_links
 WHERE google_sub = '<VERIFIED_GOOGLE_SUB>';
 ```
 
-Run each statement as a separately reviewed staging operation and preserve its result. Do not insert a mapping when either side already maps to a different counterpart. Never copy a subject from an unverified browser, infer it from an email address, or expose it in public logs. The customer-auth API returns only the signed-in user's own subject.
+The mapping insert automatically creates the corresponding audit row through the migration trigger. Verify both the mapping and audit row after insertion; preserve the query results. Do not insert a mapping when either side already maps to a different counterpart. Never copy a subject from an unverified browser, infer it from an email address, or expose it in public logs. The customer-auth API returns only the signed-in user's own subject.
 
 This is a controlled staging identity-link procedure, not an automated customer self-linking flow. Production use requires a separately reviewed owner workflow, production-specific migration and approval.
