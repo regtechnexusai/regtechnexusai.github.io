@@ -81,12 +81,12 @@ test("rejects an oversized request before parsing", async () => {
   assert.equal(response.status, 413);
 });
 
-test("rejects malformed JSON and invalid email/product after valid signature", async () => {
+test("rejects malformed JSON and invalid Google subject/product after valid signature", async () => {
   const env = { DB: fakeDb(), ENTITLEMENT_ADAPTER_SECRET: SECRET };
   const malformedJson = await signedRequest(null, { body: "{" });
   assert.equal((await handleRequest(malformedJson, env)).status, 400);
 
-  const invalidEmail = await signedRequest({ email: "not-an-email", product_key: "icms_pro" });
+  const invalidEmail = await signedRequest({ google_sub: "", product_key: "icms_pro" });
   assert.equal((await handleRequest(invalidEmail, env)).status, 400);
 
   const invalidProduct = await signedRequest({ google_sub: "google-sub-123", product_key: "finance_pro" });
@@ -105,7 +105,7 @@ test("returns inactive when no eligible subscription row exists", async () => {
   });
   assert.deepEqual(db.calls[0].values, ["google-sub-123", "icms_pro"]);
   const sql = db.calls[0].sql;
-  assert.match(sql, /google_sub = \\?/);
+  assert.ok(sql.includes("google_sub = ?"));
   assert.match(sql, /product_key = \?/);
   assert.match(sql, /payment_status = 'verified'/);
   assert.match(sql, /activation_status = 'provisioned'/);
