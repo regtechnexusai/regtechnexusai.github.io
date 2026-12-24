@@ -30,8 +30,8 @@ function fakeDb(row, onQuery = () => {}) {
     prepare(sql) {
       onQuery(sql);
       return {
-        bind(email, product) {
-          assert.equal(email, "customer@example.com");
+        bind(googleSub, product) {
+          assert.equal(googleSub, "google-sub-123");
           assert.equal(product, "icms_pro");
           return this;
         },
@@ -47,10 +47,10 @@ test("rejects public and unknown routes", async () => {
 });
 
 test("fails closed when adapter secret or D1 binding is absent", async () => {
-  const request = await signedRequest({ email: "customer@example.com", product_key: "icms_pro" });
+  const request = await signedRequest({ google_sub: "google-sub-123", product_key: "icms_pro" });
   const noSecret = await handleRequest(request, { DB: {} });
   assert.equal(noSecret.status, 503);
-  const noDb = await handleRequest(await signedRequest({ email: "customer@example.com", product_key: "icms_pro" }), {
+  const noDb = await handleRequest(await signedRequest({ google_sub: "google-sub-123", product_key: "icms_pro" }), {
     ENTITLEMENT_ADAPTER_SECRET: SECRET
   });
   assert.equal(noDb.status, 503);
@@ -60,7 +60,7 @@ test("rejects unsigned entitlement lookup", async () => {
   const response = await handleRequest(new Request("https://adapter.test/internal/entitlements/check", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: "customer@example.com", product_key: "icms_pro" })
+    body: JSON.stringify({ google_sub: "google-sub-123", product_key: "icms_pro" })
   }), { DB: {}, ENTITLEMENT_ADAPTER_SECRET: SECRET });
   assert.equal(response.status, 401);
 });
@@ -69,7 +69,7 @@ test("rejects stale signed requests before querying D1", async () => {
   let queried = false;
   const stale = String(Math.floor(Date.now() / 1000) - 120);
   const response = await handleRequest(
-    await signedRequest({ email: "customer@example.com", product_key: "icms_pro" }, { timestamp: stale }),
+    await signedRequest({ google_sub: "google-sub-123", product_key: "icms_pro" }, { timestamp: stale }),
     { DB: fakeDb(null, () => { queried = true; }), ENTITLEMENT_ADAPTER_SECRET: SECRET }
   );
   assert.equal(response.status, 401);
@@ -78,11 +78,11 @@ test("rejects stale signed requests before querying D1", async () => {
 
 test("rejects a tampered request body/signature before querying D1", async () => {
   let queried = false;
-  const original = await signedRequest({ email: "customer@example.com", product_key: "icms_pro" });
+  const original = await signedRequest({ google_sub: "google-sub-123", product_key: "icms_pro" });
   const tampered = new Request(original.url, {
     method: "POST",
     headers: original.headers,
-    body: JSON.stringify({ email: "attacker@example.com", product_key: "icms_pro" })
+    body: JSON.stringify({ google_sub: "attacker-google-sub", product_key: "icms_pro" })
   });
   const response = await handleRequest(tampered, {
     DB: fakeDb(null, () => { queried = true; }),
@@ -95,14 +95,14 @@ test("rejects a tampered request body/signature before querying D1", async () =>
 test("rejects invalid product key after signature validation", async () => {
   let queried = false;
   const response = await handleRequest(
-    await signedRequest({ email: "customer@example.com", product_key: "finance_pro" }),
+    await signedRequest({ google_sub: "google-sub-123", product_key: "finance_pro" }),
     { DB: fakeDb(null, () => { queried = true; }), ENTITLEMENT_ADAPTER_SECRET: SECRET }
   );
   assert.equal(response.status, 400);
   assert.equal(queried, false);
 });
 
-test("rejects invalid email after signature validation", async () => {
+test("rejects missing Google subject after signature validation", async () => {
   let queried = false;
   const response = await handleRequest(
     await signedRequest({ email: "not-an-email", product_key: "icms_pro" }),
@@ -115,7 +115,7 @@ test("rejects invalid email after signature validation", async () => {
 test("returns inactive when no qualifying subscription row exists", async () => {
   let sqlSeen = "";
   const response = await handleRequest(
-    await signedRequest({ email: "customer@example.com", product_key: "icms_pro" }),
+    await signedRequest({ google_sub: "google-sub-123", product_key: "icms_pro" }),
     {
       DB: fakeDb(null, sql => { sqlSeen = sql; }),
       ENTITLEMENT_ADAPTER_SECRET: SECRET
@@ -137,7 +137,7 @@ test("returns inactive when no qualifying subscription row exists", async () => 
 
 test("returns only a current verified and provisioned product-matched subscription", async () => {
   const response = await handleRequest(
-    await signedRequest({ email: "customer@example.com", product_key: "icms_pro" }),
+    await signedRequest({ google_sub: "google-sub-123", product_key: "icms_pro" }),
     {
       DB: fakeDb({ plan_tier: "pro", subscription_end: "2027-06-17" }),
       ENTITLEMENT_ADAPTER_SECRET: SECRET
