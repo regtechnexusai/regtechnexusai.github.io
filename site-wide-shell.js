@@ -261,7 +261,10 @@
       control = make("div", { id: "customer-auth-control", class: "customer-auth-control", "aria-live": "polite", "aria-label": "Customer account" });
     }
     var menuButton = header.querySelector("button.rt-shell-menu, button.menu, button[aria-controls]");
-    if (menuButton) header.insertBefore(control, menuButton);
+    if (menuButton) {
+      header.insertBefore(control, menuButton);
+      menuButton.style.setProperty("margin-left", "0", "important");
+    }
     else header.appendChild(control);
     control.classList.add("rt-header-account-control");
     ["display","width","max-width","min-width","margin","padding","justify-content","align-items","flex","box-sizing","border-bottom"].forEach(function (name) {
