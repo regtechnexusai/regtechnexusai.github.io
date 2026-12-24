@@ -51,7 +51,7 @@ test("fails closed when adapter secret or D1 binding is absent", async () => {
 });
 
 test("rejects unsigned and tampered requests", async () => {
-  const payload = { email: "customer@example.com", product_key: "icms_pro" };
+  const payload = { google_sub: "google-sub-123", product_key: "icms_pro" };
   const unsigned = new Request(ENDPOINT, { method: "POST", body: JSON.stringify(payload) });
   assert.equal((await handleRequest(unsigned, { DB: fakeDb(), ENTITLEMENT_ADAPTER_SECRET: SECRET })).status, 401);
 
@@ -65,7 +65,7 @@ test("rejects unsigned and tampered requests", async () => {
 });
 
 test("rejects malformed, stale and future timestamps", async () => {
-  const payload = { email: "customer@example.com", product_key: "icms_pro" };
+  const payload = { google_sub: "google-sub-123", product_key: "icms_pro" };
   const old = await signedRequest(payload, { timestamp: String(Math.floor(Date.now() / 1000) - 61) });
   const future = await signedRequest(payload, { timestamp: String(Math.floor(Date.now() / 1000) + 61) });
   const malformed = await signedRequest(payload, { timestamp: "not-a-timestamp" });
@@ -89,13 +89,13 @@ test("rejects malformed JSON and invalid email/product after valid signature", a
   const invalidEmail = await signedRequest({ email: "not-an-email", product_key: "icms_pro" });
   assert.equal((await handleRequest(invalidEmail, env)).status, 400);
 
-  const invalidProduct = await signedRequest({ email: "customer@example.com", product_key: "finance_pro" });
+  const invalidProduct = await signedRequest({ google_sub: "google-sub-123", product_key: "finance_pro" });
   assert.equal((await handleRequest(invalidProduct, env)).status, 400);
 });
 
 test("returns inactive when no eligible subscription row exists", async () => {
   const db = fakeDb(null);
-  const request = await signedRequest({ email: "Customer@Example.com", product_key: "icms_pro" });
+  const request = await signedRequest({ google_sub: "google-sub-123", product_key: "icms_pro" });
   const response = await handleRequest(request, { DB: db, ENTITLEMENT_ADAPTER_SECRET: SECRET });
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
@@ -103,7 +103,7 @@ test("returns inactive when no eligible subscription row exists", async () => {
     product_key: "icms_pro",
     reason: "no_current_verified_provisioned_subscription"
   });
-  assert.deepEqual(db.calls[0].values, ["customer@example.com", "icms_pro"]);
+  assert.deepEqual(db.calls[0].values, ["google-sub-123", "icms_pro"]);
   const sql = db.calls[0].sql;
   assert.match(sql, /lower\(customer_email\) = \?/);
   assert.match(sql, /product_key = \?/);
@@ -115,18 +115,18 @@ test("returns inactive when no eligible subscription row exists", async () => {
 
 test("returns only minimal active entitlement fields for a matching product", async () => {
   const db = fakeDb({ plan_tier: "pro", subscription_end: "2027-06-17" });
-  const request = await signedRequest({ email: "customer@example.com", product_key: "mdceo_pro" });
+  const request = await signedRequest({ google_sub: "google-sub-123", product_key: "mdceo_pro" });
   const response = await handleRequest(request, { DB: db, ENTITLEMENT_ADAPTER_SECRET: SECRET });
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     active: true, product_key: "mdceo_pro", plan_tier: "pro", valid_until: "2027-06-17"
   });
-  assert.deepEqual(db.calls[0].values, ["customer@example.com", "mdceo_pro"]);
+  assert.deepEqual(db.calls[0].values, ["google-sub-123", "mdceo_pro"]);
 });
 
 test("does not query the database for an unapproved product", async () => {
   const db = fakeDb();
-  const request = await signedRequest({ email: "customer@example.com", product_key: "finance_pro" });
+  const request = await signedRequest({ google_sub: "google-sub-123", product_key: "finance_pro" });
   assert.equal((await handleRequest(request, { DB: db, ENTITLEMENT_ADAPTER_SECRET: SECRET })).status, 400);
   assert.equal(db.calls.length, 0);
 });
