@@ -61,7 +61,7 @@ export async function handleRequest(request, env) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid request body." }, 400);
   const googleSub = typeof body.google_sub === "string" ? body.google_sub : "";
   const productKey = body.product_key;
-  if (!googleSub || googleSub.length > 255 || /\\s/.test(googleSub) || !ALLOWED_PRODUCTS.has(productKey)) {
+  if (!googleSub || googleSub.length > 255 || /\s/.test(googleSub) || !ALLOWED_PRODUCTS.has(productKey)) {
     return json({ error: "Invalid entitlement lookup." }, 400);
   }
 
