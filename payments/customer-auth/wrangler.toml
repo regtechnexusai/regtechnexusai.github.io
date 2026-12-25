@@ -13,8 +13,8 @@ database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
 migrations_dir = "schema"
 
 [vars]
-CUSTOMER_AUTH_ORIGIN = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev"
-CUSTOMER_AUTH_CALLBACK_URL = "https://regtech-customer-auth-staging.regtechnexusai.workers.dev/auth/callback"
+CUSTOMER_AUTH_ORIGIN = "https://auth-staging.regtechnexusai.com"
+CUSTOMER_AUTH_CALLBACK_URL = "https://auth-staging.regtechnexusai.com/auth/callback"
 CUSTOMER_FRONTEND_ORIGIN = "https://regtechnexusai.com"
 CUSTOMER_AUTH_TEST_PAGE_ENABLED = "true"
 
