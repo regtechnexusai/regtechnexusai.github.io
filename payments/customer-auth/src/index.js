@@ -10,7 +10,8 @@ const RETURN_PATHS = new Set([
   "/md-ceo-performance-calculator/",
   "/md-ceo-performance-calculator/pro/",
   "/finance-operations/",
-  "/alfiq/"
+  "/alfiq/",
+  "/derivatives/calculators/commodity/"
 ]);
 
 function json(data, status = 200, extra = {}) {
