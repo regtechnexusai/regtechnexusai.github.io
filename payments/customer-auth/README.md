@@ -7,7 +7,8 @@ This service is separate from `payments/admin-worker`, which remains owner-only.
 ## Verified staging resources
 
 - Worker name: `regtech-customer-auth-staging`
-- Worker hostname shown in Cloudflare: `https://regtech-customer-auth-staging.regtechnexusai.workers.dev`
+- Worker hostname: `https://auth-staging.regtechnexusai.com` (configured staging custom hostname).
+- The `workers.dev` hostname is not the configured OAuth origin or callback.
 - Dedicated D1 name: `regtech-customer-auth-staging`
 - Dedicated D1 ID: `d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c`
 - The four customer-auth tables were reported created in that D1 during setup.
