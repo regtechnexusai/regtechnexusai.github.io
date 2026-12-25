@@ -135,12 +135,12 @@ technical protection of public static files.
 
 ## Immutable customer identity binding — staging only
 
-Migration `0004_google_subject_entitlement_binding.sql` creates an owner-controlled mapping table from the immutable Google OIDC `sub` to the customer email recorded in the existing `managed_subscriptions` ledger, plus a separate audit table. Database triggers write an audit event atomically for link, update and unlink operations. It does not alter subscription rows or create a second payment, subscription or entitlement ledger.
+Migration `0006_google_subject_entitlement_binding.sql` creates an owner-controlled mapping table from the immutable Google OIDC `sub` to the customer email recorded in the existing `managed_subscriptions` ledger, plus a separate audit table. Database triggers write an audit event atomically for link, update and unlink operations. It does not alter subscription rows or create a second payment, subscription or entitlement ledger.
 
 Before any positive staging entitlement test:
 
 1. Confirm the selected D1 is the existing `regtech-pro-subscription-admin-staging` database used by `regtech-entitlement-adapter-staging`. Do not apply this migration to production or the customer-auth D1.
-2. Review D1 migration history. If migration 0004 is not applied, apply `0004_google_subject_entitlement_binding.sql` once to that staging database. The migration uses `CREATE TABLE IF NOT EXISTS` and can safely be inspected before execution.
+2. Review D1 migration history. If migration 0006 is not applied, apply `0006_google_subject_entitlement_binding.sql` once to that staging database. The migration uses `CREATE TABLE IF NOT EXISTS` and can safely be inspected before execution.
 3. Have the customer sign in to the isolated customer-auth staging Worker. Obtain the customer's own `customer.google_sub` value from their authenticated `GET /api/me` response.
 4. The subscription owner independently verifies customer identity and subscription ownership. Check that neither the Google subject nor the customer email is already mapped to a different counterpart.
 5. Create the identity mapping as the owner; database triggers record the action in `subscription_identity_link_audit` atomically. The subject is exact and case-sensitive; never derive it from email or accept a client-submitted subject as proof.
