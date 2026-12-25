@@ -16,6 +16,11 @@ database_name = "regtech-customer-auth-staging"
 database_id = "d06b5ddd-91a9-4ff9-96d0-0dd0ac133a3c"
 migrations_dir = "schema"
 
+# Staging-only internal service binding to the separately deployed read-only adapter.
+[[services]]
+binding = "ENTITLEMENT_ADAPTER"
+service = "regtech-entitlement-adapter-staging"
+
 # Cloudflare Workers Builds Preview Base uses a separate, isolated customer-auth D1.
 # Keep this binding aligned with the Cloudflare Dashboard Preview Base binding.
 # Never point Preview at the staging or production database.
@@ -38,6 +43,5 @@ CUSTOMER_AUTH_ORIGIN = "https://auth-staging.regtechnexusai.com"
 CUSTOMER_AUTH_CALLBACK_URL = "https://auth-staging.regtechnexusai.com/auth/callback"
 CUSTOMER_FRONTEND_ORIGIN = "https://regtechnexusai.com"
 
-# The entitlement adapter Worker is not yet provisioned in Cloudflare.
-# Keep this binding absent until the adapter is deployed and its encrypted
-# ENTITLEMENT_ADAPTER_SECRET is configured. The API remains fail-closed (503).
+# ENTITLEMENT_ADAPTER_SECRET remains a dashboard-managed encrypted secret.
+# Configure the same secret value on both staging Workers; never commit it here.
