@@ -89,6 +89,9 @@ test("rejects malformed JSON and invalid Google subject/product after valid sign
   const invalidEmail = await signedRequest({ google_sub: "", product_key: "icms_pro" });
   assert.equal((await handleRequest(invalidEmail, env)).status, 400);
 
+  const whitespaceSubject = await signedRequest({ google_sub: "google sub", product_key: "icms_pro" });
+  assert.equal((await handleRequest(whitespaceSubject, env)).status, 400);
+
   const invalidProduct = await signedRequest({ google_sub: "google-sub-123", product_key: "finance_pro" });
   assert.equal((await handleRequest(invalidProduct, env)).status, 400);
 });
