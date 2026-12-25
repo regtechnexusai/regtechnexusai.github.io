@@ -36,22 +36,30 @@ https://subscription-admin-staging.regtechnexusai.com/auth/callback
 
 The Google OAuth project must request only openid email scopes. Do not enable unrelated Google APIs. The owner email and stable sub must be confirmed from a verified owner login before staging can be configured. Do not infer the owner's Google identity from a repository email or profile.
 
-## Cloudflare staging configuration
+## Cloudflare staging configuration and D1 isolation
 
-The committed `wrangler.toml` configures:
-- Worker name: `regtech-pro-subscription-admin`
+Use the dedicated `wrangler.staging.toml` file for staging deployments. It defines:
+- Worker name: `regtech-pro-subscription-admin-staging`
 - Entry point: `src/index.js`
 - Static assets directory: `./public`, binding: `ASSETS`
 - Worker-first handling for all paths: `run_worker_first = ["/*"]`
 - D1 binding: `DB`
-- D1 database: `regtech-pro-subscription-admin`
-- D1 database ID: `786bdb2b-9603-4f10-8bb0-80fa671f7e1b`
+- D1 database: `regtech-pro-subscription-admin-staging`
+- D1 database ID: `6280aed9-eaad-4454-b3e8-c6e4c5e79f4e`
 - D1 migration directory: `migrations`
-- workers.dev enabled for isolated staging verification; preview URLs disabled.
+- workers.dev enabled; preview URLs disabled.
+- No production D1 binding and no preview D1 override are present in this staging file.
+
+The existing `wrangler.toml` is NOT the staging configuration: its primary D1 binding points to database ID `786bdb2b-9603-4f10-8bb0-80fa671f7e1b`. Do not use it for a staging deployment. The staging configuration intentionally has a separate Worker name and exactly one D1 binding to the existing staging database.
+
+For local/CLI staging validation, run from `payments/admin-worker`:
+`npx wrangler deploy --config wrangler.staging.toml`
+
+This command is documented for the staging target only; it has NOT been run. Deployment still requires separate explicit owner approval and confirmation of Cloudflare environment variables/secrets. Do not deploy from a Workers Builds project until its build command explicitly selects `wrangler.staging.toml`.
 
 The Cloudflare Workers Builds root/path setting must point to the repository subdirectory `payments/admin-worker` (relative to the repository root). Do not connect this project to the main website root or the Finance Operations Toolkit project.
 
-Do not add OAuth secrets to this file or commit them. Configure the three non-secret variables and the encrypted GOOGLE_CLIENT_SECRET in the Worker environment. GOOGLE_OWNER_SUB remains pending until obtained from a verified owner Google sign-in.
+Do not add OAuth secrets to either Wrangler file or commit them. Configure the three non-secret variables and encrypted GOOGLE_CLIENT_SECRET in the staging Worker environment only. GOOGLE_OWNER_SUB remains pending until obtained from a verified owner Google sign-in.
 
 ## Database and migration tracking
 
