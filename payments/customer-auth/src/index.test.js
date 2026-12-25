@@ -31,6 +31,13 @@ test("health endpoint identifies staging mode without exposing configuration", a
     entitlement_enforcement: "not_configured"
   });
   assert.equal(response.headers.get("cache-control"), "no-store");
+
+  const configured = await handleRequest(new Request("https://customer-auth.example.test/health"), {
+    ENTITLEMENT_ADAPTER: { fetch() {} }, ENTITLEMENT_ADAPTER_SECRET: "test-secret"
+  });
+  assert.deepEqual(await configured.json(), {
+    status: "ok", service: "customer-auth", mode: "staging-only", entitlement_enforcement: "configured"
+  });
 });
 
 test("unknown route is not served when the database binding is absent", async () => {

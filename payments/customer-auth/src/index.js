@@ -284,7 +284,7 @@ async function logout(request, env, session) {
 async function routeRequest(request, env) {
   const url = new URL(request.url);
   if (request.method === "GET" && url.pathname === "/health") {
-    return json({ status: "ok", service: "customer-auth", mode: "staging-only", entitlement_enforcement: "not_configured" });
+    return json({ status: "ok", service: "customer-auth", mode: "staging-only", entitlement_enforcement: (env.ENTITLEMENT_ADAPTER && env.ENTITLEMENT_ADAPTER_SECRET) ? "configured" : "not_configured" });
   }
   if (!env.DB) return json({ error: "Customer authentication database is not bound." }, 503);
   if (request.method === "GET" && url.pathname === "/auth/login") return beginLogin(request, env);
