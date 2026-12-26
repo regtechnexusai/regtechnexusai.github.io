@@ -40,6 +40,19 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
   assert.ok(triggerBox && triggerBox.width > 0 && triggerBox.height > 0, "account control must have a mobile hit area");
   await accountTrigger.click();
   await root.getByText("Signed in as qa.customer@example.com").waitFor({ state: "visible" });
+  const panel = account.locator(".customer-auth-account-panel");
+  const panelLayout = await panel.evaluate(el => {
+    const css = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    const trigger = el.parentElement.querySelector("summary").getBoundingClientRect();
+    return { position: css.position, left: rect.left, right: rect.right, top: rect.top,
+      bottom: rect.bottom, triggerBottom: trigger.bottom, viewportWidth: innerWidth };
+  });
+  assert.equal(panelLayout.position, "absolute", "account panel must not participate in header flex layout");
+  assert.ok(panelLayout.left >= 0 && panelLayout.right <= panelLayout.viewportWidth,
+    "account panel must remain within the mobile viewport");
+  assert.ok(panelLayout.top >= panelLayout.triggerBottom,
+    "account panel must open below its trigger without covering the header row");
   await signOut.waitFor({ state: "visible" });
   const signOutStyle = await signOut.evaluate(el => {
     const css = getComputedStyle(el);
@@ -62,7 +75,7 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
 });
 
 test("mobile signed-out account control is in the header beside the hamburger on all four product pages", async () => {
-  const paths = ["/icms-2026/pro/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/alfiq/"];
+  const paths = ["/", "/icms-2026/pro/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/alfiq/"];
   for (const path of paths) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
