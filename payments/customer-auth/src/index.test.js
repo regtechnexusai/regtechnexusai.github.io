@@ -215,6 +215,50 @@ test("authenticated entitlement lookup fails closed when adapter binding is abse
 });
 
 
+test("authenticated entitlement lookup fails closed on adapter transport and response failures", async () => {
+  const token = "session-token-for-adapter-failure-test";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const tokenHash = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
+  const now = new Date();
+  const row = {
+    session_id: "session-adapter-failure",
+    customer_id: "customer-adapter-failure",
+    csrf_hash: "unused",
+    expires_at: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
+    last_seen_at: now.toISOString(),
+    email: "verified.customer@example.com",
+    display_name: null
+  };
+  const db = {
+    prepare() {
+      return {
+        bind(value) { this.value = value; return this; },
+        async first() { assert.equal(this.value, tokenHash); return row; },
+        async run() { return {}; }
+      };
+    }
+  };
+  const adapters = [
+    { async fetch() { throw new Error("service binding unavailable"); } },
+    { async fetch() { return new Response("not-json", { status: 200 }); } },
+    { async fetch() { return Response.json({ active: "true", product_key: "icms_pro", plan_tier: "pro", valid_until: "2027-06-17" }); } },
+    { async fetch() { return Response.json({ active: true, product_key: "mdceo_pro", plan_tier: "pro", valid_until: "2027-06-17" }); } },
+    { async fetch() { return Response.json({ active: true, product_key: "icms_pro", plan_tier: "unknown", valid_until: "2027-06-17" }); } },
+    { async fetch() { return Response.json({ active: true, product_key: "icms_pro", plan_tier: "pro", valid_until: "2027-02-31" }); } }
+  ];
+  for (const adapter of adapters) {
+    const response = await handleRequest(
+      new Request("https://customer-auth.example.test/api/entitlements?product_key=icms_pro", {
+        headers: { cookie: "__Host-rtn_customer=" + token }
+      }),
+      { DB: db, ENTITLEMENT_ADAPTER: adapter, ENTITLEMENT_ADAPTER_SECRET: "test-adapter-secret" }
+    );
+    assert.equal(response.status, 503);
+    const body = await response.json();
+    assert.match(body.error, /access is not granted/);
+  }
+});
+
 test("CORS preflight permits only the configured frontend and approved headers", async () => {
   const env = { CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com" };
   const allowed = await handleRequest(new Request("https://customer-auth.example.test/api/me", {
