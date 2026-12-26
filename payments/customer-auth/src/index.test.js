@@ -394,12 +394,13 @@ test("CORS preflight permits only the configured frontend and approved headers",
   const env = { CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com" };
   const allowed = await handleRequest(new Request("https://customer-auth.example.test/api/me", {
     method: "OPTIONS",
-    headers: { Origin: "https://regtechnexusai.com", "Access-Control-Request-Method": "POST",
+    headers: { Origin: "https://regtechnexusai.com", "Access-Control-Request-Method": "PUT",
       "Access-Control-Request-Headers": "content-type,x-csrf-token" }
   }), env);
   assert.equal(allowed.status, 204);
   assert.equal(allowed.headers.get("access-control-allow-origin"), "https://regtechnexusai.com");
   assert.equal(allowed.headers.get("access-control-allow-credentials"), "true");
+  assert.match(allowed.headers.get("access-control-allow-methods"), /PUT/);
   const denied = await handleRequest(new Request("https://customer-auth.example.test/api/me", {
     method: "OPTIONS", headers: { Origin: "https://evil.example", "Access-Control-Request-Method": "GET" }
   }), env);
