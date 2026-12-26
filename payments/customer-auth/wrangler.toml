@@ -45,3 +45,13 @@ CUSTOMER_FRONTEND_ORIGIN = "https://regtechnexusai.com"
 
 # ENTITLEMENT_ADAPTER_SECRET remains a dashboard-managed encrypted secret.
 # Configure the same secret value on both staging Workers; never commit it here.
+
+# ICMS Pro workspace staging binding is intentionally not populated with a
+# placeholder database ID. Create dedicated staging and Preview D1 databases,
+# then add matching [[d1_databases]] / [[previews.d1_databases]] entries:
+#   binding = "ICMS_WORKSPACE_DB"
+#   database_name = "regtech-icms-pro-workspace-staging" (Preview uses its own DB)
+#   database_id = "<actual Cloudflare D1 database ID>"
+#   migrations_dir = "workspace-schema"
+# Never point this binding at the Customer Auth D1 or Subscription Admin D1.
+# See ICMS_WORKSPACE_STAGING.md. Review Wrangler remote/local diff before deploy.
