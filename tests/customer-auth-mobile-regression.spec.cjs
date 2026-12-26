@@ -33,9 +33,13 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
   const root = page.locator("#customer-auth-control");
   const account = root.locator("details.customer-auth-account");
   const accountTrigger = account.locator("summary");
+  const panel = account.locator(".customer-auth-account-panel");
   const signOut = root.locator("button[data-auth-logout]");
   await accountTrigger.waitFor({ state: "visible" });
   assert.equal((await accountTrigger.innerText()).trim(), "My Account");
+  // Match the required mobile behaviour: the account details must stay hidden
+  // until the user taps My Account, so email/sign-out never overlap the logo.
+  assert.equal(await panel.isVisible(), false, "account panel must be hidden while My Account is closed");
   const triggerBox = await accountTrigger.boundingBox();
   assert.ok(triggerBox && triggerBox.width > 0 && triggerBox.height > 0, "account control must have a mobile hit area");
   await accountTrigger.click();
