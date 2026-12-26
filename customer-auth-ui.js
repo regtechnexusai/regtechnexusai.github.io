@@ -36,7 +36,7 @@
       #customer-auth-control .customer-auth-account-panel button.customer-auth-button[data-auth-logout] {
         display:flex!important; visibility:visible!important; opacity:1!important;
         align-items:center!important; justify-content:center!important;
-        width:100%!important; min-height:40px!important; box-sizing:border-box!important;
+        width:100%!important; height:44px!important; min-height:44px!important; max-height:44px!important; flex:0 0 44px!important; box-sizing:border-box!important;
         margin:0!important; padding:10px 14px!important;
         border:1px solid #b9d5e8!important; border-radius:9px!important;
         background:#f4faff!important; color:#075b9b!important;
