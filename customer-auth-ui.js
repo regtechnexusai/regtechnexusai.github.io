@@ -26,8 +26,12 @@
         display:block; margin:0 0 10px; overflow-wrap:anywhere;
         color:#526779; font-size:12px; line-height:1.4;
       }
+      /* A closed <details> menu must not leak its contents into the header row. */
       #customer-auth-control .customer-auth-account-panel {
-        display:flex!important; flex-direction:column!important; align-items:stretch!important; gap:8px!important;
+        display:none!important; flex-direction:column!important; align-items:stretch!important; gap:8px!important;
+      }
+      #customer-auth-control .customer-auth-account[open] > .customer-auth-account-panel {
+        display:flex!important;
       }
       #customer-auth-control .customer-auth-account-panel button.customer-auth-button[data-auth-logout] {
         display:flex!important; visibility:visible!important; opacity:1!important;
