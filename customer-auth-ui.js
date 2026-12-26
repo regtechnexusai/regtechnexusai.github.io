@@ -52,9 +52,51 @@
       #customer-auth-control .customer-auth-account-panel button.customer-auth-button[data-auth-logout]:disabled {
         opacity:.7!important; cursor:wait!important;
       }
-      @media(max-width:520px) {
-        #customer-auth-control { max-width:160px!important; }
-        #customer-auth-control .customer-auth-account > summary { min-height:34px!important; padding:7px 9px!important; font-size:11px!important; }
+      @media(max-width:650px) {
+        /* Keep the mobile header in one readable row; the account panel drops below it. */
+        body > header.rt-shell-header {
+          display:flex!important; flex-wrap:nowrap!important; align-items:center!important;
+          justify-content:space-between!important; gap:8px!important;
+          min-height:68px!important; height:auto!important; overflow:visible!important;
+        }
+        body > header.rt-shell-header > .brand,
+        body > header.rt-shell-header > a.brand {
+          display:flex!important; flex:1 1 auto!important; min-width:0!important;
+          max-width:none!important; margin:0!important;
+        }
+        body > header.rt-shell-header > .brand img,
+        body > header.rt-shell-header > a.brand img {
+          width:auto!important; max-width:min(154px,38vw)!important;
+          max-height:48px!important; height:auto!important;
+        }
+        #customer-auth-control {
+          flex:0 0 auto!important; width:auto!important; max-width:none!important;
+          min-width:0!important; margin:0 2px 0 auto!important; position:relative!important;
+        }
+        #customer-auth-control .customer-auth-button {
+          min-height:40px!important; padding:9px 10px!important; font-size:12px!important;
+        }
+        #customer-auth-control .customer-auth-account > summary {
+          min-height:40px!important; padding:9px 10px!important; font-size:12px!important;
+        }
+        body > header.rt-shell-header > button.rt-shell-menu,
+        body > header.rt-shell-header > button.menu {
+          display:inline-flex!important; flex:0 0 42px!important;
+          width:42px!important; min-width:42px!important; min-height:42px!important;
+          margin:0!important; align-items:center!important; justify-content:center!important;
+        }
+        #customer-auth-control .customer-auth-account-panel {
+          position:absolute!important; top:calc(100% + 10px)!important;
+          right:0!important; left:auto!important; width:min(280px,calc(100vw - 24px))!important;
+          min-width:0!important; max-width:calc(100vw - 24px)!important;
+          z-index:2147483000!important; white-space:normal!important;
+        }
+        #customer-auth-control .customer-auth-account:not([open]) > .customer-auth-account-panel {
+          display:none!important; visibility:hidden!important;
+        }
+        #customer-auth-control .customer-auth-account[open] > .customer-auth-account-panel {
+          display:flex!important; visibility:visible!important;
+        }
       }
     `;
     document.head.appendChild(style);

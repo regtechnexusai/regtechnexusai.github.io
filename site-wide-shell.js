@@ -298,7 +298,7 @@
     });
     if (!document.querySelector('script[data-rt-customer-auth-ui]')) {
       var authScript = document.createElement("script");
-      authScript.src = "/customer-auth-ui.js?v=20261225-commodity-return-path1";
+      authScript.src = "/customer-auth-ui.js?v=20261226-mobile-dropdown2";
       authScript.defer = true;
       authScript.setAttribute("data-rt-customer-auth-ui", "true");
       document.body.appendChild(authScript);
