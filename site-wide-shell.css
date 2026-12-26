@@ -1289,3 +1289,82 @@ body:not(.homepage-redesign) header.rt-shell-header > a.product-login-cta:focus-
     font-size:12px!important;
   }
 }
+
+
+/* Customer account header: enforce a real flex row on narrow screens.
+   The account popover remains anchored to its control and must not join the
+   header's normal text flow (which caused the mobile overlap regression). */
+body:not(.homepage-redesign) > header.rt-shell-header {
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:clamp(6px,2vw,16px)!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+body:not(.homepage-redesign) > header.rt-shell-header > a.brand,
+body:not(.homepage-redesign) > header.rt-shell-header > a.rt-shell-brand {
+  display:flex!important;
+  align-items:center!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+}
+body:not(.homepage-redesign) > header.rt-shell-header > #customer-auth-control {
+  position:relative!important;
+  display:flex!important;
+  flex:0 1 auto!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0 0 0 auto!important;
+}
+body:not(.homepage-redesign) > header.rt-shell-header #customer-auth-control .customer-auth-account-panel {
+  position:absolute!important;
+  top:calc(100% + 8px)!important;
+  right:0!important;
+  left:auto!important;
+  z-index:2100!important;
+  width:max-content!important;
+  min-width:min(220px,calc(100vw - 32px))!important;
+  max-width:calc(100vw - 32px)!important;
+  box-sizing:border-box!important;
+}
+body:not(.homepage-redesign) > header.rt-shell-header > button.rt-shell-menu {
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  margin:0!important;
+}
+@media(max-width:650px) {
+  body:not(.homepage-redesign) > header.rt-shell-header {
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    padding:8px 12px!important;
+    min-height:68px!important;
+  }
+  body:not(.homepage-redesign) > header.rt-shell-header > a.brand img,
+  body:not(.homepage-redesign) > header.rt-shell-header > a.rt-shell-brand img {
+    width:auto!important;
+    max-width:min(154px,40vw)!important;
+    max-height:48px!important;
+  }
+  body:not(.homepage-redesign) > header.rt-shell-header > #customer-auth-control {
+    margin-left:auto!important;
+    max-width:none!important;
+  }
+  body:not(.homepage-redesign) > header.rt-shell-header #customer-auth-control .customer-auth-button {
+    min-height:38px!important;
+    padding:8px 10px!important;
+    font-size:12px!important;
+  }
+  body:not(.homepage-redesign) > header.rt-shell-header > button.rt-shell-menu {
+    min-width:42px!important;
+    min-height:42px!important;
+    padding:8px!important;
+  }
+}
