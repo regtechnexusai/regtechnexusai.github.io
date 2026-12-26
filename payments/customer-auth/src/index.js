@@ -319,7 +319,7 @@ async function routeRequest(request, env) {
     const body = JSON.stringify({ email: session.email, product_key: product });
     const timestamp = String(Math.floor(Date.now() / 1000));
     const signature = await signEntitlementRequest(env.ENTITLEMENT_ADAPTER_SECRET, timestamp, body);
-    const adapterResponse = await env.ENTITLEMENT_ADAPTER.fetch(new Request(
+    const adapterRequest = new Request(
       "https://entitlement-adapter.internal/internal/entitlements/check",
       {
         method: "POST",
@@ -330,19 +330,42 @@ async function routeRequest(request, env) {
         },
         body
       }
-    ));
+    );
+    let adapterResponse;
+    try {
+      adapterResponse = await env.ENTITLEMENT_ADAPTER.fetch(adapterRequest);
+    } catch {
+      return json({ error: "Entitlement verification is temporarily unavailable; access is not granted." }, 503);
+    }
     if (!adapterResponse.ok) {
       return json({ error: "Entitlement verification is temporarily unavailable; access is not granted." }, 503);
     }
-    const entitlement = await adapterResponse.json();
-    if (entitlement.active !== true || entitlement.product_key !== product) {
+    let entitlement;
+    try {
+      entitlement = await adapterResponse.json();
+    } catch {
+      return json({ error: "Entitlement verification response is invalid; access is not granted." }, 503);
+    }
+    if (!entitlement || typeof entitlement !== "object" || Array.isArray(entitlement) ||
+        typeof entitlement.active !== "boolean" || entitlement.product_key !== product) {
+      return json({ error: "Entitlement verification response is invalid; access is not granted." }, 503);
+    }
+    if (entitlement.active !== true) {
       return json({ active: false, product_key: product });
+    }
+    const validUntil = entitlement.valid_until;
+    const validUntilDate = typeof validUntil === "string"
+      ? new Date(validUntil + "T00:00:00Z") : null;
+    if (!["pro", "enterprise"].includes(entitlement.plan_tier) ||
+        !validUntilDate || !Number.isFinite(validUntilDate.getTime()) ||
+        validUntilDate.toISOString().slice(0, 10) !== validUntil) {
+      return json({ error: "Entitlement verification response is invalid; access is not granted." }, 503);
     }
     return json({
       active: true,
       product_key: product,
       plan_tier: entitlement.plan_tier,
-      valid_until: entitlement.valid_until
+      valid_until: validUntil
     });
   }
   return json({ error: "Not found." }, 404);
