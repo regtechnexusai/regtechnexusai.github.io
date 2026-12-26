@@ -361,7 +361,10 @@ async function readJsonBody(request) {
 async function handleIcmsWorkspace(request, env, url) {
   const match = url.pathname.match(/^\/api\/icms\/workspace\/obligations(?:\/([^/]+))?$/);
   if (!match) return json({ error: "Not found." }, 404);
-  const id = match[1] ? decodeURIComponent(match[1]) : "";
+  let id = "";
+  try { id = match[1] ? decodeURIComponent(match[1]) : ""; } catch {
+    return json({ error: "Invalid record identifier." }, 400);
+  }
   if (id && !/^[A-Za-z0-9_-]{1,80}$/.test(id)) return json({ error: "Invalid record identifier." }, 400);
   if (!["GET", "PUT", "DELETE"].includes(request.method)) return json({ error: "Method not allowed." }, 405);
   if (request.method === "GET" && id) return json({ error: "Not found." }, 404);
