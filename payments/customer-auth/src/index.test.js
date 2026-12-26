@@ -259,16 +259,148 @@ test("authenticated entitlement lookup fails closed on adapter transport and res
   }
 });
 
+
+async function workspaceTestEnv({ active = true, workspaceResults = [], changes = 1 } = {}) {
+  const token = "icms-workspace-session-token";
+  const csrfToken = "icms-workspace-csrf-token";
+  const hash = async value => {
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+    return [...new Uint8Array(bytes)].map(value => value.toString(16).padStart(2, "0")).join("");
+  };
+  const session = {
+    session_id: "session-workspace-test",
+    customer_id: "customer-workspace-test",
+    csrf_hash: await hash(csrfToken),
+    expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    last_seen_at: new Date().toISOString(),
+    email: "verified.workspace@example.com",
+    display_name: "Workspace Customer"
+  };
+  const authDb = {
+    prepare(sql) {
+      return {
+        bind(value) { this.value = value; return this; },
+        async first() { return sql.includes("customer_sessions") && this.value === await hash(token) ? session : null; },
+        async run() { return { success: true }; }
+      };
+    }
+  };
+  const queries = [];
+  const workspaceDb = {
+    prepare(sql) {
+      return {
+        bind(...values) { this.values = values; queries.push({ sql, values }); return this; },
+        async all() { return { results: workspaceResults }; },
+        async run() { return { meta: { changes } }; }
+      };
+    }
+  };
+  const adapter = {
+    async fetch() {
+      return Response.json(active
+        ? { active: true, product_key: "icms_pro", plan_tier: "pro", valid_until: "2027-06-17" }
+        : { active: false, product_key: "icms_pro", reason: "inactive" });
+    }
+  };
+  return {
+    token, csrfToken, session, queries,
+    env: { DB: authDb, ENTITLEMENT_ADAPTER: adapter, ENTITLEMENT_ADAPTER_SECRET: "workspace-test-secret",
+      ICMS_WORKSPACE_DB: workspaceDb, CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com" }
+  };
+}
+
+test("ICMS workspace API denies unauthenticated access before entitlement or workspace lookup", async () => {
+  let workspaceTouched = false;
+  const env = {
+    DB: { prepare() { return { bind() { return this; }, async first() { return null; } }; } },
+    ENTITLEMENT_ADAPTER: { async fetch() { throw new Error("must not be called"); } },
+    ICMS_WORKSPACE_DB: { prepare() { workspaceTouched = true; throw new Error("must not be called"); } }
+  };
+  const response = await handleRequest(new Request("https://customer-auth.example.test/api/icms/workspace/obligations"), env);
+  assert.equal(response.status, 401);
+  assert.equal(workspaceTouched, false);
+});
+
+test("ICMS workspace API denies inactive subscriptions before reading workspace data", async () => {
+  const setup = await workspaceTestEnv({ active: false });
+  let workspaceTouched = false;
+  setup.env.ICMS_WORKSPACE_DB = { prepare() { workspaceTouched = true; throw new Error("must not be called"); } };
+  const response = await handleRequest(new Request("https://customer-auth.example.test/api/icms/workspace/obligations", {
+    headers: { cookie: "__Host-rtn_customer=" + setup.token }
+  }), setup.env);
+  assert.equal(response.status, 403);
+  assert.equal(workspaceTouched, false);
+});
+
+test("ICMS workspace GET scopes records to the authenticated customer and requires an active entitlement", async () => {
+  const record = { id: "icms-001", ref: "Circular", title: "Test obligation", status: "Open" };
+  const setup = await workspaceTestEnv({ workspaceResults: [record] });
+  const response = await handleRequest(new Request("https://customer-auth.example.test/api/icms/workspace/obligations", {
+    headers: { cookie: "__Host-rtn_customer=" + setup.token, Origin: "https://regtechnexusai.com" }
+  }), setup.env);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { records: [record], count: 1 });
+  assert.match(setup.queries[0].sql, /WHERE customer_id=\?/);
+  assert.deepEqual(setup.queries[0].values, ["customer-workspace-test"]);
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://regtechnexusai.com");
+});
+
+test("ICMS workspace PUT requires session-bound CSRF and validates record fields", async () => {
+  const setup = await workspaceTestEnv();
+  const url = "https://customer-auth.example.test/api/icms/workspace/obligations/icms-001";
+  const record = { ref: "BRPD-2", title: "Control review", authority: "Bangladesh Bank", issued: "2026-07-21",
+    due: "2027-01-31", owner: "Compliance", status: "In progress", priority: "High", evidence: "Evidence ref", notes: "Review" };
+  const cookie = "__Host-rtn_customer=" + setup.token + "; __Host-rtn_customer_csrf=" + setup.csrfToken;
+  const denied = await handleRequest(new Request(url, {
+    method: "PUT", headers: { cookie, Origin: "https://regtechnexusai.com", "content-type": "application/json",
+      "x-csrf-token": "wrong-token" }, body: JSON.stringify(record)
+  }), setup.env);
+  assert.equal(denied.status, 403);
+  assert.equal(setup.queries.length, 0);
+
+  const saved = await handleRequest(new Request(url, {
+    method: "PUT", headers: { cookie, Origin: "https://regtechnexusai.com", "content-type": "application/json",
+      "x-csrf-token": setup.csrfToken }, body: JSON.stringify(record)
+  }), setup.env);
+  assert.equal(saved.status, 200);
+  assert.deepEqual(await saved.json(), { saved: true, id: "icms-001" });
+  assert.match(setup.queries[0].sql, /INSERT INTO icms_workspace_obligations/);
+  assert.deepEqual(setup.queries[0].values.slice(0, 2), ["customer-workspace-test", "icms-001"]);
+  assert.match(setup.queries[1].sql, /INSERT INTO icms_workspace_audit/);
+});
+
+test("ICMS workspace API rejects invalid status and malformed dates", async () => {
+  const setup = await workspaceTestEnv();
+  const invalid = { ref: "Circular", title: "Test", status: "Approved", priority: "High", due: "2027-02-31" };
+  const response = await handleRequest(new Request("https://customer-auth.example.test/api/icms/workspace/obligations/test-1", {
+    method: "PUT", headers: { cookie: "__Host-rtn_customer=" + setup.token + "; __Host-rtn_customer_csrf=" + setup.csrfToken,
+      Origin: "https://regtechnexusai.com", "content-type": "application/json", "x-csrf-token": setup.csrfToken },
+    body: JSON.stringify(invalid)
+  }), setup.env);
+  assert.equal(response.status, 400);
+  assert.equal(setup.queries.length, 0);
+});
+
+test("ICMS workspace API fails closed when the dedicated D1 binding is missing", async () => {
+  const setup = await workspaceTestEnv();
+  delete setup.env.ICMS_WORKSPACE_DB;
+  const response = await handleRequest(new Request("https://customer-auth.example.test/api/icms/workspace/obligations", {
+    headers: { cookie: "__Host-rtn_customer=" + setup.token }
+  }), setup.env);
+  assert.equal(response.status, 503);
+});
+
 test("CORS preflight permits only the configured frontend and approved headers", async () => {
   const env = { CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com" };
   const allowed = await handleRequest(new Request("https://customer-auth.example.test/api/me", {
     method: "OPTIONS",
-    headers: { Origin: "https://regtechnexusai.com", "Access-Control-Request-Method": "POST",
+    headers: { Origin: "https://regtechnexusai.com", "Access-Control-Request-Method": "PUT",
       "Access-Control-Request-Headers": "content-type,x-csrf-token" }
   }), env);
   assert.equal(allowed.status, 204);
   assert.equal(allowed.headers.get("access-control-allow-origin"), "https://regtechnexusai.com");
   assert.equal(allowed.headers.get("access-control-allow-credentials"), "true");
+  assert.match(allowed.headers.get("access-control-allow-methods"), /PUT/);
   const denied = await handleRequest(new Request("https://customer-auth.example.test/api/me", {
     method: "OPTIONS", headers: { Origin: "https://evil.example", "Access-Control-Request-Method": "GET" }
   }), env);

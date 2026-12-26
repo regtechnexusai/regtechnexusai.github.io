@@ -22,6 +22,10 @@ Suggested public API origin: a dedicated payments subdomain (for example, paymen
 
 The two product pages will call the same API. Existing calculator logic, scores, weights, formulas, assessment data, and ICMS controls must remain unchanged. Pro-only features must be gated by a server-verified entitlement; hiding a button in browser JavaScript is not access control.
 
+### ICMS Pro workspace boundary (staging implementation)
+
+The ICMS Obligation Register workspace is implemented as an authenticated route on the existing Customer Auth Worker, with a separate dedicated D1 database binding named `ICMS_WORKSPACE_DB`. The workspace database stores customer-owned records and append-only metadata audit events; it is not the Customer Auth database and is not the Subscription Admin ledger. Every read/write/delete rechecks the `icms_pro` entitlement and scopes SQL by the authenticated server-side customer ID. The initial scope is individual customer ownership only; institution-wide sharing and multi-user roles require a separately approved membership model. See [ICMS workspace staging runbook](customer-auth/ICMS_WORKSPACE_STAGING.md).
+
 ## Payment flows
 
 ### Paddle
