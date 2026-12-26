@@ -331,7 +331,7 @@ const ICMS_STATUSES = new Set(["Open", "In progress", "Evidence pending", "Under
 const ICMS_PRIORITIES = new Set(["Low", "Medium", "High"]);
 function validIsoDate(value) {
   if (value === "") return true;
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + "T00:00:00Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
@@ -359,7 +359,7 @@ async function readJsonBody(request) {
   try { return JSON.parse(raw); } catch { return null; }
 }
 async function handleIcmsWorkspace(request, env, url) {
-  const match = url.pathname.match(/^\\/api\\/icms\\/workspace\\/obligations(?:\\/([^/]+))?$/);
+  const match = url.pathname.match(/^\/api\/icms\/workspace\/obligations(?:\/([^/]+))?$/);
   if (!match) return json({ error: "Not found." }, 404);
   const id = match[1] ? decodeURIComponent(match[1]) : "";
   if (id && !/^[A-Za-z0-9_-]{1,80}$/.test(id)) return json({ error: "Invalid record identifier." }, 400);
