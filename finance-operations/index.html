@@ -101,12 +101,7 @@
   <div class="workspace-switcher-controls">
     <label for="productWorkspaceSelect">Select product</label>
     <div class="workspace-switcher-actions">
-      <select id="productWorkspaceSelect" aria-label="Select a product workspace">
-        <option value="/finance-operations/" selected>Finance Operations Toolkit (FOT)</option>
-        <option value="/icms-2026/">ICMS Toolkit</option>
-        <option value="/md-ceo-performance-calculator/">MD/CEO KPI</option>
-        <option value="/fintech-intelligence-hub/#regintel-ai-workbench">RegIntel-AI</option>
-      </select>
+      <select id="productWorkspaceSelect" aria-label="Select a product workspace"></select>
       <button type="button" id="openProductWorkspace" class="workspace-open-button">Open workspace ↗</button>
     </div>
     <small>Product selection is navigation only; it does not grant subscription access or change product permissions.</small>
@@ -124,14 +119,46 @@
 
 <script id="common-product-workspace-switcher-script">
 (function(){
-  var selector=document.getElementById('productWorkspaceSelect');
-  var openButton=document.getElementById('openProductWorkspace');
+  "use strict";
+  var selector=document.getElementById("productWorkspaceSelect");
+  var openButton=document.getElementById("openProductWorkspace");
   if(!selector||!openButton)return;
-  openButton.addEventListener('click',function(){
-    var destination=selector.value;
-    var allowed=['/finance-operations/','/icms-2026/','/md-ceo-performance-calculator/','/fintech-intelligence-hub/#regintel-ai-workbench'];
-    if(allowed.indexOf(destination)===-1)return;
-    window.location.assign(destination);
+
+  // Navigation catalogue only. Each destination remains responsible for its own
+  // authentication and product-level authorization.
+  var PRODUCT_REGISTRY=Object.freeze([
+    Object.freeze({id:"fot",label:"Finance Operations Toolkit (FOT)",path:"/finance-operations/",access:"existing-workspace"}),
+    Object.freeze({id:"icms-pro",label:"ICMS Toolkit Pro",path:"/icms-2026/pro/",access:"pro-entry"}),
+    Object.freeze({id:"mdceo-pro",label:"MD/CEO KPI Pro",path:"/md-ceo-performance-calculator/pro/",access:"pro-entry"}),
+    Object.freeze({id:"regintel-ai",label:"RegIntel-AI (embedded workbench)",path:"/fintech-intelligence-hub/#regintel-ai-workbench",access:"public-preview"})
+  ]);
+
+  PRODUCT_REGISTRY.forEach(function(product){
+    var option=document.createElement("option");
+    option.value=product.id;
+    option.textContent=product.label;
+    selector.appendChild(option);
+  });
+  selector.value="fot";
+
+  function resolveAllowedDestination(productId){
+    var product=PRODUCT_REGISTRY.find(function(item){return item.id===productId;});
+    if(!product)return null;
+    var destination=new URL(product.path,window.location.origin);
+    if(destination.origin!==window.location.origin)return null;
+    var stillRegistered=PRODUCT_REGISTRY.some(function(item){
+      var candidate=new URL(item.path,window.location.origin);
+      return candidate.origin===destination.origin &&
+        candidate.pathname===destination.pathname &&
+        candidate.search===destination.search &&
+        candidate.hash===destination.hash;
+    });
+    return stillRegistered?destination.href:null;
+  }
+
+  openButton.addEventListener("click",function(){
+    var destination=resolveAllowedDestination(selector.value);
+    if(destination)window.location.assign(destination);
   });
 })();
 </script>
