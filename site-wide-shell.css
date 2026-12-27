@@ -1368,3 +1368,41 @@ body:not(.homepage-redesign) > header.rt-shell-header > button.rt-shell-menu {
     padding:8px!important;
   }
 }
+
+
+/* 2026-12-27 — unified atmospheric visual language across non-homepage pages.
+   Keeps each page's component layout, local colour tokens and functionality intact.
+   The homepage's animated hero remains the visual reference and is intentionally excluded. */
+body:not(.homepage-redesign){
+  background-color:#fbfdff!important;
+  background-image:
+    radial-gradient(ellipse at 8% 9%,rgba(91,210,221,.105) 0%,rgba(91,210,221,0) 31%),
+    radial-gradient(ellipse at 92% 19%,rgba(150,170,232,.085) 0%,rgba(150,170,232,0) 32%),
+    radial-gradient(ellipse at 76% 82%,rgba(238,174,211,.075) 0%,rgba(238,174,211,0) 30%),
+    radial-gradient(ellipse at 16% 91%,rgba(119,204,177,.075) 0%,rgba(119,204,177,0) 30%)!important;
+  background-attachment:fixed!important;
+}
+body:not(.homepage-redesign) main{
+  background-color:transparent;
+}
+body:not(.homepage-redesign) :is(.it-hero,.irc-hero,.article-hero,.course-hero,.gfcr-hero,.fih-hero,.page-hero,.tool-hero){
+  border-color:rgba(174,199,216,.72);
+  box-shadow:0 12px 34px rgba(16,45,75,.055);
+}
+body:not(.homepage-redesign) :is(.it-section,.irc-panel,.archive-card,.it-card,.panel,.tool-card,.feature-card){
+  border-color:rgba(190,207,220,.78);
+  box-shadow:0 8px 24px rgba(16,45,75,.045);
+}
+body:not(.homepage-redesign) :is(button,.btn,.primary,.nav-cta):focus-visible,
+body:not(.homepage-redesign) a:focus-visible{
+  outline-color:#168b91;
+}
+@media(max-width:700px){
+  body:not(.homepage-redesign){
+    background-attachment:scroll!important;
+    background-image:
+      radial-gradient(ellipse at 8% 12%,rgba(91,210,221,.09) 0%,rgba(91,210,221,0) 38%),
+      radial-gradient(ellipse at 94% 76%,rgba(238,174,211,.065) 0%,rgba(238,174,211,0) 36%),
+      linear-gradient(180deg,#fbfdff 0%,#fff 100%)!important;
+  }
+}
