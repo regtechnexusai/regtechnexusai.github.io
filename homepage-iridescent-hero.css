@@ -61,3 +61,55 @@ body.homepage-redesign .hero .hero-visual{
 @media(prefers-reduced-motion:reduce){
   body.homepage-redesign .hero::after{animation:none}
 }
+
+/* Motion refinement: make the light ribbon visibly flow rather than merely drift. */
+body.homepage-redesign .hero::before{
+  animation:rt-ambient-light-flow 17s ease-in-out infinite alternate;
+  will-change:transform,filter;
+}
+body.homepage-redesign .hero::after{
+  background-size:145% 145%;
+  background-position:42% 50%;
+  opacity:.94;
+  animation:rt-iridescent-ribbon-flow 13s cubic-bezier(.45,0,.55,1) infinite alternate;
+  will-change:background-position,transform,filter;
+}
+@keyframes rt-iridescent-ribbon-flow{
+  0%{
+    background-position:35% 47%;
+    transform:translate3d(-3.5%,1%,0) scale(1.04);
+    filter:hue-rotate(-9deg) saturate(1.05);
+  }
+  50%{
+    background-position:55% 53%;
+    transform:translate3d(1.5%,-1%,0) scale(1.09);
+    filter:hue-rotate(5deg) saturate(1.2);
+  }
+  100%{
+    background-position:72% 48%;
+    transform:translate3d(4%,.5%,0) scale(1.05);
+    filter:hue-rotate(13deg) saturate(1.1);
+  }
+}
+@keyframes rt-ambient-light-flow{
+  0%{transform:translate3d(-2%,1%,0) scale(1);filter:blur(22px) hue-rotate(-8deg)}
+  100%{transform:translate3d(2%,-1%,0) scale(1.08);filter:blur(27px) hue-rotate(10deg)}
+}
+@media(max-width:700px){
+  body.homepage-redesign .hero::after{
+    background-size:240% 125%;
+    background-position:42% 49%;
+    opacity:.82;
+    animation:rt-iridescent-ribbon-flow 16s ease-in-out infinite alternate;
+  }
+  body.homepage-redesign .hero::before{
+    animation-duration:20s;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.homepage-redesign .hero::before,
+  body.homepage-redesign .hero::after{
+    animation:none!important;
+    will-change:auto;
+  }
+}
