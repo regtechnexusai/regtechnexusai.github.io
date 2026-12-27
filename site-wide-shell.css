@@ -1527,3 +1527,45 @@ body {
 @supports not (overflow:clip) {
   html,body { overflow-x:hidden!important; }
 }
+
+
+/* 2026-12-27 follow-up: force the page canvas itself to occupy the full
+   layout viewport. The previous 100% rule could inherit a narrower containing
+   block in Android Chrome's Request desktop site mode. */
+html {
+  width:100%!important;
+  max-width:none!important;
+  min-width:100%!important;
+}
+body {
+  display:block!important;
+  width:100vw!important;
+  max-width:100vw!important;
+  min-width:100vw!important;
+  margin-inline:0!important;
+  box-sizing:border-box!important;
+}
+body > header,
+body > main,
+body > footer {
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin-inline:0!important;
+  box-sizing:border-box!important;
+}
+body.homepage-redesign > header.nav,
+body.homepage-redesign > main#main-content,
+body.homepage-redesign > footer {
+  width:100vw!important;
+  max-width:100vw!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+body.homepage-redesign > main#main-content > section {
+  width:100%!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+}
