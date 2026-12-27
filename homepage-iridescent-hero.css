@@ -1,0 +1,63 @@
+/* RegTech Nexus AI — Octolane-inspired iridescent hero treatment.
+   Decorative presentation only. No content, navigation or application logic changes. */
+body.homepage-redesign .hero{
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 78% 18%,rgba(117,218,224,.15),transparent 34%),
+    radial-gradient(ellipse at 22% 78%,rgba(174,157,235,.10),transparent 34%),
+    linear-gradient(135deg,#fff 0%,#fbfcfd 48%,#f4faf9 100%);
+}
+body.homepage-redesign .hero::before{
+  background:
+    radial-gradient(ellipse at 18% 30%,rgba(67,173,208,.09),transparent 34%),
+    radial-gradient(ellipse at 82% 65%,rgba(34,164,150,.09),transparent 36%),
+    radial-gradient(ellipse at 52% 100%,rgba(203,155,213,.08),transparent 32%);
+  filter:blur(22px);
+  opacity:.9;
+}
+body.homepage-redesign .hero::after{
+  inset:0;
+  z-index:0;
+  background-image:url("/assets/regtech-iridescent-wave.svg");
+  background-repeat:no-repeat;
+  background-position:center 48%;
+  background-size:cover;
+  opacity:.82;
+  mix-blend-mode:multiply;
+  animation:rt-hero-wave-drift 24s ease-in-out infinite alternate;
+}
+body.homepage-redesign .hero-grid{
+  position:relative;
+  z-index:1;
+}
+body.homepage-redesign .hero-copy{
+  position:relative;
+  z-index:2;
+}
+body.homepage-redesign .hero h1{
+  text-shadow:0 1px 0 rgba(255,255,255,.72);
+}
+body.homepage-redesign .hero .hero-visual{
+  position:relative;
+  z-index:1;
+}
+@keyframes rt-hero-wave-drift{
+  from{background-position:47% 47%;transform:translate3d(-.35%,0,0)}
+  to{background-position:53% 53%;transform:translate3d(.35%,0,0)}
+}
+@media(max-width:700px){
+  body.homepage-redesign .hero{
+    background:
+      radial-gradient(ellipse at 50% 38%,rgba(119,220,226,.13),transparent 42%),
+      linear-gradient(180deg,#fff 0%,#fbfcfd 58%,#f5faf9 100%);
+  }
+  body.homepage-redesign .hero::after{
+    background-size:190% auto;
+    background-position:50% 43%;
+    opacity:.62;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.homepage-redesign .hero::after{animation:none}
+}
