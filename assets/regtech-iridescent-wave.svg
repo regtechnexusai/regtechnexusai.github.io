@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+<defs>
+  <linearGradient id="wave" x1="0" y1="0" x2="1600" y2="0" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#7CEBEE" stop-opacity="0"/>
+    <stop offset=".18" stop-color="#59D9F1" stop-opacity=".88"/>
+    <stop offset=".38" stop-color="#9FE7D4" stop-opacity=".82"/>
+    <stop offset=".58" stop-color="#C9B7FF" stop-opacity=".78"/>
+    <stop offset=".76" stop-color="#F0A8D8" stop-opacity=".78"/>
+    <stop offset="1" stop-color="#F4D5B4" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="wave2" x1="0" y1="0" x2="1600" y2="0" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#B4F7F4" stop-opacity="0"/>
+    <stop offset=".28" stop-color="#78E5F0" stop-opacity=".5"/>
+    <stop offset=".55" stop-color="#C9C1FF" stop-opacity=".48"/>
+    <stop offset=".82" stop-color="#F3B6D9" stop-opacity=".42"/>
+    <stop offset="1" stop-color="#F3B6D9" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="blur" x="-10%" y="-100%" width="120%" height="300%">
+    <feGaussianBlur stdDeviation="22"/>
+  </filter>
+  <pattern id="mesh" width="42" height="42" patternUnits="userSpaceOnUse">
+    <path d="M0 21 Q10 5 21 21 T42 21 M21 0 Q5 10 21 21 T21 42" stroke="#6F9DB5" stroke-opacity=".09" stroke-width="1"/>
+  </pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#mesh)" opacity=".42"/>
+<g filter="url(#blur)" opacity=".88">
+  <path d="M-80 505 C180 380 350 590 600 488 S1040 390 1280 485 S1500 550 1680 430" stroke="url(#wave)" stroke-width="72" stroke-linecap="round"/>
+  <path d="M-80 540 C180 420 350 625 600 520 S1040 420 1280 515 S1500 580 1680 460" stroke="url(#wave2)" stroke-width="42" stroke-linecap="round"/>
+</g>
+<path d="M-60 515 C180 400 350 600 600 495 S1040 400 1280 492 S1500 555 1660 440" stroke="url(#wave)" stroke-width="7" stroke-linecap="round" opacity=".78"/>
+<path d="M-60 536 C180 425 350 622 600 516 S1040 420 1280 512 S1500 575 1660 460" stroke="url(#wave2)" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<g stroke="#83AFC0" stroke-opacity=".16" stroke-width="2">
+  <path d="m1050 260 42-24 42 24v48l-42 24-42-24z"/>
+  <path d="m1110 308 42-24 42 24v48l-42 24-42-24z"/>
+  <path d="m990 308 42-24 42 24v48l-42 24-42-24z"/>
+</g>
+</svg>
