@@ -1491,3 +1491,42 @@ body.gaas-page .gaas-hero,
 body.creations-page .creations-hero{
   background-image:initial;
 }
+
+
+/* 2026-12-27 — subtle Octolane-inspired moving aurora atmosphere.
+   Animate only the shared page backdrop; keep content, controls and page-specific
+   hero artwork static. Motion is intentionally slow and reduced-motion aware. */
+@keyframes regtech-aurora-drift {
+  0% {
+    background-position: 0% 0%, 100% 12%, 82% 100%, 8% 88%;
+  }
+  50% {
+    background-position: 72% 18%, 18% 0%, 12% 72%, 92% 24%;
+  }
+  100% {
+    background-position: 18% 100%, 84% 76%, 100% 8%, 0% 12%;
+  }
+}
+@keyframes regtech-aurora-drift-mobile {
+  0% { background-position: 0% 0%, 100% 100%, 50% 0%, 0 0; }
+  50% { background-position: 100% 30%, 0% 65%, 50% 100%, 0 0; }
+  100% { background-position: 15% 100%, 90% 0%, 50% 0%, 0 0; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.homepage-redesign) {
+    background-size: 165% 165%, 155% 155%, 165% 165%, 155% 155%;
+    animation: regtech-aurora-drift 34s ease-in-out infinite alternate;
+  }
+}
+@media (max-width:700px) and (prefers-reduced-motion:no-preference) {
+  body:not(.homepage-redesign) {
+    background-size: 180% 180%, 180% 180%, 100% 100%, 100% 100%;
+    animation: regtech-aurora-drift-mobile 30s ease-in-out infinite alternate;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  body:not(.homepage-redesign) {
+    animation: none!important;
+    background-position: 0 0,100% 19%,76% 82%,16% 91%!important;
+  }
+}
