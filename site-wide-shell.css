@@ -1569,3 +1569,43 @@ body.homepage-redesign > main#main-content > section {
   margin-right:0!important;
   box-sizing:border-box!important;
 }
+
+
+/* 2026-12-28 — use the containing layout viewport, not 100vw.
+   Android Chrome desktop-site mode can expose a visual viewport narrower than
+   the device screenshot; vw-based root sizing leaves an unused strip at right.
+   Keep the homepage canvas fluid and let intentional inner tables scroll. */
+html,
+body.homepage-redesign {
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+body.homepage-redesign > header.nav,
+body.homepage-redesign > main#main-content,
+body.homepage-redesign > footer {
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+}
+body.homepage-redesign > main#main-content > section {
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+}
+body.homepage-redesign .hero-grid,
+body.homepage-redesign .platform-pathways,
+body.homepage-redesign .homepage-start-here,
+body.homepage-redesign .homepage-start-here__inner {
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
