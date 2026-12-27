@@ -63,3 +63,35 @@ This confirms the intended repository-side separation and the dashboard selectio
 - They do not validate Cloudflare's live D1 service, live Worker routing, OAuth configuration, payment processing, product-side entitlement enforcement, or browser end-to-end behavior.
 
 This document records verified repository configuration and remaining release gates. It does not claim that live staging verification or entitlement enforcement has been completed, and it does not authorize production deployment.
+
+## Product entry-point inspection — 2026-12-16
+
+Inspected the current product-facing source files:
+
+- `icms-2026/index.html` loads `icms.js`, `obligation-register.js`, and shared site scripts. The obligation register persists editable obligations, evidence/notes, status and exports in browser `localStorage`. The inspected ICMS scripts do not call a product entitlement API or authenticated server-side feature service.
+- `md-ceo-performance-calculator/index.html` loads `calculator.js`, `submission-calendar.js`, and shared site scripts. The calculator engine, KPI inputs, scoring, processed state, CSV/PDF/print/email actions are implemented in browser JavaScript. The inspected calculator script contains no entitlement API call, server-backed protected feature, or authenticated server-side execution boundary.
+- The existing Pro information pages describe subscription enquiry/availability and expressly state that protected Pro feature access is not yet available.
+- The current customer entitlement API is part of the subscription administration Worker. Its response is explicitly `entitlement_status_only`; it is a status disclosure endpoint, not a product-feature authorization service.
+
+### Security conclusion
+
+The inspected source does not identify a technically separate set of existing Pro-only feature handlers that can be gated without first defining the paid feature scope. Hiding controls or checking entitlement in browser JavaScript would be cosmetic and is not acceptable access control. A client can inspect or invoke browser-delivered JavaScript independently of the UI.
+
+The current browser-local ICMS register and browser-side MD/CEO calculator cannot obtain meaningful server-side protection merely by adding a fetch call or hiding buttons. To enforce access, the product owner must first specify which capabilities are paid-only and where protected data/actions reside. A secure design may then place only those paid capabilities behind authenticated server-side endpoints, or introduce an appropriately scoped authenticated application delivery boundary. The existing calculation engine and basic/free path must remain unchanged unless a separately approved design proves otherwise.
+
+### Safe implementation boundary
+
+Do not implement a generic page-wide login wall, client-only entitlement flag, localStorage entitlement, or blanket route redirect. These would either fail to protect the paid capability or risk changing existing free/basic access. Do not move or rewrite the 30-KPI scoring engine as part of this access-control task.
+
+Before coding product gates, require an approved feature matrix for each product:
+
+| Product | Paid capability | Protected resource/action | Free/basic behaviour |
+|---|---|---|---|
+| ICMS Toolkit Pro | Not yet defined in inspected product source | Not yet identified | Existing public ICMS self-assessment and browser-local obligation register |
+| MD/CEO KPI Pro | Not yet defined in inspected product source | Not yet identified | Existing public browser-side 30-KPI calculator and exports |
+
+### Next release gate
+
+Obtain explicit product-scope decisions identifying the exact paid-only capabilities and the customer identity/role allowed to use them. Then implement narrowly scoped server-side authorization for those capabilities, with tests for anonymous, active, pending, expired, reversed, suspended, wrong-product, and tampered requests. Compare calculator outputs before/after and verify free/basic flows. Keep this work staging-only until live security tests and owner release approval are complete.
+
+This inspection is a source-level assessment, not a live penetration test. It does not certify the deployed Worker or browser application as secure.
