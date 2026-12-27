@@ -60,7 +60,7 @@ function cookieHeader(...pairs) {
 test("authenticated session survives repeated /api/me requests (refresh-equivalent)", async () => {
   const { db, identities } = await fixture();
   const cookie = cookieHeader([ "__Host-rtn_customer", identities[0].token ]);
-  const env = { DB: db, CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com" };
+  const env = { DB: db, CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com", CUSTOMER_AUTH_ORIGIN: "https://auth-staging.example.test" };
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const response = await handleRequest(new Request("https://auth-staging.example.test/api/me", {
@@ -87,21 +87,12 @@ test("logout revokes the server-side session and the next /api/me is unauthorize
   }), env);
   assert.equal(before.status, 200);
 
-  const csrfResponse = await handleRequest(new Request("https://auth-staging.example.test/api/csrf", {
-    headers: {
-      cookie,
-      origin: "https://regtechnexusai.com"
-    }
-  }), env);
-  assert.equal(csrfResponse.status, 200);
-  const csrfBody = await csrfResponse.json();
-
   const logout = await handleRequest(new Request("https://auth-staging.example.test/auth/logout", {
     method: "POST",
     headers: {
       cookie,
       origin: "https://regtechnexusai.com",
-      "x-csrf-token": csrfBody.csrf_token
+      "x-csrf-token": identity.csrf
     }
   }), env);
   assert.equal(logout.status, 204);
@@ -156,7 +147,7 @@ test("logout rejects a missing or mismatched CSRF token without revoking the ses
       origin: "https://regtechnexusai.com",
       "x-csrf-token": "incorrect-csrf-token"
     }
-  }), { DB: db, CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com" });
+  }), { DB: db, CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com", CUSTOMER_AUTH_ORIGIN: "https://auth-staging.example.test" });
 
   assert.equal(response.status, 403);
   assert.equal(sessions.get(await sha256(identity.token)).revoked_at, undefined);
