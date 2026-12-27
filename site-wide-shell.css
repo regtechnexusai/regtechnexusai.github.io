@@ -1412,7 +1412,7 @@ body:not(.homepage-redesign) a:focus-visible{
    Preserve product-specific identities; unify surface rhythm, borders and focus states. */
 
 /* FinTech language selector: compact, intentional utility panel rather than a competing hero. */
-body .fih-page .fih-language-tools{
+body.fih-page .fih-language-tools{
   box-sizing:border-box;
   width:min(1120px,calc(100% - 40px));
   margin:22px auto 0;
@@ -1423,24 +1423,24 @@ body .fih-page .fih-language-tools{
   background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(239,249,250,.9) 58%,rgba(247,244,255,.88));
   box-shadow:0 12px 32px rgba(16,45,75,.055);
 }
-body .fih-page .fih-language-tools:before{
+body.fih-page .fih-language-tools:before{
   margin-bottom:14px;
   border-radius:0 8px 8px 0;
 }
-body .fih-page .fih-language-tools :is(h2,h3){color:#102b49}
-body .fih-page .fih-language-tools :is(p,label,summary){color:#536779}
-body .fih-page .fih-language-tools select{
+body.fih-page .fih-language-tools :is(h2,h3){color:#102b49}
+body.fih-page .fih-language-tools :is(p,label,summary){color:#536779}
+body.fih-page .fih-language-tools select{
   min-height:42px;
   border:1px solid #c8d8e1;
   border-radius:12px;
   background:#fff;
 }
-body .fih-page .fih-language-tools :focus-visible{
+body.fih-page .fih-language-tools :focus-visible{
   outline:3px solid rgba(8,127,140,.28);
   outline-offset:3px;
 }
 @media(max-width:700px){
-  body .fih-page .fih-language-tools{
+  body.fih-page .fih-language-tools{
     width:calc(100% - 28px);
     margin:14px auto 0;
     padding:19px 17px;
@@ -1488,6 +1488,6 @@ body:not(.homepage-redesign) :is(.fih-primary,.rcw-btn-primary,.btn.primary,.pri
 
 /* Do not flatten the signature AlfiQ GaaS or Digital Creations showcase hero treatments. */
 body.gaas-page .gaas-hero,
-body .creations-page .creations-hero{
+body.creations-page .creations-hero{
   background-image:initial;
 }
