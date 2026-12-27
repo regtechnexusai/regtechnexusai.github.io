@@ -80,7 +80,7 @@ test("logout revokes the server-side session and the next /api/me is unauthorize
     ["__Host-rtn_customer", identity.token],
     ["__Host-rtn_customer_csrf", identity.csrf]
   );
-  const env = { DB: db, CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com" };
+  const env = { DB: db, CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com", CUSTOMER_AUTH_ORIGIN: "https://auth-staging.example.test" };
 
   const before = await handleRequest(new Request("https://auth-staging.example.test/api/me", {
     headers: { cookie: cookieHeader(["__Host-rtn_customer", identity.token]) }
@@ -108,7 +108,7 @@ test("logout revokes the server-side session and the next /api/me is unauthorize
 
 test("customer session tokens remain isolated between two customers", async () => {
   const { db, identities } = await fixture();
-  const env = { DB: db, CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com" };
+  const env = { DB: db, CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com", CUSTOMER_AUTH_ORIGIN: "https://auth-staging.example.test" };
 
   for (const identity of identities) {
     const response = await handleRequest(new Request("https://auth-staging.example.test/api/me", {
