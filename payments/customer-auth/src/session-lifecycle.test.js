@@ -32,7 +32,7 @@ async function fixture() {
       return {
         bind(...values) { params = values; return this; },
         async first() {
-          if (sql.includes("FROM customer_sessions")) return sessions.get(params[0]) || null;
+          if (sql.includes("FROM customer_sessions")) { const row = sessions.get(params[0]); return row && !row.revoked_at ? row : null; }
           return null;
         },
         async run() {
