@@ -1406,3 +1406,88 @@ body:not(.homepage-redesign) a:focus-visible{
       linear-gradient(180deg,#fbfdff 0%,#fff 100%)!important;
   }
 }
+
+
+/* Targeted page harmonisation — visual-only overrides.
+   Preserve product-specific identities; unify surface rhythm, borders and focus states. */
+
+/* FinTech language selector: compact, intentional utility panel rather than a competing hero. */
+body.fih-page .fih-language-tools{
+  box-sizing:border-box;
+  width:min(1120px,calc(100% - 40px));
+  margin:22px auto 0;
+  padding:24px clamp(18px,4vw,34px);
+  border:1px solid rgba(174,199,216,.78);
+  border-bottom:1px solid rgba(174,199,216,.78);
+  border-radius:22px;
+  background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(239,249,250,.9) 58%,rgba(247,244,255,.88));
+  box-shadow:0 12px 32px rgba(16,45,75,.055);
+}
+body.fih-page .fih-language-tools:before{
+  margin-bottom:14px;
+  border-radius:0 8px 8px 0;
+}
+body.fih-page .fih-language-tools :is(h2,h3){color:#102b49}
+body.fih-page .fih-language-tools :is(p,label,summary){color:#536779}
+body.fih-page .fih-language-tools select{
+  min-height:42px;
+  border:1px solid #c8d8e1;
+  border-radius:12px;
+  background:#fff;
+}
+body.fih-page .fih-language-tools :focus-visible{
+  outline:3px solid rgba(8,127,140,.28);
+  outline-offset:3px;
+}
+@media(max-width:700px){
+  body.fih-page .fih-language-tools{
+    width:calc(100% - 28px);
+    margin:14px auto 0;
+    padding:19px 17px;
+    border-radius:18px;
+  }
+}
+
+/* Trade review hero and ICMS hero share the same quiet institutional surface language. */
+body:not(.homepage-redesign) :is(.case-hero,.icms-hero,.article-hero){
+  border:1px solid rgba(184,205,218,.72);
+  border-radius:24px;
+  background:
+    radial-gradient(ellipse at 88% 12%,rgba(107,207,218,.13),transparent 34%),
+    radial-gradient(ellipse at 8% 92%,rgba(169,197,180,.12),transparent 36%),
+    linear-gradient(135deg,#fff 0%,#f5faff 58%,#f1f8f6 100%);
+  box-shadow:0 14px 38px rgba(16,45,75,.055);
+}
+body:not(.homepage-redesign) :is(.case-hero,.icms-hero) h1{
+  color:#102b49;
+}
+body:not(.homepage-redesign) :is(.case-hero,.icms-hero) :is(p,.lead){
+  color:#586b7b;
+}
+body:not(.homepage-redesign) :is(.case-hero,.icms-hero) a:focus-visible{
+  outline:3px solid rgba(8,127,140,.3);
+  outline-offset:4px;
+  border-radius:8px;
+}
+
+/* Shared card rhythm for the selected product and institutional pages. */
+body:not(.homepage-redesign) :is(.fih-card,.fih-start-card,.it-card,.icms-control-card,.control-tool-card,.creation-card){
+  border-color:rgba(185,205,218,.78);
+  box-shadow:0 8px 24px rgba(16,45,75,.045);
+}
+body:not(.homepage-redesign) :is(.fih-card,.fih-start-card,.it-card,.icms-control-card,.control-tool-card,.creation-card):hover{
+  box-shadow:0 13px 30px rgba(16,45,75,.075);
+}
+body:not(.homepage-redesign) :is(.fih-primary,.rcw-btn-primary,.btn.primary,.primary){
+  box-shadow:0 5px 0 rgba(9,54,91,.12),0 12px 24px rgba(16,75,125,.12);
+}
+body:not(.homepage-redesign) :is(.fih-primary,.rcw-btn-primary,.btn.primary,.primary):focus-visible{
+  outline:3px solid rgba(8,127,140,.32);
+  outline-offset:4px;
+}
+
+/* Do not flatten the signature AlfiQ GaaS or Digital Creations showcase hero treatments. */
+body.gaas-page .gaas-hero,
+body.creations-page .creations-hero{
+  background-image:initial;
+}
