@@ -1491,3 +1491,81 @@ body.gaas-page .gaas-hero,
 body.creations-page .creations-hero{
   background-image:initial;
 }
+
+
+/* 2026-12-27 — shared viewport alignment and horizontal-overflow guard.
+   Keep the document anchored to the viewport on desktop, mobile and browser
+   desktop-site mode. Preserve intentional horizontal scrolling inside table
+   wrappers and other explicitly scrollable components. */
+html,
+body {
+  width:100%;
+  max-width:100%;
+  min-width:0!important;
+  overflow-x:clip!important;
+}
+body {
+  margin-left:0!important;
+  margin-right:0!important;
+}
+:where(header,main,footer,section,article,aside,nav,form,fieldset,figure,picture,
+       .container,.wrap,.wrapper,.content,.main-content) {
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+:where(img,video,iframe,svg,canvas) {
+  max-width:100%;
+}
+:where(input,select,textarea,button) {
+  max-width:100%;
+  box-sizing:border-box;
+}
+:where(main,section,article,aside,nav,form) > :where(*, .grid, .row, .columns) {
+  min-width:0;
+}
+@supports not (overflow:clip) {
+  html,body { overflow-x:hidden!important; }
+}
+
+
+/* 2026-12-27 follow-up: force the page canvas itself to occupy the full
+   layout viewport. The previous 100% rule could inherit a narrower containing
+   block in Android Chrome's Request desktop site mode. */
+html {
+  width:100%!important;
+  max-width:none!important;
+  min-width:100%!important;
+}
+body {
+  display:block!important;
+  width:100vw!important;
+  max-width:100vw!important;
+  min-width:100vw!important;
+  margin-inline:0!important;
+  box-sizing:border-box!important;
+}
+body > header,
+body > main,
+body > footer {
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin-inline:0!important;
+  box-sizing:border-box!important;
+}
+body.homepage-redesign > header.nav,
+body.homepage-redesign > main#main-content,
+body.homepage-redesign > footer {
+  width:100vw!important;
+  max-width:100vw!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+body.homepage-redesign > main#main-content > section {
+  width:100%!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+}
