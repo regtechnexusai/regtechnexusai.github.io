@@ -1,0 +1,20 @@
+# Dedicated staging-only configuration.
+# This file deliberately contains ONLY the staging D1 binding.
+# Never deploy staging with wrangler.toml or a production configuration.
+name = "regtech-pro-subscription-admin-staging"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "regtech-pro-subscription-admin-staging"
+database_id = "6280aed9-eaad-4454-b3e8-c6e4c5e79f4e"
+migrations_dir = "migrations"
