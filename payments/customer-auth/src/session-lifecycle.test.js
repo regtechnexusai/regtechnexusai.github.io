@@ -87,12 +87,21 @@ test("logout revokes the server-side session and the next /api/me is unauthorize
   }), env);
   assert.equal(before.status, 200);
 
+  const csrfResponse = await handleRequest(new Request("https://auth-staging.example.test/api/csrf", {
+    headers: {
+      cookie,
+      origin: "https://regtechnexusai.com"
+    }
+  }), env);
+  assert.equal(csrfResponse.status, 200);
+  const csrfBody = await csrfResponse.json();
+
   const logout = await handleRequest(new Request("https://auth-staging.example.test/auth/logout", {
     method: "POST",
     headers: {
       cookie,
       origin: "https://regtechnexusai.com",
-      "x-csrf-token": identity.csrf
+      "x-csrf-token": csrfBody.csrf_token
     }
   }), env);
   assert.equal(logout.status, 204);
