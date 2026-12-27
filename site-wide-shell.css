@@ -1491,3 +1491,39 @@ body.gaas-page .gaas-hero,
 body.creations-page .creations-hero{
   background-image:initial;
 }
+
+
+/* 2026-12-27 — shared viewport alignment and horizontal-overflow guard.
+   Keep the document anchored to the viewport on desktop, mobile and browser
+   desktop-site mode. Preserve intentional horizontal scrolling inside table
+   wrappers and other explicitly scrollable components. */
+html,
+body {
+  width:100%;
+  max-width:100%;
+  min-width:0!important;
+  overflow-x:clip!important;
+}
+body {
+  margin-left:0!important;
+  margin-right:0!important;
+}
+:where(header,main,footer,section,article,aside,nav,form,fieldset,figure,picture,
+       .container,.wrap,.wrapper,.content,.main-content) {
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+:where(img,video,iframe,svg,canvas) {
+  max-width:100%;
+}
+:where(input,select,textarea,button) {
+  max-width:100%;
+  box-sizing:border-box;
+}
+:where(main,section,article,aside,nav,form) > :where(*, .grid, .row, .columns) {
+  min-width:0;
+}
+@supports not (overflow:clip) {
+  html,body { overflow-x:hidden!important; }
+}
