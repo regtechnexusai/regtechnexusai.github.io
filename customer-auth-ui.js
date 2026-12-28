@@ -12,8 +12,15 @@
     style.textContent = `
       #customer-auth-control { display:flex!important; align-items:center!important; justify-content:flex-end!important; gap:8px!important; flex:0 0 auto!important; min-width:0!important; margin-left:auto!important; position:relative!important; z-index:1001!important; }
       #customer-auth-control .customer-auth-button { display:inline-flex!important; align-items:center!important; justify-content:center!important; min-height:40px!important; padding:9px 13px!important; border:1px solid #b9d5e8!important; border-radius:10px!important; background:#f4faff!important; color:#075b9b!important; font:700 12px/1.2 Arial,sans-serif!important; text-decoration:none!important; white-space:nowrap!important; box-shadow:0 2px 0 rgba(9,86,168,.12)!important; }
-      #customer-auth-control .customer-auth-account { position:relative; }
+      #customer-auth-control .customer-auth-account { position:relative!important; display:block!important; flex:0 0 auto!important; min-width:0!important; }
       #customer-auth-control .customer-auth-account > summary { list-style:none; cursor:pointer; }
+      /* Keep the expanded account panel out of the header's flex layout on narrow screens. */
+      #customer-auth-control .customer-auth-account-panel {
+        position:absolute!important; top:calc(100% + 8px)!important; right:0!important; left:auto!important;
+        z-index:2100!important; width:max-content!important;
+        min-width:min(220px,calc(100vw - 32px))!important;
+        max-width:calc(100vw - 32px)!important; box-sizing:border-box!important;
+      }
       #customer-auth-control .customer-auth-account > summary::-webkit-details-marker { display:none; }
       #customer-auth-control .customer-auth-account[open] > summary { outline:2px solid rgba(9,86,168,.18); }
       #customer-auth-control .customer-auth-account-panel {
