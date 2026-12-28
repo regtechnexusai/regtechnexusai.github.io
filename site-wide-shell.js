@@ -10,6 +10,42 @@
     glossyActions.setAttribute("data-rt-glossy-actions", "true");
     document.head.appendChild(glossyActions);
   }
+
+  /* Assign a page-wide unique gemstone palette to every actionable control.
+     This is presentation metadata only; no handlers, destinations or values change. */
+  (function assignMarblePalettes() {
+    var palettes = [
+      ["#F6B7D2","#B6C8F4","#E6B7F0","#F4D59A"],["#A9E8F4","#77BCEB","#D6C5F5","#F4BFD5"],
+      ["#F7D99A","#F2B6C9","#B6D9F2","#B9E7CF"],["#B6E6D3","#79C9C1","#C5B8F0","#F3D1A4"],
+      ["#E9B8F2","#B8D4F5","#F4C5B2","#BDE9E2"],["#F4C5A0","#E9AFC8","#B5D7F4","#C9B8EF"],
+      ["#B6D8F3","#A8E3D4","#F4D29B","#EAB8DB"],["#D8C1F5","#F3C2D2","#B8E3F1","#BFE6C2"],
+      ["#F4D7A0","#B9DDF4","#E7B9E7","#A9E3D7"],["#B8E5E8","#B8C8F4","#F2B9C9","#F5D39B"],
+      ["#F3B7A9","#F4D58F","#B8DFF1","#C6B8EF"],["#B7E5C5","#B7D9F4","#F2C2E1","#F4D29A"],
+      ["#D9B7F1","#B5E5E0","#F5C4A8","#B8D4F4"],["#F5D39C","#C7B8EF","#A9DFF0","#EFB9CE"],
+      ["#B7D9F4","#F0B7D5","#C4E9C7","#F5D59B"],["#EAB9D0","#B6E1F2","#D3C0F2","#B7E5C7"],
+      ["#F5C79A","#B9E4D5","#B8CFF2","#E7B9E8"],["#B5E6E8","#EFC1A6","#D3BDF1","#C2E7B9"],
+      ["#DCC0F4","#B7D9F3","#F5D09A","#F0BBD0"],["#B9E6CF","#F3C4D9","#B9D6F3","#F3D69B"]
+    ];
+    var selector = 'button, input[type="submit"], input[type="button"], input[type="reset"], a.btn, a.button, a.button-link, a.nav-cta, a.cta-button, a[role="button"], .btn, .button, .primary-button, .secondary-button, .action-button';
+    function apply() {
+      var items = document.querySelectorAll(selector);
+      Array.prototype.forEach.call(items, function (el, index) {
+        var p = palettes[index % palettes.length];
+        el.style.setProperty("--rt-marble-a", p[0]);
+        el.style.setProperty("--rt-marble-b", p[1]);
+        el.style.setProperty("--rt-marble-c", p[2]);
+        el.style.setProperty("--rt-marble-d", p[3]);
+        el.setAttribute("data-rt-marble-index", String(index % palettes.length));
+      });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply, { once: true });
+    else apply();
+    if (window.MutationObserver && document.documentElement) {
+      var observer = new MutationObserver(function () { apply(); });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
+  })();
+
   var path = window.location.pathname.replace(/\/+$/, "") || "/";
   // Load shared GA4 event instrumentation on every page, including the homepage.
   if (!document.querySelector("script[data-rt-ga4-events]")) {
