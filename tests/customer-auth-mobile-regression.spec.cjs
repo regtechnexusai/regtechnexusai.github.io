@@ -14,14 +14,14 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
   let logoutCalls = 0;
   let logoutMethod = "";
   let logoutCsrf = "";
-  await page.route("https://auth.regtechnexusai.com/api/me", route => route.fulfill({
+  await page.route("https://auth-staging.regtechnexusai.com/api/me", route => route.fulfill({
     status: 200, contentType: "application/json",
     body: JSON.stringify({ authenticated: true, customer: { email: "qa.customer@example.com" } })
   }));
-  await page.route("https://auth.regtechnexusai.com/api/csrf", route => route.fulfill({
+  await page.route("https://auth-staging.regtechnexusai.com/api/csrf", route => route.fulfill({
     status: 200, contentType: "application/json", body: JSON.stringify({ csrf_token: "test-csrf" })
   }));
-  await page.route("https://auth.regtechnexusai.com/auth/logout", route => {
+  await page.route("https://auth-staging.regtechnexusai.com/auth/logout", route => {
     logoutCalls += 1;
     logoutMethod = route.request().method();
     logoutCsrf = route.request().headers()["x-csrf-token"] || "";
@@ -83,7 +83,7 @@ test("mobile signed-out account control and external styles load on shared-shell
   for (const path of paths) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
-    await page.route("https://auth.regtechnexusai.com/api/me", route => route.fulfill({
+    await page.route("https://auth-staging.regtechnexusai.com/api/me", route => route.fulfill({
       status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: false })
     }));
     await page.goto((base.endsWith("/") ? base.slice(0, -1) : base) + path, { waitUntil: "domcontentloaded" });
