@@ -1,7 +1,7 @@
 /* Customer sign-in UI — shared browser client. Auth origin remains environment-configured in this release. */
 (() => {
   "use strict";
-  const AUTH_ORIGIN = "https://auth.regtechnexusai.com";
+  const AUTH_ORIGIN = "https://auth-staging.regtechnexusai.com";
   const root = document.getElementById("customer-auth-control");
   if (!root) return;
 
