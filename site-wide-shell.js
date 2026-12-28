@@ -26,7 +26,7 @@
       ["#F5C79A","#B9E4D5","#B8CFF2","#E7B9E8"],["#B5E6E8","#EFC1A6","#D3BDF1","#C2E7B9"],
       ["#DCC0F4","#B7D9F3","#F5D09A","#F0BBD0"],["#B9E6CF","#F3C4D9","#B9D6F3","#F3D69B"]
     ];
-    var selector = 'button, input[type="submit"], input[type="button"], input[type="reset"], a.btn, a.button, a.button-link, a.nav-cta, a.cta-button, a[role="button"], .btn, .button, .primary-button, .secondary-button, .action-button';
+    var selector = 'button, input[type="submit"], input[type="button"], input[type="reset"], a.btn, a.button, a.button-link, a.nav-cta, a.cta-button, a[role="button"], .btn, .button, .primary-button, .secondary-button, .action-button, .rt-shell-nav > a, .hub-nav nav > a, .nav nav > a, .nav-links > a, .hero-actions > a, .hero-actions > button, .actions > a, .actions > button, .button-row > a, .button-row > button';
     function apply() {
       var items = document.querySelectorAll(selector);
       Array.prototype.forEach.call(items, function (el, index) {
