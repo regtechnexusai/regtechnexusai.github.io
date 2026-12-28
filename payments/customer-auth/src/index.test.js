@@ -447,15 +447,17 @@ test("login return path is restricted to exact product routes and ignores extern
     CUSTOMER_AUTH_CALLBACK_URL: "https://customer-auth.example.test/auth/callback",
     CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com"
   };
-  const allowed = await handleRequest(new Request(
-    "https://customer-auth.example.test/auth/login?return_to=%2Fderivatives%2Fcalculators%2Fcommodity%2F"
-  ), env);
-  assert.equal(allowed.status, 302);
-  assert.match(allowed.headers.get("location"), /^https:\/\/accounts\.google\.com\//);
-  const cookies = typeof allowed.headers.getSetCookie === "function"
-    ? allowed.headers.getSetCookie() : [allowed.headers.get("set-cookie") || ""];
-  assert.ok(cookies.some(value => value.startsWith("__Host-rtn_return_to=%2Fderivatives%2Fcalculators%2Fcommodity%2F")));
-  assert.ok(cookies.some(value => value.startsWith("__Host-rtn_oauth_state=")));
+  for (const path of ["/derivatives/calculators/commodity/", "/gaas/", "/regulatory-gap-analyzer/"]) {
+    const allowed = await handleRequest(new Request(
+      "https://customer-auth.example.test/auth/login?return_to=" + encodeURIComponent(path)
+    ), env);
+    assert.equal(allowed.status, 302);
+    assert.match(allowed.headers.get("location"), /^https:\/\/accounts\.google\.com\//);
+    const cookies = typeof allowed.headers.getSetCookie === "function"
+      ? allowed.headers.getSetCookie() : [allowed.headers.get("set-cookie") || ""];
+    assert.ok(cookies.some(value => value.startsWith("__Host-rtn_return_to=" + encodeURIComponent(path) + ";")));
+    assert.ok(cookies.some(value => value.startsWith("__Host-rtn_oauth_state=")));
+  }
 
   const external = await handleRequest(new Request(
     "https://customer-auth.example.test/auth/login?return_to=https%3A%2F%2Fevil.example%2F"
