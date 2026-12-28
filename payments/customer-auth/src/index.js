@@ -11,6 +11,7 @@ const RETURN_PATHS = new Set([
   "/md-ceo-performance-calculator/pro/",
   "/finance-operations/",
   "/alfiq/",
+  "/gaas/",
   "/regulatory-gap-analyzer/",
   "/derivatives/calculators/commodity/"
 ]);
