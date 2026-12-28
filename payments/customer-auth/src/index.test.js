@@ -17,6 +17,15 @@ test("redirect preserves every Set-Cookie header when given a Headers object", (
     : [response.headers.get("set-cookie") || ""];
   assert.equal(cookies.length, 3);
   assert.ok(cookies.some(value => value.startsWith("__Host-rtn_oauth_state=")));
+
+  const gaas = await handleRequest(new Request(
+    "https://customer-auth.example.test/auth/login?return_to=%2Fgaas%2F"
+  ), env);
+  assert.equal(gaas.status, 302);
+  const gaasCookies = typeof gaas.headers.getSetCookie === "function"
+    ? gaas.headers.getSetCookie() : [gaas.headers.get("set-cookie") || ""];
+  assert.ok(gaasCookies.some(value => value.startsWith("__Host-rtn_return_to=%2Fgaas%2F")),
+    "GaaS login must retain /gaas/ as its allowlisted return path");
   assert.ok(cookies.some(value => value.startsWith("__Host-rtn_customer=")));
   assert.ok(cookies.some(value => value.startsWith("__Host-rtn_customer_csrf=")));
 });
