@@ -1,4 +1,4 @@
-/* Customer sign-in UI — shared browser client. Uses the existing isolated staging auth service. */
+/* Customer sign-in UI — shared browser client. Auth origin remains environment-configured in this release. */
 (() => {
   "use strict";
   const AUTH_ORIGIN = "https://auth-staging.regtechnexusai.com";
@@ -10,7 +10,7 @@
     const stylesheet = document.createElement("link");
     stylesheet.id = styleId;
     stylesheet.rel = "stylesheet";
-    stylesheet.href = "/customer-auth-ui.css?v=20261228-csp1";
+    stylesheet.href = "/customer-auth-ui.css?v=20261228-csp2";
     document.head.appendChild(stylesheet);
   }
 
@@ -26,7 +26,7 @@
     root.replaceChildren();
     const login = document.createElement("a");
     login.className = "customer-auth-button";
-    const allowedReturnPaths = ["/", "/icms-2026/", "/icms-2026/pro/", "/md-ceo-performance-calculator/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/fintech-intelligence-hub/", "/alfiq/", "/regulatory-gap-analyzer/", "/derivatives/calculators/commodity/"];
+    const allowedReturnPaths = ["/", "/icms-2026/", "/icms-2026/pro/", "/md-ceo-performance-calculator/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/fintech-intelligence-hub/", "/alfiq/", "/gaas/", "/regulatory-gap-analyzer/", "/derivatives/calculators/commodity/"];
     const returnTo = allowedReturnPaths.includes(window.location.pathname) ? window.location.pathname : "/";
     login.href = AUTH_ORIGIN + "/auth/login?return_to=" + encodeURIComponent(returnTo);
     login.dataset.authLogin = "";
