@@ -6,7 +6,7 @@
   if (!document.querySelector('link[data-rt-glossy-actions]')) {
     var glossyActions = document.createElement("link");
     glossyActions.rel = "stylesheet";
-    glossyActions.href = "/site-wide-shell.css?v=20261228-marble-glass2";
+    glossyActions.href = "/site-wide-shell.css?v=20261228-marble-glass3";
     glossyActions.setAttribute("data-rt-glossy-actions", "true");
     document.head.appendChild(glossyActions);
   }
@@ -26,7 +26,7 @@
       ["#F5C79A","#B9E4D5","#B8CFF2","#E7B9E8"],["#B5E6E8","#EFC1A6","#D3BDF1","#C2E7B9"],
       ["#DCC0F4","#B7D9F3","#F5D09A","#F0BBD0"],["#B9E6CF","#F3C4D9","#B9D6F3","#F3D69B"]
     ];
-    var selector = 'button, input[type="submit"], input[type="button"], input[type="reset"], a.btn, a.button, a.button-link, a.nav-cta, a.cta-button, a[role="button"], .article-links > a, a.source-link, .btn, .button, .primary-button, .secondary-button, .action-button, .rt-shell-nav > a, .hub-nav nav > a, .nav nav > a, .nav-links > a, .hero-actions > a, .hero-actions > button, .actions > a, .actions > button, .button-row > a, .button-row > button';
+    var selector = 'button, input[type="submit"], input[type="button"], input[type="reset"], a.btn, a.button, a.button-link, a.nav-cta, a.cta-button, a[role="button"], a[class*="btn"], a[class*="cta"], a[class*="button"], [role="button"], .article-links > a, a.source-link, .btn, .button, .primary-button, .secondary-button, .action-button, .rt-shell-nav > a, .hub-nav nav > a, .nav nav > a, .nav-links > a, .hero-actions > a, .hero-actions > button, .actions > a, .actions > button, .button-row > a, .button-row > button';
     function apply() {
       var items = document.querySelectorAll(selector);
       Array.prototype.forEach.call(items, function (el, index) {
@@ -351,18 +351,18 @@
   function ensureShellStyles() {
     var latest = document.querySelector('link[data-rt-shell-latest="true"]');
     if (latest) {
-      latest.setAttribute("href", "/site-wide-shell.css?v=20261228-marble-glass2");
+      latest.setAttribute("href", "/site-wide-shell.css?v=20261228-marble-glass3");
       return;
     }
     var links = document.querySelectorAll('link[rel="stylesheet"]');
     for (var i = 0; i < links.length; i++) {
       if (/\/site-wide-shell\.css(?:\?|$)/.test(links[i].getAttribute("href") || "")) {
-        links[i].setAttribute("href", "/site-wide-shell.css?v=20261228-marble-glass2");
+        links[i].setAttribute("href", "/site-wide-shell.css?v=20261228-marble-glass3");
         links[i].setAttribute("data-rt-shell-latest", "true");
         return;
       }
     }
-    document.head.appendChild(make("link", { "rel": "stylesheet", "href": "/site-wide-shell.css?v=20261228-marble-glass2", "data-rt-shell-latest": "true" }));
+    document.head.appendChild(make("link", { "rel": "stylesheet", "href": "/site-wide-shell.css?v=20261228-marble-glass3", "data-rt-shell-latest": "true" }));
   }
 
   function init() {
