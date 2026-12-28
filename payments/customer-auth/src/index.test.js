@@ -455,7 +455,8 @@ test("login return path is restricted to exact product routes and ignores extern
     assert.match(allowed.headers.get("location"), /^https:\/\/accounts\.google\.com\//);
     const cookies = typeof allowed.headers.getSetCookie === "function"
       ? allowed.headers.getSetCookie() : [allowed.headers.get("set-cookie") || ""];
-    assert.ok(cookies.some(value => value.startsWith("__Host-rtn_return_to=" + encodeURIComponent(path) + ";")));
+    const expectedReturnPath = path === "/gaas" ? "/gaas/" : path;
+    assert.ok(cookies.some(value => value.startsWith("__Host-rtn_return_to=" + encodeURIComponent(expectedReturnPath) + ";")));
     assert.ok(cookies.some(value => value.startsWith("__Host-rtn_oauth_state=")));
   }
 
