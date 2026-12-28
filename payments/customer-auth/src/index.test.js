@@ -447,7 +447,7 @@ test("login return path is restricted to exact product routes and ignores extern
     CUSTOMER_AUTH_CALLBACK_URL: "https://customer-auth.example.test/auth/callback",
     CUSTOMER_FRONTEND_ORIGIN: "https://regtechnexusai.com"
   };
-  for (const path of ["/derivatives/calculators/commodity/", "/gaas/", "/regulatory-gap-analyzer/"]) {
+  for (const path of ["/derivatives/calculators/commodity/", "/gaas/", "/gaas", "/regulatory-gap-analyzer/"]) {
     const allowed = await handleRequest(new Request(
       "https://customer-auth.example.test/auth/login?return_to=" + encodeURIComponent(path)
     ), env);
