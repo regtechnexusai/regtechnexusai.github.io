@@ -1689,3 +1689,43 @@ body.homepage-redesign .homepage-start-here__inner {
 }
 :where(body) :is(.article-links > a, a.source-link):hover{filter:saturate(1.12) brightness(1.035)!important;transform:translateY(-1px)!important}
 @media(max-width:600px){:where(body) :is(.article-links > a, a.source-link){min-height:40px!important;padding:8px 11px!important;font-size:clamp(10px,.84em,12px)!important}}
+
+
+/* 2026-12-28 CTA coverage v3.
+   Include custom CTA class names used by the homepage, PayScale tile and GaaS product.
+   Higher-specificity GaaS rules intentionally override legacy page-local button skins. */
+:where(body) :is(a[class*="btn"],a[class*="cta"],a[class*="button"],[role="button"],.site-3d-btn,.calculator-cta){
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;min-width:0!important;max-width:100%!important;min-height:40px!important;
+  padding:9px 13px!important;border:1px solid rgba(255,255,255,.92)!important;border-radius:11px!important;
+  color:#17334F!important;text-decoration:none!important;text-align:center!important;font-weight:750!important;
+  line-height:1.18!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  background-color:var(--rt-marble-b,#77BCEB)!important;
+  background-image:
+    linear-gradient(180deg,rgba(255,255,255,.76),rgba(255,255,255,.04) 46%,rgba(255,255,255,.26)),
+    repeating-linear-gradient(128deg,transparent 0 8px,rgba(255,255,255,.34) 9px,rgba(255,255,255,.05) 11px,transparent 14px 23px),
+    linear-gradient(118deg,var(--rt-marble-a,#A9E8F4),var(--rt-marble-b,#77BCEB) 32%,var(--rt-marble-c,#D6C5F5) 65%,var(--rt-marble-d,#F4BFD5))!important;
+  box-shadow:0 3px 0 rgba(95,112,155,.34),0 6px 13px rgba(72,94,130,.17),inset 0 1px 0 rgba(255,255,255,.96),inset 0 -2px 4px rgba(76,91,130,.12)!important;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease!important;
+}
+:where(body) :is(a[class*="btn"],a[class*="cta"],a[class*="button"],[role="button"],.site-3d-btn,.calculator-cta):hover{
+  filter:saturate(1.12) brightness(1.035)!important;transform:translateY(-1px)!important;
+}
+html body.gaas-page .gaas-actions .btn,
+html body.gaas-page .gaas-final-cta .btn,
+html body.gaas-page .plan-button{
+  min-height:40px!important;padding:9px 13px!important;border-radius:11px!important;
+  color:#17334F!important;background-color:var(--rt-marble-b,#77BCEB)!important;
+  background-image:
+    linear-gradient(180deg,rgba(255,255,255,.76),rgba(255,255,255,.04) 46%,rgba(255,255,255,.26)),
+    repeating-linear-gradient(128deg,transparent 0 8px,rgba(255,255,255,.34) 9px,rgba(255,255,255,.05) 11px,transparent 14px 23px),
+    linear-gradient(118deg,var(--rt-marble-a,#A9E8F4),var(--rt-marble-b,#77BCEB) 32%,var(--rt-marble-c,#D6C5F5) 65%,var(--rt-marble-d,#F4BFD5))!important;
+  border:1px solid rgba(255,255,255,.92)!important;
+  box-shadow:0 3px 0 rgba(95,112,155,.34),0 6px 13px rgba(72,94,130,.17),inset 0 1px 0 rgba(255,255,255,.96)!important;
+}
+@media(max-width:600px){
+  :where(body) :is(a[class*="btn"],a[class*="cta"],a[class*="button"],[role="button"],.site-3d-btn,.calculator-cta),
+  html body.gaas-page .gaas-actions .btn,html body.gaas-page .gaas-final-cta .btn,html body.gaas-page .plan-button{
+    min-height:40px!important;padding:8px 11px!important;font-size:clamp(10px,.84em,13px)!important;
+  }
+}
