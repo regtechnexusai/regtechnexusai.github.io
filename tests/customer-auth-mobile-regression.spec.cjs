@@ -28,6 +28,9 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
   await page.goto(productBase, { waitUntil: "domcontentloaded" });
+  const authStylesheet = page.locator('link#customer-auth-account-menu-style[href*="customer-auth-ui.css"]');
+  await authStylesheet.waitFor({ state: "attached" });
+  assert.equal(await authStylesheet.evaluate(link => link.sheet !== null), true, "account-menu stylesheet must load as an external same-origin resource");
   const menuButton = page.locator("button.rt-shell-menu");
   await menuButton.waitFor({ state: "visible" });
   const root = page.locator("#customer-auth-control");
@@ -44,6 +47,16 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
   assert.ok(triggerBox && triggerBox.width > 0 && triggerBox.height > 0, "account control must have a mobile hit area");
   await accountTrigger.click();
   await root.getByText("Signed in as qa.customer@example.com").waitFor({ state: "visible" });
+  const panelLayout = await panel.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    const trigger = el.parentElement.querySelector("summary").getBoundingClientRect();
+    return { position: getComputedStyle(el).position, left: rect.left, right: rect.right,
+      top: rect.top, triggerBottom: trigger.bottom, viewportWidth: innerWidth };
+  });
+  assert.equal(panelLayout.position, "absolute", "account panel must not participate in header flex layout");
+  assert.ok(panelLayout.left >= 0 && panelLayout.right <= panelLayout.viewportWidth,
+    "account panel must remain within the mobile viewport");
+  assert.ok(panelLayout.top >= panelLayout.triggerBottom, "account panel must open below its trigger");
   await signOut.waitFor({ state: "visible" });
   const signOutStyle = await signOut.evaluate(el => {
     const css = getComputedStyle(el);
@@ -65,8 +78,8 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
   await context.close();
 });
 
-test("mobile signed-out account control is in the header beside the hamburger on all four product pages", async () => {
-  const paths = ["/icms-2026/pro/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/alfiq/"];
+test("mobile signed-out account control and external styles load on public and product pages", async () => {
+  const paths = ["/", "/icms-2026/pro/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/alfiq/", "/regulatory-gap-analyzer/"];
   for (const path of paths) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
@@ -74,6 +87,9 @@ test("mobile signed-out account control is in the header beside the hamburger on
       status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: false })
     }));
     await page.goto((base.endsWith("/") ? base.slice(0, -1) : base) + path, { waitUntil: "domcontentloaded" });
+    const authStylesheet = page.locator('link#customer-auth-account-menu-style[href*="customer-auth-ui.css"]');
+    await authStylesheet.waitFor({ state: "attached" });
+    assert.equal(await authStylesheet.evaluate(link => link.sheet !== null), true, `Account stylesheet must load for ${path}`);
     const menuButton = page.locator("button.rt-shell-menu");
     await menuButton.waitFor({ state: "visible" });
     const accountControl = page.locator("header.rt-shell-header #customer-auth-control");
