@@ -112,7 +112,11 @@ async function audit(db, eventType, customerId = null, reasonCode = null) {
     .bind(crypto.randomUUID(), eventType, customerId, reasonCode).run();
 }
 function safeReturnPath(value) {
-  return typeof value === "string" && RETURN_PATHS.has(value) ? value : "/";
+  if (typeof value !== "string") return "/";
+  if (RETURN_PATHS.has(value)) return value;
+  // Canonicalise a known route when a browser supplies it without its trailing slash.
+  const canonical = value.endsWith("/") ? value : value + "/";
+  return RETURN_PATHS.has(canonical) ? canonical : "/";
 }
 function clearOAuthCookies() {
   const headers = new Headers();
