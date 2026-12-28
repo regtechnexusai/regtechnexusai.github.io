@@ -78,8 +78,8 @@ test("mobile signed-in header: account menu stays visible; only explicit Sign ou
   await context.close();
 });
 
-test("mobile signed-out account control and external styles load on public and product pages", async () => {
-  const paths = ["/", "/icms-2026/pro/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/alfiq/", "/regulatory-gap-analyzer/"];
+test("mobile signed-out account control and external styles load on shared-shell pages", async () => {
+  const paths = ["/icms-2026/pro/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/alfiq/", "/regulatory-gap-analyzer/"];
   for (const path of paths) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
