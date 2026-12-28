@@ -1522,6 +1522,79 @@ body:not(.homepage-redesign) .poster-footer .btn{flex:0 0 auto}
 }
 @media(prefers-reduced-motion:reduce){body:not(.homepage-redesign) .student-hero-actions a{transition:none}}
 </style>
+
+  <!-- 2026-12-28: Student Hub mobile contrast and marble-glass CTA refinement; presentation only. -->
+  <style id="student-hub-marble-glass-ui">
+    .hero h1,
+    .hero .hero-grid > div > h1 {
+      color:#123f73 !important;
+      -webkit-text-fill-color:#123f73 !important;
+      text-shadow:0 1px 0 rgba(255,255,255,.55);
+      opacity:1 !important;
+    }
+    .hero .hero-card,
+    .hero .hero-card h2,
+    .hero .hero-card li {
+      color:#17324d !important;
+      -webkit-text-fill-color:currentColor;
+    }
+    .hero .hero-card h2 { color:#075f62 !important; }
+    .hero .hero-card li { color:#263e53 !important; }
+    .hero-actions .btn,
+    .personalize-card .btn,
+    .tool-actions button,
+    .study-workspace button,
+    .tool-workspace button {
+      position:relative;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:42px;
+      padding:9px 14px;
+      border:1px solid rgba(255,255,255,.92) !important;
+      border-radius:13px !important;
+      color:#17324d !important;
+      -webkit-text-fill-color:#17324d;
+      font-size:clamp(.82rem,2.6vw,.98rem);
+      font-weight:800;
+      line-height:1.25;
+      text-align:center;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      background-image:
+        linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.12) 48%,rgba(255,255,255,.46)),
+        repeating-linear-gradient(124deg,transparent 0 17px,rgba(255,255,255,.30) 18px 20px,transparent 21px 39px),
+        radial-gradient(ellipse at 18% 22%,var(--rt-student-a,#b7e8e2),transparent 52%),
+        radial-gradient(ellipse at 82% 72%,var(--rt-student-b,#e7c8ed),transparent 55%),
+        linear-gradient(120deg,var(--rt-student-c,#9fc9ed),var(--rt-student-d,#f2d8c4)) !important;
+      box-shadow:0 3px 0 rgba(20,74,98,.22),0 8px 17px rgba(22,62,88,.12),inset 0 1px 0 rgba(255,255,255,.95) !important;
+      text-decoration:none !important;
+      transition:transform .18s ease,box-shadow .18s ease;
+    }
+    .hero-actions .btn-primary { --rt-student-a:#9ed8ff;--rt-student-b:#c5b4f3;--rt-student-c:#5bb6cf;--rt-student-d:#f2c7d8; }
+    .hero-actions .btn-secondary { --rt-student-a:#a8e8d1;--rt-student-b:#f4c4d8;--rt-student-c:#b7e5df;--rt-student-d:#d9d0fa; }
+    .personalize-card .btn { --rt-student-a:#f3d49c;--rt-student-b:#a8d8ef;--rt-student-c:#f2c5b5;--rt-student-d:#c8e5c9; }
+    .tool-actions button:nth-child(3n+1),.study-workspace button:nth-child(3n+1) { --rt-student-a:#a9e0dc;--rt-student-b:#f2c7d8;--rt-student-c:#a8c9f2;--rt-student-d:#f0d9a9; }
+    .tool-actions button:nth-child(3n+2),.study-workspace button:nth-child(3n+2) { --rt-student-a:#c9baf1;--rt-student-b:#a9dfe9;--rt-student-c:#e9c2d6;--rt-student-d:#bde5c9; }
+    .tool-actions button:nth-child(3n),.study-workspace button:nth-child(3n) { --rt-student-a:#f0d39f;--rt-student-b:#b5d6f2;--rt-student-c:#c8e8d4;--rt-student-d:#e8bcd9; }
+    .hero-actions .btn:hover,
+    .personalize-card .btn:hover,
+    .tool-actions button:hover,
+    .study-workspace button:hover,
+    .tool-workspace button:hover { transform:translateY(-1px);box-shadow:0 4px 0 rgba(20,74,98,.2),0 11px 20px rgba(22,62,88,.16),inset 0 1px 0 #fff !important; }
+    .hero-actions .btn:focus-visible,
+    .personalize-card .btn:focus-visible,
+    .tool-actions button:focus-visible,
+    .study-workspace button:focus-visible,
+    .tool-workspace button:focus-visible { outline:3px solid #075f9b;outline-offset:3px; }
+    @media(max-width:650px){
+      .hero h1,.hero .hero-grid > div > h1 { color:#123f73 !important;font-size:clamp(2.15rem,9vw,3rem);line-height:1.08; }
+      .hero .hero-card { background:linear-gradient(145deg,#fff 0%,#edf7ff 52%,#f7efff 100%) !important; }
+      .hero-actions { gap:10px; }
+      .hero-actions .btn { width:100%;min-height:42px;padding:8px 12px;font-size:clamp(.84rem,3.5vw,.96rem); }
+    }
+  </style>
+
 </head>
 
 <body><a class="skip-link" href="#main-content">Skip to content</a>
