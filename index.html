@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com 'sha256-5uTqTjndPaQz2y84dslsQj5a/822ilzGQSo7j6/19sg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://auth-staging.regtechnexusai.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com 'sha256-5uTqTjndPaQz2y84dslsQj5a/822ilzGQSo7j6/19sg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://auth-staging.regtechnexusai.com; frame-src 'self' https://tally.so; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TF41MZMKPN"></script>
@@ -312,6 +312,16 @@ body.homepage-redesign #work.section.intro p{overflow-wrap:anywhere}
 .customer-auth-status{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#17334c;font-size:12px;font-weight:700}
 @media(max-width:1100px){.customer-auth-control{margin:0 8px 0 auto}.customer-auth-button{min-height:40px;padding:9px 12px;font-size:12px}}
 @media(max-width:520px){.customer-auth-control{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;margin:0 4px 0 auto!important;padding:0!important;width:auto!important;height:auto!important;min-width:0!important;max-width:160px!important;flex:0 0 auto!important;position:relative!important;z-index:50!important;overflow:visible!important;pointer-events:auto!important}.customer-auth-control .customer-auth-status{display:inline-block!important;visibility:visible!important;opacity:1!important;max-width:46px!important;color:#17334c!important;font-size:10px!important;font-weight:700!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;pointer-events:none!important}.customer-auth-control .customer-auth-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;position:static!important;width:auto!important;height:auto!important;min-width:0!important;min-height:34px!important;margin:0!important;padding:7px 9px!important;border:1px solid #075b9b!important;border-radius:9px!important;background:#f4faff!important;color:#075b9b!important;font-family:inherit!important;font-size:10px!important;font-weight:700!important;line-height:1.1!important;text-decoration:none!important;white-space:nowrap!important;box-shadow:0 2px 0 rgba(9,86,168,.12)!important;pointer-events:auto!important;cursor:pointer!important}.customer-auth-control .customer-auth-button:active{background:#eaf5ff!important}.customer-auth-control .customer-auth-button[disabled]{opacity:.65!important;cursor:wait!important}}\n</style>
+
+<style id="briefing-signup-tally-20261229">
+.briefing-signup{scroll-margin-top:28px}
+.briefing-signup .briefing-signup-intro{max-width:620px;line-height:1.7}
+.briefing-signup .briefing-signup-panel{min-width:0;width:100%;max-width:760px}
+.briefing-tally-embed{display:block;width:100%;min-height:520px;border:1px solid #d6e3ec;border-radius:16px;background:#fff;box-shadow:0 12px 32px rgba(16,43,78,.07)}
+.briefing-privacy-note,.briefing-confirmation-note{margin:14px 0 0;padding:13px 15px;border-left:4px solid #15939f;border-radius:8px;background:#f2f8fa;color:#40566a;font-size:12px;line-height:1.65}
+.briefing-confirmation-note{border-left-color:#0956a8;background:#f4f8fd}
+@media(max-width:760px){.briefing-signup .briefing-signup-panel{max-width:none}.briefing-tally-embed{min-height:560px;border-radius:12px}.briefing-privacy-note,.briefing-confirmation-note{font-size:11.5px}}
+</style>
 
 <link rel="stylesheet" href="/homepage-iridescent-hero.css?v=20261227-octolane-wave1">
 </head>
@@ -1496,8 +1506,7 @@ body.homepage-redesign #work.section.intro p{overflow-wrap:anywhere}
 
     </div>
 
-    <a
-      href="mailto:info@regtechnexusai.com?subject=RegTech%20Nexus%20AI%20briefing">
+    <a href="#briefing-signup">
       Join the briefing list →
     </a>
 
@@ -1737,7 +1746,7 @@ body.homepage-redesign #work.section.intro p{overflow-wrap:anywhere}
      BRIEFING
 ========================================================= -->
 
-<section class="briefing-section">
+<section id="briefing-signup" class="briefing-section briefing-signup">
 
   <div>
 
@@ -1749,21 +1758,44 @@ body.homepage-redesign #work.section.intro p{overflow-wrap:anywhere}
       Receive the next practical update.
     </h2>
 
-  </div>
-
-  <div>
-
-    <p>
-      Send a short request to join the RegTech Nexus AI briefing list.
-      Updates will focus on banking regulation, financial crime,
-      SupTech, responsible AI and practical governance.
+    <p class="briefing-signup-intro">
+      Subscribe for practical updates on banking regulation, financial crime,
+      SupTech, responsible AI and governance.
     </p>
 
-    <a
-      class="btn primary"
-      href="mailto:info@regtechnexusai.com?subject=Join%20RegTech%20Nexus%20AI%20briefing&amp;body=Please%20add%20me%20to%20the%20RegTech%20Nexus%20AI%20briefing%20list.">
-      Request briefing access →
-    </a>
+  </div>
+
+  <div class="briefing-signup-panel">
+
+    <iframe
+      class="briefing-tally-embed"
+      data-tally-form-id="REPLACE_WITH_TALLY_FORM_ID"
+      src="https://tally.so/embed/REPLACE_WITH_TALLY_FORM_ID?alignLeft=1&amp;hideTitle=1&amp;transparentBackground=1&amp;dynamicHeight=1"
+      title="RegTech Nexus AI regulatory briefing signup"
+      loading="lazy"
+      width="100%"
+      height="520"
+      frameborder="0"
+      marginheight="0"
+      marginwidth="0">
+    </iframe>
+
+    <p class="briefing-privacy-note">
+      <strong>Privacy and responsible-use notice:</strong>
+      Please submit only your own contact details and information you are authorised to share.
+      Do not submit confidential banking information, customer or account details,
+      transaction records, credentials, restricted institutional documents or other
+      sensitive data. This signup is for briefing updates, not for submitting cases
+      or requesting regulatory advice.
+    </p>
+
+    <p class="briefing-confirmation-note">
+      After a successful submission, the form confirmation message should read:
+      “Thank you for subscribing to RegTech Nexus AI Regulatory Briefings. You will
+      receive updates covering banking regulation, financial crime, SupTech,
+      responsible AI and practical governance. Please verify regulatory developments
+      against their official sources.”
+    </p>
 
   </div>
 
