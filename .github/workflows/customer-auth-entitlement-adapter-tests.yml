@@ -1,6 +1,7 @@
 name: Customer auth and entitlement adapter tests
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "payments/customer-auth/**"
@@ -8,6 +9,7 @@ on:
       - ".github/workflows/customer-auth-entitlement-adapter-tests.yml"
   push:
     branches:
+      - main
       - "feat/staging-entitlement-adapter-no-duplicate-ledger-20261217"
     paths:
       - "payments/customer-auth/**"
