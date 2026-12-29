@@ -44,7 +44,13 @@
 @media(max-width:760px){.assurance-page .assurance-card > p > a{width:100%;box-sizing:border-box;text-align:center}.assurance-page .assurance-actions .assurance-btn{min-height:50px}}
 @media(prefers-reduced-motion:reduce){.assurance-page .assurance-actions .assurance-btn,.assurance-page .assurance-card > p > a{transition:none}}
 
-</style></head>
+</style>
+<style id="institutional-page-accessibility-fix">
+/* The shell appends this control after the page content; keep it in document flow
+   so it cannot cover disclosures, cards, or footer links on smaller viewports. */
+body .rt-back-home{position:static!important;display:inline-flex!important;margin:18px clamp(20px,6vw,96px) 24px!important;vertical-align:top;z-index:auto!important;max-width:calc(100% - 40px)}
+</style>
+</head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav"><a class="brand" href="/" aria-label="RegTech Nexus AI home"><img class="brand-logo" src="/regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI" width="190" height="62"></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/tradeguard/">TradeGuard</a><a href="/regulatory-gap-analyzer/">Policy Gap Analyzer</a><a href="/icms-2026/">ICMS Toolkit</a><a href="/case-studies/">Case Studies</a><a href="/student/">Student Hub</a></nav></header>
