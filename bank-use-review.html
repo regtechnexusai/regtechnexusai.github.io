@@ -30,6 +30,12 @@
 
 <link rel="stylesheet" href="/site-wide-shell.css?v=20261015-v1">
 <script src="/site-wide-shell.js?v=20261015-v1" defer></script>
+
+<style id="institutional-page-accessibility-fix">
+/* The shell appends this control after the page content; keep it in document flow
+   so it cannot cover disclosures, cards, or footer links on smaller viewports. */
+body .rt-back-home{position:static!important;display:inline-flex!important;margin:18px clamp(20px,6vw,96px) 24px!important;vertical-align:top;z-index:auto!important;max-width:calc(100% - 40px)}
+</style>
 </head>
 <body class="bank-review-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
