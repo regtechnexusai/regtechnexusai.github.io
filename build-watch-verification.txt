@@ -1,5 +1,0 @@
-Temporary verification marker.
-
-Purpose: verify that a root-level, website-only repository change does not trigger the Cloudflare regtech-customer-auth-staging Worker when its build watch include path is limited to payments/customer-auth/*.
-
-Remove this file after the test is recorded.
