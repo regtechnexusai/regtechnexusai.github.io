@@ -147,6 +147,14 @@
   function ensureTrustLinks() {
     var footer = document.querySelector("footer");
     if (!footer || footer.querySelector(".rt-trust-links")) return;
+    // Custom page footers may already contain all three governance links.
+    // Do not append a second, detached governance block beneath those footers.
+    var hasCompleteGovernanceLinks = [
+      "/engagement-policy/", "/trust/", "/vendor-due-diligence/"
+    ].every(function (href) {
+      return !!footer.querySelector('a[href="' + href + '"]');
+    });
+    if (hasCompleteGovernanceLinks) return;
     var group = make("div", { "class": "rt-trust-links", "aria-label": "Institutional governance links" },
       '<b>Institutional governance</b>' +
       '<a href="/engagement-policy/">Engagement Policy</a>' +
