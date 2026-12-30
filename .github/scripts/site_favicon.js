@@ -24,7 +24,7 @@ const TARGET_SOURCE_PATHS = new Set([
 ]);
 const REQUIRED_PAGES = [
   "index.html",
-  "icms-2026/index.html",
+  "icms/index.html",
   "md-ceo-performance-calculator/index.html",
   "regulatory-gap-analyzer/index.html",
   "trust/index.html",
