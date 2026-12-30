@@ -45,10 +45,10 @@ function boot() {
     createElement: tag => makeElement(tag)
   };
   const win = { setTimeout: fn => fn(), print() {} };
-  vm.runInNewContext(fs.readFileSync('icms-2026/icms.js','utf8'), {
+  vm.runInNewContext(fs.readFileSync('icms/icms.js','utf8'), {
     document: doc, window: win, setTimeout: fn => fn(), Date, Number, Math, String,
     Blob: function(){}, URL: { createObjectURL(){return ''}, revokeObjectURL(){} }
-  }, { filename: 'icms-2026/icms.js' });
+  }, { filename: 'icms/icms.js' });
   return { ids, get, questions, form, inputs };
 }
 function submit(app) { app.form.listeners.submit({ preventDefault() {} }); }
@@ -107,4 +107,24 @@ test('ICMS AHR rejects values outside 0–100', () => {
   app.get('ahr-reputation').value = '60';
   app.inputs[1].listeners.input();
   assert.match(app.get('ahr-output').textContent, /Enter all three component scores/);
+});
+
+test('evergreen ICMS route preserves calculator assets and legacy route redirects', () => {
+  const page = fs.readFileSync('icms/index.html', 'utf8');
+  const legacy = fs.readFileSync('icms-2026/index.html', 'utf8');
+  const pro = fs.readFileSync('icms/pro/index.html', 'utf8');
+  const legacyPro = fs.readFileSync('icms-2026/pro/index.html', 'utf8');
+  for (const asset of ['icms.js', 'obligation-register.js', 'obligation-register.css']) {
+    assert.match(page, new RegExp(asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.ok(fs.existsSync('icms/' + asset), 'Missing preserved ICMS asset: ' + asset);
+  }
+  assert.match(page, /canonical[^>]+https:\/\/regtechnexusai\.com\/icms\//i);
+  assert.match(page, /id="icms-assessment-form"/);
+  assert.match(page, /id="cap-tracker"/);
+  assert.match(pro, /ICMS Toolkit <span>Pro<\/span>/);
+  assert.match(pro, /\.\.\/\#icms-obligation-register/);
+  assert.match(legacy, /location\.replace\("\/icms\//);
+  assert.match(legacyPro, /location\.replace\("\/icms\/pro\//);
+  assert.match(legacy, /https:\/\/regtechnexusai\.com\/icms\//);
+  assert.match(legacyPro, /https:\/\/regtechnexusai\.com\/icms\/pro\//);
 });
