@@ -32,6 +32,7 @@
 </script>
 <link rel="stylesheet" href="../styles.css?v=20260928-ui8">
 <link rel="stylesheet" href="regulatory-gap-analyzer.css?v=20260928-v3">
+<link rel="stylesheet" href="/enterprise-ux.css?v=20261230-enterprise1">
 
 <link rel="stylesheet" href="/site-wide-shell.css?v=20261015-v1">
 <script src="/site-wide-shell.js?v=20261228-csp2" defer></script>
@@ -82,6 +83,32 @@
 <section id="analyzer" class="reggap-workspace-section">
   <div class="reggap-section-intro"><div class="kicker">LIVE PUBLIC PILOT</div><h2>Review a policy<br><span>without losing the trail.</span></h2><p>Choose one source-mapped pack, enter a short policy excerpt and ask the analyzer to identify review signals. The output is a starting point for professional challenge—not a final compliance conclusion.</p></div>
   <div class="reggap-workspace" aria-labelledby="workspace-title">
+  <div class="reggap-safe-use" role="note" aria-labelledby="reggap-safe-use-title">
+    <div class="reggap-safe-use__badge"><span aria-hidden="true">🔒</span> CLIENT-SIDE PROCESSING</div>
+    <h3 id="reggap-safe-use-title">Prepare information safely before analysis</h3>
+    <p class="reggap-safe-use__assurance">Your policy text is analyzed locally in your browser and is not transmitted to RegTech Nexus AI servers by the analyzer.</p>
+    <div class="reggap-safe-use__columns">
+      <div>
+        <h4>Do</h4>
+        <ul>
+          <li>Use public, synthetic or appropriately authorised non-sensitive excerpts.</li>
+          <li>Remove customer names, account numbers and personal identifiers.</li>
+          <li>Redact confidential institutional details and live case facts.</li>
+          <li>Check the document version, jurisdiction and source before review.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Don't</h4>
+        <ul>
+          <li>Paste customer KYC files, identity documents or account statements.</li>
+          <li>Include passwords, credentials, API keys or cryptographic material.</li>
+          <li>Submit unredacted SAR/STR details or investigation records.</li>
+          <li>Upload restricted board papers or supervisory correspondence without authorisation.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="reggap-safe-use__footnote">The analyzer does not validate control operating effectiveness. Review all outputs against current authoritative sources, applicable requirements and institutional evidence. Use the export functions only in accordance with your organisation's information-handling rules.</p>
+  </div>
     <div class="reggap-workspace-head"><div><div class="tag">RNX-PCA-01 · TRANSPARENT REVIEW ENGINE</div><h3 id="workspace-title">Policy-to-control comparison</h3><p>All fields below remain in this browser until you export or clear them.</p></div><span class="reggap-build-badge">PHASE 1 · NO SERVER UPLOAD</span></div>
     <div class="reggap-input-grid">
       <label id="framework-field" class="reggap-framework-field">Framework / jurisdiction
