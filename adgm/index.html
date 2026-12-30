@@ -9,6 +9,8 @@
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="canonical" href="https://regtechnexusai.com/adgm/">
+  <link rel="stylesheet" href="/site-wide-shell.css?v=20261230-mobile-menu-left-align-v2">
+  <script src="/site-wide-shell.js?v=20261126-home-mobile-overflow-footer-brand-v1" defer></script>
   <link rel="icon" type="image/png" href="/regtech-nexus-ai-logo-2026.png">
   <title>ADGM &amp; FSRA Readiness | RegTech Nexus AI</title>
   <meta property="og:type" content="website">
@@ -103,6 +105,21 @@
     .adgm-footer-note p{margin:0 0 7px;color:inherit!important}.adgm-footer-note p:last-child{color:#E5D2A7!important}
     :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
+
+    /* ADGM page: reuse the main site's complete navigation, account and search shell. */
+    body > header.adgm-main-header{background:#4A1024!important;background-color:#4A1024!important;background-image:none!important;color:#F5F0E6!important;border-bottom:2px solid #C8A96B!important;box-shadow:0 5px 20px rgba(22,5,12,.22)!important}
+    body > header.adgm-main-header .brand{background:#F5F0E6!important;border:1px solid rgba(229,210,167,.8)!important;border-radius:5px!important;padding:4px 8px!important;display:flex!important;align-items:center!important}
+    body > header.adgm-main-header .brand-logo{display:block!important;width:190px!important;height:62px!important;max-width:100%!important;object-fit:contain!important}
+    body > header.adgm-main-header nav a,body > header.adgm-main-header .menu{color:#F5F0E6!important}
+    body > header.adgm-main-header .menu{background:transparent!important;border:1px solid rgba(229,210,167,.65)!important}
+    body > header.adgm-main-header .customer-auth-button{background:#F5F0E6!important;color:#4A1024!important;border:1px solid #E5D2A7!important}
+    body > header.adgm-main-header .nav-cta{background:#D8BC82!important;color:#35101F!important;border:1px solid #E5D2A7!important}
+    body > header.adgm-main-header .rnx-search-trigger{background:#F5F0E6!important;color:#4A1024!important;border-color:#E5D2A7!important}
+    body > header.adgm-main-header nav.is-open{background:#3A0D1D!important;border:1px solid rgba(229,210,167,.55)!important}
+    body > header.adgm-main-header nav.is-open a{color:#F5F0E6!important}
+    body > header.adgm-main-header nav.is-open .nav-menu-heading{color:#E5D2A7!important}
+    @media(max-width:760px){body > header.adgm-main-header .brand{max-width:145px!important;padding:3px 5px!important}body > header.adgm-main-header .brand-logo{width:132px!important;height:48px!important}body > header.adgm-main-header .customer-auth-button{font-size:11px!important;padding:8px 10px!important}body > header.adgm-main-header .nav-cta{display:none!important}}
+
     /* Page-scoped colour enforcement: keep header/footer in the same burgundy family and remove legacy multicolour button fills. */
     body .adgm-hero header#adgm-page-header.adgm-header{background:#4A1024!important;background-color:#4A1024!important;background-image:none!important;color:#F5F0E6!important;border-bottom:2px solid #C8A96B!important}
     body .adgm-hero header#adgm-page-header .adgm-nav a:not(.adgm-nav-cta){color:#F5F0E6!important}
@@ -130,17 +147,35 @@
   </style>
 </head>
 <body>
+  <header class="nav adgm-main-header" aria-label="RegTech Nexus AI site navigation">
+    <a class="brand" href="/" aria-label="RegTech Nexus AI home">
+      <picture class="brand-logo-picture">
+        <img class="brand-logo" src="/regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI" width="190" height="62" decoding="async">
+      </picture>
+    </a>
+    <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">☰</button>
+    <nav id="main-nav" aria-label="Main navigation">
+      <span class="nav-menu-heading">ADGM &amp; FSRA</span>
+      <a href="#framework">Review dimensions</a>
+      <a href="#approach">Our approach</a>
+      <a href="#safeguards">Scope &amp; safeguards</a>
+      <a href="https://regtechnexusai.com/global-financial-systems.html">International Readiness</a>
+      <span class="nav-menu-heading">Explore RegTech Nexus AI</span>
+      <a href="/">Home</a>
+      <a href="/fintech-intelligence-hub/">FinTech Intelligence Hub</a>
+      <a href="/global-ai-hub/">Global AI Governance Hub</a>
+      <a href="/gaas/">AlfiQ GaaS</a>
+      <a href="/insights.html">Insights</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/trust/">Trust &amp; Verification</a>
+    </nav>
+    <div id="customer-auth-control" class="customer-auth-control" aria-live="polite">
+      <a class="customer-auth-button" href="https://auth-staging.regtechnexusai.com/auth/login" data-auth-login>Log in</a>
+    </div>
+    <a class="nav-cta nav-cta-gloss" href="https://regtechnexusai.com/global-financial-systems.html">Readiness workspace ↗</a>
+  </header>
   <section class="adgm-hero">
     <div class="adgm-shell">
-      <header id="adgm-page-header" class="adgm-header" style="background:#4A1024!important;background-color:#4A1024!important;background-image:none!important;color:#F5F0E6!important;border-bottom:2px solid #C8A96B!important;">
-        <a class="adgm-brand" href="/" aria-label="RegTech Nexus AI home"><img src="/assets/adgm-regtech-nexus-logo.webp" alt="RegTech Nexus AI — Audit &amp; Regulatory Intelligence" width="190" height="69"></a>
-        <nav class="adgm-nav" aria-label="Page navigation">
-          <a href="#framework">Review dimensions</a>
-          <a href="#approach">Our approach</a>
-          <a href="#safeguards">Scope &amp; safeguards</a>
-          <a class="adgm-nav-cta" href="https://regtechnexusai.com/global-financial-systems.html">Readiness workspace ↗</a>
-        </nav>
-      </header>
       <div class="adgm-hero-inner">
         <div class="adgm-eyebrow">Abu Dhabi Global Market · FSRA</div>
         <h1>Regulatory clarity.<br><span>Governance-led readiness.</span></h1>
@@ -220,7 +255,7 @@
   <footer id="adgm-site-footer" class="adgm-footer">
     <div class="adgm-shell">
       <div class="adgm-footer-top">
-        <a href="/" aria-label="RegTech Nexus AI home"><img src="/assets/adgm-regtech-nexus-logo.webp" alt="RegTech Nexus AI — Audit &amp; Regulatory Intelligence" width="190" height="69"></a>
+        <a href="/" aria-label="RegTech Nexus AI home"><img src="/regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI — Audit &amp; Regulatory Intelligence" width="190" height="69"></a>
         <nav class="adgm-footer-links" aria-label="Footer navigation">
           <a href="/">Home</a><a href="https://regtechnexusai.com/global-financial-systems.html">International Readiness</a><a href="https://regtechnexusai.com/trust/">Trust &amp; Verification</a><a href="https://regtechnexusai.com/contact.html">Contact</a>
         </nav>
@@ -232,5 +267,6 @@
       </div>
     </div>
   </footer>
+  <script src="/site-search.js" defer></script>
 </body>
 </html>
