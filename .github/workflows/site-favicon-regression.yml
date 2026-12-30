@@ -63,7 +63,7 @@ jobs:
           (async () => {
             const root = process.argv[2];
             const png = path.join(root, "regtech-nexus-ai-logo-460.png");
-            const page = path.join(root, "icms-2026/index.html");
+            const page = path.join(root, "icms/index.html");
             const meta = await sharp(png).metadata();
             const bytes = fs.statSync(png).size;
             const html = fs.readFileSync(page, "utf8");
@@ -86,6 +86,6 @@ jobs:
           name: icms-logo-fallback-preview
           path: |
             ${{ runner.temp }}/icms-logo-fallback-test-site/regtech-nexus-ai-logo-460.png
-            ${{ runner.temp }}/icms-logo-fallback-test-site/icms-2026/index.html
+            ${{ runner.temp }}/icms-logo-fallback-test-site/icms/index.html
           retention-days: 7
 
