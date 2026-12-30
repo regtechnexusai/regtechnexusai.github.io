@@ -3985,3 +3985,153 @@ body.insights-page #cryptocurrency-risks-central-banks-2027 .crcb section p{
     overflow-x:auto;
   }
 }
+
+
+/* Enterprise UX refresh — structural spacing, CTA hierarchy and product clarity. */
+body.homepage-redesign .hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px;
+}
+body.homepage-redesign .hero-actions .btn{
+  min-height:46px;
+  box-sizing:border-box;
+  line-height:1.35;
+  white-space:normal;
+}
+body.homepage-redesign .platform-pathway{
+  gap:14px;
+}
+body.homepage-redesign .platform-pathway__button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  align-self:flex-start;
+  min-height:44px;
+  padding:11px 17px;
+  border-radius:10px;
+  line-height:1.35;
+  text-decoration:none;
+}
+body.homepage-redesign .homepage-flagship-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px;
+  align-items:stretch;
+}
+body.homepage-redesign .homepage-flagship-card{
+  gap:12px;
+  min-height:250px;
+  padding:24px;
+}
+body.homepage-redesign .homepage-flagship-card__number{
+  display:block;
+  min-height:2.8em;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+body.homepage-redesign .homepage-flagship-card h3{
+  margin:0;
+}
+body.homepage-redesign .homepage-flagship-card p{
+  margin:0 0 8px;
+}
+body.homepage-redesign .homepage-flagship-card a{
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  margin-top:auto;
+  padding:9px 13px;
+  border:1px solid #c9dce8;
+  border-radius:9px;
+  background:#f3f8fc;
+  color:#0956a8;
+  line-height:1.4;
+}
+.institutional-products{
+  padding:clamp(46px,6vw,82px) clamp(22px,7vw,96px);
+  background:#f5f9fb;
+  border-bottom:1px solid #dce7ed;
+}
+.institutional-products__inner{max-width:1240px;margin:0 auto}
+.institutional-products h2{
+  margin:10px 0 14px;
+  color:#102b49;
+  font-size:clamp(30px,3.6vw,46px);
+  line-height:1.12;
+  letter-spacing:-.035em;
+}
+.institutional-products h2 span{color:#087f8c}
+.institutional-products__lead{
+  max-width:780px;
+  color:#536579;
+  line-height:1.75;
+  margin:0 0 26px;
+}
+.institutional-products__grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+}
+.institutional-product-card{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-width:0;
+  padding:22px;
+  border:1px solid #d9e5eb;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 8px 24px rgba(16,43,73,.045);
+  gap:12px;
+}
+.institutional-product-card>span{
+  color:#087f8c;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.09em;
+  line-height:1.5;
+}
+.institutional-product-card h3{
+  margin:0;
+  color:#102b49;
+  font-size:19px;
+  line-height:1.25;
+}
+.institutional-product-card p{
+  margin:0;
+  color:#536579;
+  font-size:13px;
+  line-height:1.7;
+}
+.institutional-product-card a{
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  margin-top:auto;
+  padding:9px 13px;
+  border-radius:9px;
+  border:1px solid #c9dce8;
+  background:#f3f8fc;
+  color:#0956a8;
+  font-size:12px;
+  font-weight:800;
+  line-height:1.4;
+  text-decoration:none;
+}
+.institutional-product-card a:hover,
+body.homepage-redesign .homepage-flagship-card a:hover{
+  background:#e8f3f8;
+  text-decoration:none;
+}
+@media(max-width:1100px){
+  body.homepage-redesign .homepage-flagship-grid,
+  .institutional-products__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  body.homepage-redesign .homepage-flagship-grid,
+  .institutional-products__grid{grid-template-columns:minmax(0,1fr)}
+  body.homepage-redesign .homepage-flagship-card{min-height:0;padding:21px}
+  body.homepage-redesign .homepage-flagship-card__number{min-height:0}
+  body.homepage-redesign .hero-actions .btn{width:100%;justify-content:center}
+}
