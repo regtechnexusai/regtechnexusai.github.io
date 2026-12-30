@@ -14,7 +14,7 @@ const SOURCE_HEIGHT = 476;
 const OUTPUT_WIDTH = 460;
 const OUTPUT_HEIGHT = 157;
 const MAX_BYTES = 120000;
-const PAGE_REL = "icms-2026/index.html";
+const PAGE_REL = "icms/index.html";
 
 const WEBP_SOURCE = '<source srcset="../regtech-nexus-ai-logo-2026.webp" type="image/webp">';
 const HEADER_OLD = '<img class="brand-logo" src="../regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI" width="160" height="55">';
