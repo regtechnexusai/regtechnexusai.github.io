@@ -58,7 +58,11 @@
 </section>
 
 <section class="reggap-notice-wrap">
-  <div class="reggap-notice"><strong>Public pilot — independent review support</strong><p>Analysis runs in your browser; this page does not send policy text to a server. Use synthetic, public or non-sensitive excerpts only. Results are review signals—not compliance certification, legal advice or a regulatory decision. Verify current official sources, applicability and evidence with authorised professionals.</p></div>
+  <div class="reggap-notice reggap-client-side-notice" role="note">
+    <strong>🔒 CLIENT-SIDE PROCESSING</strong>
+    <p><strong>Client-Side Processing: Your data is analyzed locally in your browser and is never transmitted to our servers.</strong></p>
+    <p>Use synthetic, public or non-sensitive excerpts only. Analysis is performed in this browser; do not submit confidential institutional material. Results are review signals—not compliance certification, legal advice or a regulatory decision. Verify current official sources, applicability and evidence with authorised professionals.</p>
+  </div>
 </section>
 
 <section class="reggap-notice-wrap" aria-labelledby="tool-pathway-title">
@@ -82,7 +86,7 @@
 <section id="analyzer" class="reggap-workspace-section">
   <div class="reggap-section-intro"><div class="kicker">LIVE PUBLIC PILOT</div><h2>Review a policy<br><span>without losing the trail.</span></h2><p>Choose one source-mapped pack, enter a short policy excerpt and ask the analyzer to identify review signals. The output is a starting point for professional challenge—not a final compliance conclusion.</p></div>
   <div class="reggap-workspace" aria-labelledby="workspace-title">
-    <div class="reggap-workspace-head"><div><div class="tag">RNX-PCA-01 · TRANSPARENT REVIEW ENGINE</div><h3 id="workspace-title">Policy-to-control comparison</h3><p>All fields below remain in this browser until you export or clear them.</p></div><span class="reggap-build-badge">PHASE 1 · NO SERVER UPLOAD</span></div>
+    <div class="reggap-workspace-head"><div><div class="tag">RNX-PCA-01 · TRANSPARENT REVIEW ENGINE</div><h3 id="workspace-title">Policy-to-control comparison</h3><p>All fields below remain in this browser until you export or clear them.</p></div><span class="reggap-build-badge">CLIENT-SIDE · NO SERVER UPLOAD</span></div>
     <div class="reggap-input-grid">
       <label id="framework-field" class="reggap-framework-field">Framework / jurisdiction
         <select id="framework-select" aria-describedby="framework-help">
@@ -105,7 +109,7 @@
         <textarea id="policy-text" rows="14" maxlength="12000" placeholder="Paste a short policy excerpt here, or load the synthetic sample.\n\nExample: The institution identifies customers and beneficial owners at onboarding. High-risk relationships are subject to enhanced review. Suspicious activity is escalated to the MLRO for consideration of reporting. Staff receive periodic AML training."></textarea>
         <span class="reggap-character-count" id="character-count">0 / 12,000</span>
       </label>
-      <aside class="reggap-input-guidance"><div class="tag">GOOD INPUT</div><h4>Write what the policy actually says.</h4><ul><li>Include the control owner or escalation role where known.</li><li>Include frequency, threshold, evidence or review triggers.</li><li>Keep confidential identifiers and live case facts out of the public pilot.</li></ul><div class="reggap-mini-callout"><strong>Why this matters</strong><span>Semantic similarity alone can miss exceptions and outdated thresholds. The result must remain challengeable.</span></div></aside>
+      <aside class="reggap-input-guidance"><div class="tag">SAFE INPUT CHECKLIST</div><h4>Do</h4><ul><li>Use public, synthetic or properly anonymised policy excerpts.</li><li>Remove customer names, account numbers and personal identifiers.</li><li>Check the document version, jurisdiction and source.</li><li>Include control owners, review frequency and evidence requirements where relevant.</li></ul><h4>Don't</h4><ul><li>Upload KYC files, identity documents or customer statements.</li><li>Enter credentials, cryptographic keys or security secrets.</li><li>Submit unredacted SAR/STR or investigation information.</li><li>Paste confidential board papers or restricted supervisory correspondence.</li></ul><div class="reggap-mini-callout"><strong>Human review remains mandatory</strong><span>Text matching can miss exceptions, context and outdated thresholds. Independently verify every observation.</span></div></aside>
     </div>
     <div class="reggap-form-actions"><button class="reggap-btn primary" id="load-sample" type="button">Load synthetic sample</button><button class="reggap-btn secondary" id="analyze-policy" type="button">Analyze policy signal →</button><button class="reggap-btn quiet" id="clear-policy" type="button">Clear</button></div>
     <p class="reggap-form-status" id="form-status" role="status" aria-live="polite">Choose a pack and enter a policy excerpt to begin.</p>
