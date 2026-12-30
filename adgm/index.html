@@ -101,6 +101,15 @@
     .adgm-footer-note{border-top:1px solid rgba(229,210,167,.28)!important;margin-top:25px;padding-top:18px;color:#D8C9CC!important;font-size:11px}
     .adgm-footer-note p{margin:0 0 7px;color:inherit!important}.adgm-footer-note p:last-child{color:#E5D2A7!important}
     :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+    /* Page-scoped colour enforcement: keep header/footer in the same burgundy family and remove legacy multicolour button fills. */
+    body .adgm-hero header#adgm-page-header.adgm-header{background:#4A1024!important;background-color:#4A1024!important;background-image:none!important;color:#F5F0E6!important;border-bottom:2px solid #C8A96B!important}
+    body .adgm-hero header#adgm-page-header .adgm-brand{background:#F5F0E6!important}
+    body .adgm-hero header#adgm-page-header .adgm-nav a:not(.adgm-nav-cta){color:#F5F0E6!important}
+    body .adgm-hero header#adgm-page-header .adgm-nav .adgm-nav-cta{background:#D8BC82!important;background-color:#D8BC82!important;background-image:none!important;color:#35101F!important;border:1px solid #E5D2A7!important}
+    body .adgm-hero .adgm-actions>a.adgm-button.adgm-button-primary{background:#D8BC82!important;background-color:#D8BC82!important;background-image:none!important;color:#35101F!important;border:1px solid #E5D2A7!important;box-shadow:0 5px 14px rgba(0,0,0,.22)!important}
+    body .adgm-hero .adgm-actions>a.adgm-button.adgm-button-secondary{background:#F5F0E6!important;background-color:#F5F0E6!important;background-image:none!important;color:#4A1024!important;border:1px solid #E5D2A7!important;box-shadow:0 5px 14px rgba(0,0,0,.18)!important}
+    body .adgm-hero .adgm-actions>a.adgm-button:hover{filter:brightness(.97)}
     @media(max-width:760px){
       .adgm-shell{width:min(100% - 32px,1180px)}
       .adgm-header{height:68px}
@@ -123,7 +132,7 @@
 <body>
   <section class="adgm-hero">
     <div class="adgm-shell">
-      <header class="adgm-header">
+      <header id="adgm-page-header" class="adgm-header" style="background:#4A1024!important;background-color:#4A1024!important;background-image:none!important;color:#F5F0E6!important;border-bottom:2px solid #C8A96B!important;">
         <a class="adgm-brand" href="/" aria-label="RegTech Nexus AI home"><img src="/regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI" width="190" height="62"></a>
         <nav class="adgm-nav" aria-label="Page navigation">
           <a href="#framework">Review dimensions</a>
