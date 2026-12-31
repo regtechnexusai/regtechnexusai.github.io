@@ -75,7 +75,7 @@
     .adgm-domain{min-height:150px;padding:22px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#fff,#F8F4ED);box-shadow:0 7px 22px rgba(48,24,31,.045)}
     .adgm-domain-no{display:block;color:#A17B43;font-size:11px;font-weight:850;letter-spacing:.13em;margin-bottom:18px}
     .adgm-domain h3{font-size:17px;line-height:1.25;color:var(--burgundy);margin:0 0 7px}
-    .adgm-domain p{font-size:12px;color:var(--muted);margin:0}
+    .adgm-domain p{font-size:12px;color:var(--muted);margin:0}\n    .adgm-source-link{display:inline-block;margin-top:13px;color:#7A5428!important;font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}\n    .adgm-source-register{background:#fffaf1;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}\n    .adgm-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}\n    .adgm-update{padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:12px}\n    .adgm-update time{display:block;color:#8B6334;font-size:11px;font-weight:850;letter-spacing:.08em;margin-bottom:8px}\n    .adgm-update h3{margin:0 0 7px;color:var(--burgundy);font-size:16px}\n    .adgm-update p{margin:0;color:var(--muted);font-size:13px}\n    .adgm-download-row{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-top:24px}\n    .adgm-source-note{font-size:12px;color:var(--muted);max-width:620px}\n    .adgm-source-link:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     .adgm-dark{background:#21151A;color:#fff;position:relative;overflow:hidden}
     .adgm-dark:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:1px solid rgba(200,169,107,.12);right:-180px;top:40px;box-shadow:0 0 0 55px rgba(200,169,107,.025),0 0 0 110px rgba(200,169,107,.018)}
     .adgm-dark .adgm-section-head{position:relative;z-index:1}
@@ -118,7 +118,7 @@
     body > header.adgm-main-header nav.is-open{background:#3A0D1D!important;border:1px solid rgba(229,210,167,.55)!important}
     body > header.adgm-main-header nav.is-open a{color:#F5F0E6!important}
     body > header.adgm-main-header nav.is-open .nav-menu-heading{color:#E5D2A7!important}
-    @media(max-width:760px){body > header.adgm-main-header .brand{max-width:145px!important;padding:3px 5px!important}body > header.adgm-main-header .brand-logo{width:132px!important;height:48px!important}body > header.adgm-main-header .customer-auth-button{font-size:11px!important;padding:8px 10px!important}body > header.adgm-main-header .nav-cta{display:none!important}}
+    @media(max-width:760px){\n      .adgm-source-grid{grid-template-columns:1fr}body > header.adgm-main-header .brand{max-width:145px!important;padding:3px 5px!important}body > header.adgm-main-header .brand-logo{width:132px!important;height:48px!important}body > header.adgm-main-header .customer-auth-button{font-size:11px!important;padding:8px 10px!important}body > header.adgm-main-header .nav-cta{display:none!important}}
 
     /* Page-scoped colour enforcement: keep header/footer in the same burgundy family and remove legacy multicolour button fills. */
     body .adgm-hero header#adgm-page-header.adgm-header{background:#4A1024!important;background-color:#4A1024!important;background-image:none!important;color:#F5F0E6!important;border-bottom:2px solid #C8A96B!important}
@@ -359,7 +359,7 @@
     <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">☰</button>
     <nav id="main-nav" aria-label="Main navigation">
       <span class="nav-menu-heading">ADGM &amp; FSRA</span>
-      <a href="#framework">Review dimensions</a>
+      <a href="#framework">Review dimensions</a>\n      <a href="#official-sources">Official sources &amp; updates</a>
       <a href="#approach">Our approach</a>
       <a href="#safeguards">Scope &amp; safeguards</a>
       <a href="https://regtechnexusai.com/global-financial-systems.html">International Readiness</a>
@@ -372,10 +372,7 @@
       <a href="/contact.html">Contact</a>
       <a href="/trust/">Trust &amp; Verification</a>
     </nav>
-    <div id="customer-auth-control" class="customer-auth-control" aria-live="polite">
-      <a class="customer-auth-button" href="https://auth-staging.regtechnexusai.com/auth/login" data-auth-login>Log in</a>
-    </div>
-    <a class="nav-cta nav-cta-gloss" href="https://regtechnexusai.com/global-financial-systems.html">Readiness workspace ↗</a>
+<a class="nav-cta nav-cta-gloss" href="https://regtechnexusai.com/global-financial-systems.html">International references ↗</a>
   </header>
   <section class="adgm-hero">
     <div class="adgm-shell">
@@ -384,7 +381,7 @@
         <h1>Regulatory clarity.<br><span>Governance-led readiness.</span></h1>
         <p class="adgm-lede">An independent regulatory-intelligence resource for firms assessing their governance, financial-crime, prudential, conduct and technology-control responsibilities in the ADGM environment.</p>
         <div class="adgm-actions">
-          <a class="adgm-button adgm-button-primary" href="https://regtechnexusai.com/global-financial-systems.html">Explore International Readiness <span aria-hidden="true">↗</span></a>
+          <a class="adgm-button adgm-button-primary" href="https://regtechnexusai.com/global-financial-systems.html">Explore international references <span aria-hidden="true">↗</span></a>
           <a class="adgm-button adgm-button-secondary" href="#framework">Explore review dimensions <span aria-hidden="true">↓</span></a>
         </div>
         <div class="adgm-trustline" aria-label="Important scope statements">
@@ -403,15 +400,37 @@
           <p>Use these dimensions to organise internal questions, evidence and accountable owners. They are indicative review lenses—not a complete statement of FSRA requirements or a substitute for checking the current Rulebook and applicable guidance.</p>
         </div>
         <div class="adgm-domain-grid">
-          <article class="adgm-domain"><span class="adgm-domain-no">01 / SCOPE</span><h3>Regulatory Perimeter</h3><p>Entity, activity, permission and perimeter considerations.</p></article>
-          <article class="adgm-domain"><span class="adgm-domain-no">02 / OVERSIGHT</span><h3>Governance</h3><p>Board oversight, accountability, policies and control ownership.</p></article>
-          <article class="adgm-domain"><span class="adgm-domain-no">03 / FINANCIAL CRIME</span><h3>AML / CFT</h3><p>Risk assessment, CDD, monitoring, escalation and reporting.</p></article>
-          <article class="adgm-domain"><span class="adgm-domain-no">04 / RESILIENCE</span><h3>Prudential</h3><p>Capital, liquidity, risk management and prudential controls.</p></article>
-          <article class="adgm-domain"><span class="adgm-domain-no">05 / CUSTOMER</span><h3>Conduct of Business</h3><p>Client treatment, disclosures, conflicts and complaints.</p></article>
-          <article class="adgm-domain"><span class="adgm-domain-no">06 / DIGITAL ASSETS</span><h3>Virtual Assets</h3><p>Activity-specific governance, custody and operational risks.</p></article>
-          <article class="adgm-domain"><span class="adgm-domain-no">07 / TECHNOLOGY</span><h3>Technology &amp; Cyber</h3><p>Security, resilience, third parties and incident readiness.</p></article>
-          <article class="adgm-domain"><span class="adgm-domain-no">08 / SUPERVISION</span><h3>Reporting</h3><p>Regulatory submissions, data quality and escalation evidence.</p></article>
-          <article class="adgm-domain"><span class="adgm-domain-no">09 / VALIDATION</span><h3>Assurance</h3><p>Independent challenge, testing, remediation and closure evidence.</p></article>
+          <article class="adgm-domain"><span class="adgm-domain-no">01 / SCOPE</span><h3>Regulatory Perimeter</h3><p>Entity, activity, permission and perimeter considerations.</p><a class="adgm-source-link" href="https://www.adgm.com/legal-framework" target="_blank" rel="noopener noreferrer">FSMR and regulatory framework ↗</a></article>
+          <article class="adgm-domain"><span class="adgm-domain-no">02 / OVERSIGHT</span><h3>Governance</h3><p>Board oversight, accountability, policies and control ownership.</p><a class="adgm-source-link" href="https://en.adgm.thomsonreuters.com/rulebook/guidance-and-policies-manual-gpm" target="_blank" rel="noopener noreferrer">Guidance and Policies Manual (GPM) ↗</a></article>
+          <article class="adgm-domain"><span class="adgm-domain-no">03 / FINANCIAL CRIME</span><h3>AML / CFT / CPF &amp; Sanctions</h3><p>Risk assessment, CDD, monitoring, TFS, proliferation-financing controls, escalation and reporting.</p><a class="adgm-source-link" href="https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/aml" target="_blank" rel="noopener noreferrer">AML and Sanctions framework ↗</a></article>
+          <article class="adgm-domain"><span class="adgm-domain-no">04 / RESILIENCE</span><h3>Prudential</h3><p>Capital, liquidity, risk management and prudential controls.</p><a class="adgm-source-link" href="https://www.adgm.com/operating-in-adgm/it-risk-management" target="_blank" rel="noopener noreferrer">FSRA Rulebooks directory (includes PRU) ↗</a></article>
+          <article class="adgm-domain"><span class="adgm-domain-no">05 / CUSTOMER</span><h3>Conduct of Business</h3><p>Client treatment, disclosures, conflicts and complaints.</p><a class="adgm-source-link" href="https://www.adgm.com/operating-in-adgm/it-risk-management" target="_blank" rel="noopener noreferrer">FSRA Rulebooks directory (includes COBS) ↗</a></article>
+          <article class="adgm-domain"><span class="adgm-domain-no">06 / DIGITAL ASSETS</span><h3>Virtual Assets</h3><p>Activity-specific governance, custody and operational risks.</p><a class="adgm-source-link" href="https://en.adgm.thomsonreuters.com/rulebook/guidance-regulation-virtual-asset-activities-adgm" target="_blank" rel="noopener noreferrer">Virtual Asset guidance; see COBS Chapter 17 ↗</a></article>
+          <article class="adgm-domain"><span class="adgm-domain-no">07 / TECHNOLOGY</span><h3>Technology &amp; Cyber</h3><p>Security, resilience, third parties and incident readiness.</p><a class="adgm-source-link" href="https://www.adgm.com/operating-in-adgm/it-risk-management" target="_blank" rel="noopener noreferrer">IT risk, cyber rules and incident reporting ↗</a></article>
+          <article class="adgm-domain"><span class="adgm-domain-no">08 / SUPERVISION</span><h3>Reporting</h3><p>Regulatory submissions, data quality and escalation evidence.</p><a class="adgm-source-link" href="https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/notices-and-circulars" target="_blank" rel="noopener noreferrer">FCCP notices and circulars ↗</a></article>
+          <article class="adgm-domain"><span class="adgm-domain-no">09 / VALIDATION</span><h3>Assurance</h3><p>Independent challenge, testing, remediation and closure evidence.</p><a class="adgm-source-link" href="https://en.adgm.thomsonreuters.com/rulebook/guidance-and-policies-manual-gpm" target="_blank" rel="noopener noreferrer">Guidance and Policies Manual (GPM) ↗</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="adgm-section adgm-source-register" id="official-sources">
+      <div class="adgm-shell">
+        <div class="adgm-section-head">
+          <div class="adgm-kicker">Primary-source register</div>
+          <h2>Official references and regulatory change watch</h2>
+          <p>Source snapshot last checked: <strong>31 December 2026</strong>. These links are starting points, not a complete legal inventory. Confirm the latest consolidated rulebook text, entity category, activity and commencement provisions before applying any requirement.</p>
+        </div>
+        <div class="adgm-source-grid">
+          <article class="adgm-update"><time datetime="2026-05-21">21 MAY 2026 · FINAL RULE CHANGES</time><h3>AML, CFT, CPF and sanctions framework</h3><p>FSRA finalised amendments to FSMR and the AML and Sanctions Rulebook following Consultation Paper No. 1 of 2026. Review the final instruments and current rulebook version.</p><a class="adgm-source-link" href="https://www.adgm.com/media/announcements/adgm-fsra-finalises-enhancements-to-its-anti-money-laundering-framework" target="_blank" rel="noopener noreferrer">Official FSRA announcement ↗</a></article>
+          <article class="adgm-update"><time datetime="2026-01-31">31 JANUARY 2026 · EFFECTIVE</time><h3>Cyber Risk Management Rules</h3><p>FSRA cyber-risk amendments came into force. Assess governance integration, risk ownership, third-party arrangements, resilience and material cyber-incident reporting against the current rules.</p><a class="adgm-source-link" href="https://www.adgm.com/media/announcements/adgms-fsra-issues-cyber-risk-management-framework" target="_blank" rel="noopener noreferrer">Official FSRA announcement ↗</a> · <a class="adgm-source-link" href="https://www.adgm.com/operating-in-adgm/it-risk-management" target="_blank" rel="noopener noreferrer">IT risk and incident reporting ↗</a></article>
+          <article class="adgm-update"><time datetime="2026-12-01">01 DECEMBER 2026 · FINAL RULE CHANGES</time><h3>Fees and General Rulebooks</h3><p>FSRA announced final amendments to the Fees and General Rulebooks. Check revised filing fees, late-filing exposure and any GEN changes against the final rule text.</p><a class="adgm-source-link" href="https://www.adgm.com/media/announcements/regulatory-update-adgm-fsra-finalises-revisions-to-its-fees-and-general-rulebooks" target="_blank" rel="noopener noreferrer">Official FSRA announcement ↗</a></article>
+          <article class="adgm-update"><time datetime="2026-12-08">08 DECEMBER 2026 · NOTICE</time><h3>Annual AML Return form update</h3><p>FSRA FCCP Notice No. 239 of 2026 concerns updating the annual AML Return form. Confirm the applicable return version, reporting period and submission instructions.</p><a class="adgm-source-link" href="https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/notices-and-circulars" target="_blank" rel="noopener noreferrer">Official notices and circulars ↗</a></article>
+          <article class="adgm-update"><time datetime="2026-11-13">13 NOVEMBER 2026 · OPEN CONSULTATION</time><h3>Further integration of Virtual Assets</h3><p>Consultation Paper No. 8 of 2026 proposes changes to FSMR and related rulebooks. Consultation closes 15 January 2027. These are proposals—not current binding requirements unless and until enacted.</p><a class="adgm-source-link" href="https://www.adgm.com/media/announcements/fsra-proposes-to-further-integrate-virtual-assets-into-its-regulatory-framework" target="_blank" rel="noopener noreferrer">Official FSRA announcement ↗</a> · <a class="adgm-source-link" href="https://www.adgm.com/legal-framework/public-consultations/" target="_blank" rel="noopener noreferrer">Consultation materials ↗</a></article>
+          <article class="adgm-update"><time datetime="2026-12-31">CORE RULEBOOK ACCESS</time><h3>Rulebooks, guidance and source notices</h3><p>Use ADGM’s official legal framework and FSRA reference pages to identify GEN, COBS, PRU, AML and applicable activity-specific instruments.</p><a class="adgm-source-link" href="https://www.adgm.com/operating-in-adgm/it-risk-management" target="_blank" rel="noopener noreferrer">FSRA rulebooks and IT risk references ↗</a> · <a class="adgm-source-link" href="https://www.adgm.com/legal-framework/guidance-and-policy-statements" target="_blank" rel="noopener noreferrer">Guidance and policy statements ↗</a></article>
+        </div>
+        <div class="adgm-download-row">
+          <a class="adgm-button adgm-button-primary" href="/adgm/adgm-readiness-checklist.csv" download>Download ADGM review checklist ↓</a>
+          <p class="adgm-source-note">The checklist is a blank working template for internal scoping and evidence tracking. It does not contain a legal applicability determination, scoring model or compliance certification.</p>
         </div>
       </div>
     </section>
@@ -449,8 +468,8 @@
 
     <section class="adgm-cta">
       <div class="adgm-shell adgm-cta-inner">
-        <div><h2>Continue to the global readiness workspace</h2><p>Explore the existing International Readiness environment and its jurisdiction reference paths. Select the relevant route and independently verify the current scope before use.</p></div>
-        <a class="adgm-button adgm-button-primary" href="https://regtechnexusai.com/global-financial-systems.html">Open International Readiness ↗</a>
+        <div><h2>Explore international regulatory references</h2><p>The existing workspace provides general jurisdiction reference paths. It does not currently contain a dedicated ADGM / FSRA assessment lab. Use the official ADGM sources and downloadable review checklist on this page for ADGM-specific scoping.</p></div>
+        <a class="adgm-button adgm-button-primary" href="https://regtechnexusai.com/global-financial-systems.html">Open general reference workspace ↗</a>
       </div>
     </section>
   </main>
