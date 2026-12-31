@@ -8,6 +8,21 @@
 <link rel="icon" href="/regtech-nexus-ai-logo-2026.png"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/site-wide-shell.css">
 <style>
 .rm-main{width:min(980px,calc(100% - 36px));margin:48px auto 72px;color:#243447;line-height:1.7}.rm-main h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;color:#12324a}.rm-main h2{margin:34px 0 10px;color:#14536b;font-size:1.45rem}.rm-main h3{margin:20px 0 6px;color:#183f56;font-size:1.05rem}.rm-main p,.rm-main li{font-size:15px}.rm-meta,.rm-note{padding:14px 17px;border:1px solid #d8e2e9;border-left:4px solid #2a7885;border-radius:8px;background:#f5f9fb}.rm-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.rm-links a{display:inline-block;padding:10px 15px;border-radius:7px;background:#123b55;color:#fff;text-decoration:none;font-weight:650}.rm-main a{overflow-wrap:anywhere}
+
+/* Mobile layout refinement: keep page content inside a consistent readable gutter. */
+@media(max-width:650px){
+  .rm-main{width:calc(100% - 36px)!important;max-width:980px;margin:24px auto 46px!important;padding:0!important;box-sizing:border-box!important;}
+  .rm-main h1{font-size:clamp(1.9rem,8vw,2.55rem);line-height:1.12;margin:22px 0 24px;overflow-wrap:break-word;}
+  .rm-main h2{font-size:1.3rem;line-height:1.25;margin:27px 0 10px;}
+  .rm-main h3{line-height:1.3;}
+  .rm-main p,.rm-main li{font-size:15.5px;line-height:1.7;overflow-wrap:anywhere;}
+  .rm-meta,.rm-note{padding:13px 14px;}
+  .rm-links{gap:10px;margin-top:22px;}
+  .rm-links a{max-width:100%;padding:11px 14px;line-height:1.35;}
+  body>footer{padding-top:30px!important;padding-bottom:22px!important;}
+  body>footer>div:not(.footer-brand):not(.legal){gap:10px!important;}
+  body>footer a{line-height:1.4!important;}
+}
 </style>
 <script src="/site-wide-shell.js" defer></script>
 </head>
