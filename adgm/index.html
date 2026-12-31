@@ -145,6 +145,70 @@
     }
     @media(max-width:420px){.adgm-domain-grid{grid-template-columns:1fr}.adgm-domain{min-height:0}.adgm-trustline{gap:9px 15px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.adgm-button{transition:none}.adgm-button:hover{transform:none}}
+  
+    /* 2026-12-31 ADGM footer alignment: match the header's framed logo and keep
+       shared-shell email/governance blocks on the same centered content gutter. */
+    body footer#adgm-site-footer.adgm-footer .adgm-footer-top>a.adgm-footer-brand{
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 190px!important;width:190px!important;min-width:190px!important;
+      height:62px!important;min-height:62px!important;max-height:62px!important;
+      box-sizing:border-box!important;padding:0!important;margin:0!important;
+      background:#F5F0E6!important;border:1px solid rgba(229,210,167,.8)!important;
+      border-radius:5px!important;box-shadow:none!important;line-height:0!important;
+    }
+    body footer#adgm-site-footer.adgm-footer .adgm-footer-top>a.adgm-footer-brand picture{
+      display:block!important;width:190px!important;height:62px!important;line-height:0!important;
+    }
+    body footer#adgm-site-footer.adgm-footer .adgm-footer-top>a.adgm-footer-brand img{
+      display:block!important;width:190px!important;min-width:190px!important;max-width:190px!important;
+      height:62px!important;min-height:62px!important;max-height:62px!important;
+      object-fit:contain!important;object-position:center!important;
+      padding:0!important;margin:0!important;background:transparent!important;
+      border:0!important;border-radius:0!important;box-shadow:none!important;
+    }
+    body footer#adgm-site-footer.adgm-footer>.rt-public-email,
+    body footer#adgm-site-footer.adgm-footer>.rt-trust-links{
+      display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+      gap:9px!important;width:min(1180px,calc(100% - 44px))!important;
+      max-width:1180px!important;min-width:0!important;margin:24px auto 0!important;
+      padding:18px 0 0!important;box-sizing:border-box!important;
+      border-top:1px solid rgba(229,210,167,.28)!important;
+      text-align:left!important;overflow-wrap:anywhere!important;
+    }
+    body footer#adgm-site-footer.adgm-footer>.rt-public-email>*,
+    body footer#adgm-site-footer.adgm-footer>.rt-trust-links>*{
+      display:block!important;width:auto!important;max-width:100%!important;
+      margin:0!important;padding:0!important;text-align:left!important;
+      color:#F5F0E6!important;line-height:1.65!important;
+    }
+    body footer#adgm-site-footer.adgm-footer>.rt-public-email>b,
+    body footer#adgm-site-footer.adgm-footer>.rt-trust-links>b{
+      color:#E5D2A7!important;font-weight:750!important;
+    }
+    body footer#adgm-site-footer.adgm-footer>.rt-public-email a,
+    body footer#adgm-site-footer.adgm-footer>.rt-trust-links a{
+      color:#F5F0E6!important;text-decoration:none!important;
+    }
+    body footer#adgm-site-footer.adgm-footer>.rt-public-email a:hover,
+    body footer#adgm-site-footer.adgm-footer>.rt-trust-links a:hover{
+      color:#E5D2A7!important;text-decoration:underline!important;
+    }
+    @media(max-width:760px){
+      body footer#adgm-site-footer.adgm-footer .adgm-footer-top>a.adgm-footer-brand{
+        flex-basis:145px!important;width:145px!important;min-width:145px!important;
+        height:50px!important;min-height:50px!important;max-height:50px!important;
+      }
+      body footer#adgm-site-footer.adgm-footer .adgm-footer-top>a.adgm-footer-brand picture,
+      body footer#adgm-site-footer.adgm-footer .adgm-footer-top>a.adgm-footer-brand img{
+        width:145px!important;min-width:145px!important;max-width:145px!important;
+        height:50px!important;min-height:50px!important;max-height:50px!important;
+      }
+      body footer#adgm-site-footer.adgm-footer>.rt-public-email,
+      body footer#adgm-site-footer.adgm-footer>.rt-trust-links{
+        width:calc(100% - 32px)!important;margin-top:18px!important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -256,7 +320,7 @@
   <footer id="adgm-site-footer" class="adgm-footer">
     <div class="adgm-shell">
       <div class="adgm-footer-top">
-        <a class="adgm-footer-brand" href="/" aria-label="RegTech Nexus AI home"><img class="brand-logo" src="/regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI — Audit &amp; Regulatory Intelligence" width="190" height="62" loading="lazy" decoding="async"></a>
+        <a class="adgm-footer-brand" href="/" aria-label="RegTech Nexus AI home"><picture><source srcset="/regtech-nexus-ai-logo-2026.webp" type="image/webp"><img class="brand-logo" src="/regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI — Audit &amp; Regulatory Intelligence" width="190" height="62" loading="lazy" decoding="async"></picture></a>
         <nav class="adgm-footer-links" aria-label="Footer navigation">
           <a href="/">Home</a><a href="https://regtechnexusai.com/global-financial-systems.html">International Readiness</a><a href="https://regtechnexusai.com/trust/">Trust &amp; Verification</a><a href="https://regtechnexusai.com/contact.html">Contact</a>
         </nav>
