@@ -209,6 +209,144 @@
       }
     }
 
+  
+    /* 2026-12-31 responsive ADGM footer repair.
+       Scope every correction to this page; neutralise shared footer grid/anchor
+       rules that were collapsing the footer navigation into character-width columns. */
+    html body footer#adgm-site-footer.adgm-footer{
+      display:block!important;position:relative!important;float:none!important;
+      width:100%!important;max-width:none!important;min-width:0!important;
+      margin:0!important;padding:38px 0 30px!important;box-sizing:border-box!important;
+      background:#4A1024!important;background-color:#4A1024!important;
+      background-image:none!important;color:#F5F0E6!important;
+      border:0!important;border-top:2px solid #C8A96B!important;
+      overflow:visible!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer>.adgm-shell{
+      display:block!important;width:min(1180px,calc(100% - 44px))!important;
+      max-width:1180px!important;min-width:0!important;margin:0 auto!important;
+      padding:0!important;box-sizing:border-box!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer .adgm-footer-top{
+      display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+      align-items:center!important;justify-content:space-between!important;
+      gap:24px 36px!important;width:100%!important;min-width:0!important;
+      margin:0!important;padding:0!important;box-sizing:border-box!important;
+    }
+    /* Match the header's light framed logo treatment, including inner breathing room. */
+    html body footer#adgm-site-footer.adgm-footer .adgm-footer-top>a.adgm-footer-brand{
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 208px!important;width:208px!important;min-width:208px!important;
+      height:72px!important;min-height:72px!important;max-height:72px!important;
+      margin:0!important;padding:4px 8px!important;box-sizing:border-box!important;
+      background:#F5F0E6!important;border:1px solid rgba(229,210,167,.85)!important;
+      border-radius:7px!important;box-shadow:0 3px 12px rgba(0,0,0,.14)!important;
+      line-height:0!important;overflow:hidden!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer .adgm-footer-top>a.adgm-footer-brand picture{
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      width:100%!important;height:100%!important;min-width:0!important;line-height:0!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer .adgm-footer-top>a.adgm-footer-brand img{
+      display:block!important;width:190px!important;min-width:0!important;max-width:100%!important;
+      height:62px!important;min-height:0!important;max-height:62px!important;
+      margin:0!important;padding:0!important;object-fit:contain!important;object-position:center!important;
+      background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer nav.adgm-footer-links{
+      display:flex!important;flex:1 1 520px!important;flex-direction:row!important;
+      flex-wrap:wrap!important;align-items:center!important;justify-content:flex-end!important;
+      gap:12px 26px!important;width:auto!important;min-width:0!important;max-width:100%!important;
+      margin:0!important;padding:0!important;box-sizing:border-box!important;
+      white-space:normal!important;overflow:visible!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer nav.adgm-footer-links>a{
+      display:inline-block!important;flex:0 1 auto!important;width:auto!important;
+      min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;
+      margin:0!important;padding:3px 0!important;border:0!important;border-radius:0!important;
+      background:transparent!important;background-image:none!important;box-shadow:none!important;
+      color:#F5F0E6!important;font-size:13px!important;font-weight:700!important;
+      line-height:1.55!important;text-align:left!important;text-decoration:none!important;
+      white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer .adgm-footer-note{
+      display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+      margin:25px 0 0!important;padding:18px 0 0!important;box-sizing:border-box!important;
+      border-top:1px solid rgba(229,210,167,.28)!important;text-align:left!important;
+      color:#E5D2A7!important;font-size:12px!important;line-height:1.75!important;
+      overflow-wrap:break-word!important;word-break:normal!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer .adgm-footer-note p{
+      display:block!important;width:100%!important;max-width:100%!important;
+      margin:0 0 8px!important;padding:0!important;text-align:left!important;
+      color:#E5D2A7!important;line-height:1.75!important;overflow-wrap:break-word!important;
+      word-break:normal!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer>.rt-public-email,
+    html body footer#adgm-site-footer.adgm-footer>.rt-trust-links{
+      display:flex!important;position:static!important;float:none!important;
+      flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;
+      gap:8px!important;width:min(1180px,calc(100% - 44px))!important;
+      min-width:0!important;max-width:1180px!important;margin:22px auto 0!important;
+      padding:18px 0 0!important;box-sizing:border-box!important;
+      border-top:1px solid rgba(229,210,167,.28)!important;
+      text-align:left!important;overflow:visible!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer>.rt-public-email>*,
+    html body footer#adgm-site-footer.adgm-footer>.rt-trust-links>*{
+      display:block!important;position:static!important;float:none!important;
+      width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;
+      margin:0!important;padding:0!important;text-align:left!important;
+      white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;
+      color:#F5F0E6!important;font-size:14px!important;line-height:1.65!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer>.rt-public-email>b,
+    html body footer#adgm-site-footer.adgm-footer>.rt-trust-links>b{
+      color:#E5D2A7!important;font-weight:750!important;
+    }
+    html body footer#adgm-site-footer.adgm-footer>.rt-public-email a,
+    html body footer#adgm-site-footer.adgm-footer>.rt-trust-links a{
+      display:inline-block!important;width:auto!important;max-width:100%!important;
+      margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+      background:transparent!important;background-image:none!important;box-shadow:none!important;
+      color:#F5F0E6!important;line-height:1.65!important;overflow-wrap:anywhere!important;
+    }
+    @media(max-width:760px){
+      html body footer#adgm-site-footer.adgm-footer{padding:28px 0 26px!important}
+      html body footer#adgm-site-footer.adgm-footer>.adgm-shell,
+      html body footer#adgm-site-footer.adgm-footer>.rt-public-email,
+      html body footer#adgm-site-footer.adgm-footer>.rt-trust-links{
+        width:calc(100% - 32px)!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;
+      }
+      html body footer#adgm-site-footer.adgm-footer .adgm-footer-top{
+        display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+        justify-content:flex-start!important;gap:24px!important;
+      }
+      html body footer#adgm-site-footer.adgm-footer .adgm-footer-top>a.adgm-footer-brand{
+        flex:0 0 72px!important;width:208px!important;min-width:208px!important;
+        height:72px!important;min-height:72px!important;max-height:72px!important;
+      }
+      html body footer#adgm-site-footer.adgm-footer nav.adgm-footer-links{
+        display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+        grid-auto-flow:row!important;align-items:start!important;justify-content:stretch!important;
+        gap:14px 18px!important;flex:0 1 auto!important;width:100%!important;
+        min-width:0!important;max-width:100%!important;
+      }
+      html body footer#adgm-site-footer.adgm-footer nav.adgm-footer-links>a{
+        display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+        padding:2px 0!important;font-size:13px!important;line-height:1.55!important;
+        white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;
+      }
+      html body footer#adgm-site-footer.adgm-footer .adgm-footer-note{
+        margin-top:22px!important;padding-top:16px!important;font-size:12px!important;
+      }
+    }
+    @media(max-width:380px){
+      html body footer#adgm-site-footer.adgm-footer nav.adgm-footer-links{
+        grid-template-columns:minmax(0,1fr)!important;
+      }
+    }
+
   </style>
 </head>
 <body>
