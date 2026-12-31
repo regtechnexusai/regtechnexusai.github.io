@@ -13,7 +13,8 @@ const RETURN_PATHS = new Set([
   "/alfiq/",
   "/gaas/",
   "/regulatory-gap-analyzer/",
-  "/derivatives/calculators/commodity/"
+  "/derivatives/calculators/commodity/",
+  "/adgm/"
 ]);
 
 function json(data, status = 200, extra = {}) {
