@@ -26,7 +26,7 @@
     root.replaceChildren();
     const login = document.createElement("a");
     login.className = "customer-auth-button";
-    const allowedReturnPaths = ["/", "/icms-2026/", "/icms-2026/pro/", "/md-ceo-performance-calculator/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/fintech-intelligence-hub/", "/alfiq/", "/gaas/", "/regulatory-gap-analyzer/", "/derivatives/calculators/commodity/"];
+    const allowedReturnPaths = ["/", "/icms-2026/", "/icms-2026/pro/", "/md-ceo-performance-calculator/", "/md-ceo-performance-calculator/pro/", "/finance-operations/", "/fintech-intelligence-hub/", "/alfiq/", "/gaas/", "/regulatory-gap-analyzer/", "/derivatives/calculators/commodity/", "/adgm/"];
     const requestedPath = window.location.pathname;
     const normalizedPath = requestedPath.endsWith("/") ? requestedPath : requestedPath + "/";
     const returnTo = allowedReturnPaths.includes(normalizedPath) ? normalizedPath : "/";
