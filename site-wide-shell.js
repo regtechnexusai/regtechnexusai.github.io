@@ -342,7 +342,7 @@
     });
     if (!document.querySelector('script[data-rt-customer-auth-ui]')) {
       var authScript = document.createElement("script");
-      authScript.src = "/customer-auth-ui.js?v=20261228-csp2";
+      authScript.src = "/customer-auth-ui.js?v=20261231-adgm-return";
       authScript.defer = true;
       authScript.setAttribute("data-rt-customer-auth-ui", "true");
       document.body.appendChild(authScript);
