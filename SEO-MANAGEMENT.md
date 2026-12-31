@@ -14,7 +14,7 @@ This package includes a maintainable SEO baseline for `regtechnexusai.com`.
 - The GitHub Pages deployment workflow runs the metadata application and a read-only consistency check before uploading the Pages artifact. This ensures the JSON configuration is reflected in deployed HTML rather than remaining documentation-only.
 - `scripts/audit_site_quality.py` produces a dependency-free structural smoke-test report for every configured public page. It checks language, viewport, title/description/canonical counts, H1 structure, image alternative-text attributes, link names and duplicate IDs. Findings are reported in the Actions summary; the scan is not represented as a WCAG audit or browser-based test.
 - `regulatory-instrument-evidence-template.csv` provides a blank instrument-level record for issuer, jurisdiction, instrument identity, legal character, publication/effective dates, source URL, supersession, reviewer, verification evidence and approval status.
-- `Privacy` and `Terms` marked `noindex,follow` so thin utility pages do not compete with the main content.
+- The public Privacy Policy is indexable (`index,follow`) and included in `sitemap.xml`; the Terms page remains `noindex,follow` by policy.
 - Real indexable content pages for Blog, Regulatory Explainers, Frameworks &amp; Toolkits, Publications and three insight topics.
 - An on-domain `/payscale-2026/` calculator route with WebApplication metadata and an explicit non-official disclaimer.
 

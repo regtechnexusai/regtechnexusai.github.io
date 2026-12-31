@@ -64,7 +64,10 @@
       "description": "How connected data and supervisory technology can support more consistent, explainable and human-led regulatory review."
     },
     "privacy.html": {
-      "robots": "noindex,follow"
+      "title": "Privacy Policy | RegTech Nexus AI",
+      "description": "Read the RegTech Nexus AI privacy notice covering website information, analytics, cookies, browser-based tools, service providers, retention and privacy enquiries.",
+      "canonical": "https://regtechnexusai.com/privacy.html",
+      "robots": "index,follow"
     },
     "terms.html": {
       "robots": "noindex,follow"
