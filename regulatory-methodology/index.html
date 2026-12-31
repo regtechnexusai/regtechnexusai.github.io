@@ -72,6 +72,79 @@ html body .rm-footer *{color:#F5F0E6!important;-webkit-text-fill-color:#F5F0E6!i
 html body .rm-footer p{color:#E5D2A7!important;-webkit-text-fill-color:#E5D2A7!important}
 html body .rm-footer a{color:#F5F0E6!important;-webkit-text-fill-color:#F5F0E6!important}
 
+
+/* Final mobile layout and branded footer refinement. */
+html body .rm-main{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:calc(100% - 40px)!important;
+  max-width:1040px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+html body .rm-main > *{box-sizing:border-box}
+html body .rm-footer{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  padding:34px 0 30px!important;
+  background:#4A1024!important;
+  background-color:#4A1024!important;
+  background-image:linear-gradient(125deg,#2A0916 0%,#4A1024 72%,#641C35 100%)!important;
+  color:#F5F0E6!important;
+  border-top:3px solid #C8A96B!important;
+}
+html body .rm-footer .rm-footer-inner{
+  box-sizing:border-box!important;
+  width:calc(100% - 40px)!important;
+  max-width:1040px!important;
+  margin:0 auto!important;
+  padding:0!important;
+}
+html body .rm-footer .rm-footer-brand{
+  display:inline-flex!important;
+  align-items:center!important;
+  max-width:min(100%,300px)!important;
+  padding:8px 10px!important;
+  margin:0 0 24px!important;
+  background:#F5F0E6!important;
+  border:1px solid #C8A96B!important;
+  border-radius:8px!important;
+  box-sizing:border-box!important;
+}
+html body .rm-footer .rm-footer-brand img{
+  display:block!important;
+  width:min(230px,100%)!important;
+  height:auto!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+}
+html body .rm-footer .rm-footer-return{
+  display:block!important;
+  margin:0 0 22px!important;
+  color:#F5F0E6!important;
+  font-size:clamp(16px,2.5vw,20px)!important;
+  line-height:1.45!important;
+}
+html body .rm-footer p{
+  max-width:900px!important;
+  color:#E5D2A7!important;
+  font-size:14px!important;
+  line-height:1.75!important;
+  margin:14px 0 0!important;
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:650px){
+  html body .rm-main{width:calc(100% - 36px)!important;margin-top:24px!important;margin-bottom:48px!important}
+  html body .rm-main h2{margin-left:0!important;margin-right:0!important}
+  html body .rm-main p,html body .rm-main li{overflow-wrap:anywhere}
+  html body .rm-footer{padding:28px 0 26px!important}
+  html body .rm-footer .rm-footer-inner{width:calc(100% - 36px)!important}
+  html body .rm-footer .rm-footer-brand{margin-bottom:20px!important}
+}
+
 </style></head><body>
 <header class="nav"><a class="brand" href="/" aria-label="RegTech Nexus AI home"><img class="brand-logo" src="/regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI" width="190" height="62"></a><nav><a href="/">Home</a><a href="/regulatory-landscape/">Regulatory landscape</a><a href="/trust/">Trust &amp; Verification</a></nav></header>
 <main class="rm-main">
@@ -98,7 +171,8 @@ html body .rm-footer a{color:#F5F0E6!important;-webkit-text-fill-color:#F5F0E6!i
 <div class="rm-actions"><a class="rm-primary" href="/regulatory-landscape/">Return to regulatory landscape</a></div>
 </main>
 <footer class="rm-footer"><div class="rm-footer-inner">
-<a href="/regulatory-landscape/"><strong>← Return to Regulatory Landscape</strong></a>
+<a class="rm-footer-brand" href="/" aria-label="RegTech Nexus AI home"><picture><source srcset="/regtech-nexus-ai-logo-2026.webp" type="image/webp"><img src="/regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI — Audit &amp; Regulatory Intelligence" width="230" height="70" loading="lazy" decoding="async"></picture></a>
+<a class="rm-footer-return" href="/regulatory-landscape/"><strong>← Return to Regulatory Landscape</strong></a>
 <p>Published by RegTech Nexus AI · Independent regulatory intelligence and review-support information.</p>
 <p>Names of regulators and jurisdictions are used only to identify relevant authorities and public source material. This website does not constitute legal advice, regulatory approval, an audit opinion or compliance certification.</p>
 </div></footer>
