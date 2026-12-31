@@ -14,7 +14,8 @@ const RETURN_PATHS = new Set([
   "/gaas/",
   "/regulatory-gap-analyzer/",
   "/derivatives/calculators/commodity/",
-  "/adgm/"
+  "/adgm/",
+  "/regulatory-landscape/"
 ]);
 
 function json(data, status = 200, extra = {}) {
