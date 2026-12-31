@@ -1,61 +1,55 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Regulatory Research Methodology | RegTech Nexus AI</title>
-<meta name="description" content="How RegTech Nexus AI selects, verifies, dates and corrects regulatory research references.">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4A1024">
+<title>Research Methodology &amp; Verification Log | RegTech Nexus AI</title>
+<meta name="description" content="Editorial methodology, source verification standards and public correction history for RegTech Nexus AI regulatory research.">
 <meta name="robots" content="index,follow"><link rel="canonical" href="https://regtechnexusai.com/regulatory-methodology/">
-<link rel="icon" href="/regtech-nexus-ai-logo-2026.png"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/site-wide-shell.css">
+<link rel="icon" href="/regtech-nexus-ai-logo-2026.png"><link rel="stylesheet" href="/site-wide-shell.css"><script src="/site-wide-shell.js" defer></script>
 <style>
-.rm-main{width:min(980px,calc(100% - 36px));margin:48px auto 72px;color:#243447;line-height:1.7}.rm-main h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;color:#12324a}.rm-main h2{margin:34px 0 10px;color:#14536b;font-size:1.45rem}.rm-main h3{margin:20px 0 6px;color:#183f56;font-size:1.05rem}.rm-main p,.rm-main li{font-size:15px}.rm-meta,.rm-note{padding:14px 17px;border:1px solid #d8e2e9;border-left:4px solid #2a7885;border-radius:8px;background:#f5f9fb}.rm-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.rm-links a{display:inline-block;padding:10px 15px;border-radius:7px;background:#123b55;color:#fff;text-decoration:none;font-weight:650}.rm-main a{overflow-wrap:anywhere}
-
-/* Mobile layout refinement: keep page content inside a consistent readable gutter. */
-@media(max-width:650px){
-  .rm-main{width:calc(100% - 36px)!important;max-width:980px;margin:24px auto 46px!important;padding:0!important;box-sizing:border-box!important;}
-  .rm-main h1{font-size:clamp(1.9rem,8vw,2.55rem);line-height:1.12;margin:22px 0 24px;overflow-wrap:break-word;}
-  .rm-main h2{font-size:1.3rem;line-height:1.25;margin:27px 0 10px;}
-  .rm-main h3{line-height:1.3;}
-  .rm-main p,.rm-main li{font-size:15.5px;line-height:1.7;overflow-wrap:anywhere;}
-  .rm-meta,.rm-note{padding:13px 14px;}
-  .rm-links{gap:10px;margin-top:22px;}
-  .rm-links a{max-width:100%;padding:11px 14px;line-height:1.35;}
-  body>footer{padding-top:30px!important;padding-bottom:22px!important;}
-  body>footer>div:not(.footer-brand):not(.legal){gap:10px!important;}
-  body>footer a{line-height:1.4!important;}
-}
-</style>
-<script src="/site-wide-shell.js" defer></script>
-</head>
-<body>
-<header class="nav"><a class="brand" href="/" aria-label="RegTech Nexus AI home"><img class="brand-logo" src="/regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI" width="190" height="62"></a><nav><a href="/">Home</a><a href="/regulatory-landscape/">Regulatory landscape</a><a href="/regulatory-change-log/">Verification log</a><a href="/trust/">Trust &amp; Verification</a></nav></header>
+:root{--b:#4A1024;--d:#2A0916;--g:#C8A96B;--gs:#E5D2A7;--iv:#F5F0E6;--ink:#211B1D;--mut:#756A6D;--line:#E7DDD0}
+.rm-main{width:min(1040px,calc(100% - 40px));margin:38px auto 70px;color:var(--ink);line-height:1.7}
+.rm-hero{position:relative;overflow:hidden;padding:30px 28px 32px;border-radius:15px;background:radial-gradient(ellipse at 82% 18%,rgba(200,169,107,.2),transparent 34%),linear-gradient(125deg,var(--d),var(--b) 70%,#641C35);color:var(--iv);box-shadow:0 12px 30px rgba(42,9,22,.13)}
+.rm-hero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(229,210,167,.2);border-radius:50%;right:-85px;top:20px;box-shadow:0 0 0 28px rgba(200,169,107,.035),0 0 0 56px rgba(200,169,107,.025);pointer-events:none}
+.rm-kicker{color:var(--gs);font-size:11px;font-weight:850;letter-spacing:.17em;text-transform:uppercase}
+.rm-hero h1{position:relative;z-index:1;color:var(--iv);font-size:clamp(2rem,5vw,3.15rem);line-height:1.12;letter-spacing:-.035em;margin:12px 0}
+.rm-hero p{position:relative;z-index:1;max-width:760px;color:#E8DDE0;margin:0;font-size:15px}
+.rm-meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;color:var(--gs);font-size:12px;font-weight:700}
+.rm-main h2{color:var(--b);font-size:clamp(1.35rem,3vw,1.7rem);line-height:1.25;margin:38px 0 12px}
+.rm-main h3{color:var(--b);font-size:1.08rem;line-height:1.35;margin:0 0 7px}
+.rm-main p,.rm-main li{font-size:15px;line-height:1.72}
+.rm-main a{color:#754C22;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+.rm-main a:focus-visible{outline:3px solid var(--g);outline-offset:3px}
+.rm-note{padding:15px 18px;border:1px solid var(--line);border-left:4px solid var(--g);border-radius:9px;background:#fffaf1;margin:18px 0}
+.rm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rm-entry{padding:18px 19px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(145deg,#fff,#F8F4ED);box-shadow:0 6px 18px rgba(48,24,31,.035)}
+.rm-entry p{font-size:13.5px;margin:6px 0 0;color:#554B4D}
+.rm-status{display:inline-block;margin-bottom:8px;color:#805D2F;font-size:10px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.rm-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}
+.rm-actions a{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:800;font-size:13px}
+.rm-primary{background:var(--b);color:var(--iv)!important;border:1px solid var(--g)}.rm-secondary{background:var(--gs);color:var(--b)!important;border:1px solid var(--g)}
+@media(max-width:650px){.rm-main{width:calc(100% - 32px);margin:22px auto 44px}.rm-hero{padding:24px 19px 25px;border-radius:12px}.rm-hero h1{font-size:clamp(1.9rem,8vw,2.55rem)}.rm-grid{grid-template-columns:1fr;gap:11px}.rm-entry{padding:15px}.rm-main p,.rm-main li{font-size:14.5px}.rm-main h2{margin-top:30px}}
+</style></head><body>
+<header class="nav"><a class="brand" href="/" aria-label="RegTech Nexus AI home"><img class="brand-logo" src="/regtech-nexus-ai-logo-2026.png" alt="RegTech Nexus AI" width="190" height="62"></a><nav><a href="/">Home</a><a href="/regulatory-landscape/">Regulatory landscape</a><a href="/trust/">Trust &amp; Verification</a></nav></header>
 <main class="rm-main">
-<p class="rm-meta"><strong>Editorial methodology · Version 1.0 · Published 31 December 2026</strong><br>Applies to the independent regulatory research register published on RegTech Nexus AI.</p>
-<h1>Regulatory research methodology</h1>
-<p>RegTech Nexus AI is an independent publisher of regulatory intelligence and review-support material. This methodology explains how regulatory entries are selected, checked, dated and corrected. It does not confer official status, professional accreditation, regulator endorsement or independent assurance.</p>
-<h2>1. Source hierarchy</h2>
-<ol>
-<li><strong>Primary legal instruments:</strong> enacted laws, regulations, rules, rulebook modules, formal notices and other instruments published by the competent authority.</li>
-<li><strong>Official regulator material:</strong> announcements, consultation papers, policy statements, guidance, circulars, supervisory notices and official FAQs.</li>
-<li><strong>Official explanatory material:</strong> regulator webpages and document indexes used to locate the controlling instrument.</li>
-<li><strong>Secondary commentary:</strong> used only as context or a discovery aid; it does not replace primary-source verification for a legal-status claim.</li>
-</ol>
-<h2>2. Entry-level verification fields</h2>
-<p>Where available from the primary source, each material entry should identify:</p>
-<ul><li>Instrument or publication title and unique identifier/version code.</li><li>Issuing authority and jurisdiction.</li><li>Date made, date published and effective/commencement date as separate fields.</li><li>Legal character: binding instrument, guidance, notice, consultation proposal or announcement.</li><li>Direct document link. If only an official announcement or index is available, the link is labelled accordingly rather than described as the instrument itself.</li><li>Last-verified date and a short status note.</li></ul>
-<p><strong>Date discipline:</strong> publication is not treated as commencement. If the effective date cannot be established from the instrument or an authoritative source, it is marked as unconfirmed and users are directed to the current consolidated text and commencement provisions. No date is inferred merely from a press announcement.</p>
-<h2>3. Verification workflow</h2>
-<ol><li>Identify the exact claim and the authority responsible for the instrument.</li><li>Locate the primary source and, where possible, the actual instrument or consultation paper.</li><li>Check title, identifier, publication date, legal character and any stated commencement or response deadline.</li><li>Cross-check the claim against the current official rulebook or source index where relevant.</li><li>Record the last-verified date and any unresolved limitation.</li><li>Publish a correction or status update in the public change log when a material error or change is identified.</li></ol>
-<h2>4. Review cadence and limitations</h2>
-<p>The public register is scheduled for a monthly editorial review, with event-driven updates when a material regulatory development is identified. This is an editorial target, not a guaranteed real-time monitoring service or service-level commitment. A source may change between reviews. Users must check the current official instrument before taking action.</p>
-<p>The register is selective, not exhaustive. It does not determine whether a requirement applies to a particular entity, permission, activity or transaction. Applicability depends on the entity's facts and the current legal framework.</p>
-<h2>5. Human accountability and reviewer disclosure</h2>
-<p>These materials are curated and published by RegTech Nexus AI. No external reviewer, regulator, law firm, professional body or named subject-matter credential is claimed for this version. Any future external review will be disclosed only with the reviewer's consent and with an accurate description of the scope, date and credentials actually verified. Publication does not imply independent assurance.</p>
-<h2>6. Corrections policy</h2>
-<p>Readers may report a suspected factual error, broken source link, incorrect date or mischaracterised legal status to <a href="mailto:info@regtechnexusai.com?subject=Regulatory%20research%20correction">info@regtechnexusai.com</a>. Please identify the page, entry, issue and supporting public source. Do not email confidential, customer, transaction or restricted institutional information.</p>
-<p>Material corrections will be reviewed against primary sources and recorded in the public verification log with the date and a concise description. Submissions are not automatically accepted; the editorial team will assess the evidence. The log records material editorial changes, not every typographical adjustment.</p>
-<h2>7. Independence and use boundary</h2>
-<p>RegTech Nexus AI is not affiliated with, sponsored by, authorised, approved, endorsed or operated by ADGM, the FSRA or any other regulator referenced in its research. Names are used only to identify the relevant jurisdiction, authority and source material. Nothing on this website is legal advice, regulatory approval, an audit opinion, compliance certification or a formal applicability determination.</p>
+<section class="rm-hero"><div class="rm-kicker">Editorial governance · Independent research</div><h1>Research methodology &amp; verification log</h1><p>How regulatory entries are selected, checked, dated and corrected—together with a public record of material verification activity.</p><div class="rm-meta"><span>Methodology v1.0</span><span>Initial publication: 31 December 2026</span><span>Log last updated: 31 December 2026</span></div></section>
+<p>RegTech Nexus AI is an independent publisher of regulatory intelligence and review-support material. This page explains the editorial process and records material checks. It does not confer official status, professional accreditation, regulator endorsement or independent assurance.</p>
+<h2>1. Source hierarchy</h2><ol><li><strong>Primary legal instruments:</strong> enacted laws, regulations, rules, rulebook modules, formal notices and other instruments published by the competent authority.</li><li><strong>Official regulator material:</strong> announcements, consultation papers, policy statements, guidance, circulars, supervisory notices and official FAQs.</li><li><strong>Official explanatory material:</strong> regulator webpages and document indexes used to locate the controlling instrument.</li><li><strong>Secondary commentary:</strong> context or discovery aid only; it does not replace primary-source verification for a legal-status claim.</li></ol>
+<h2>2. Entry-level verification fields</h2><p>Where available from the primary source, each material entry should identify:</p><ul><li>Instrument or publication title and unique identifier/version code.</li><li>Issuing authority and jurisdiction.</li><li>Date made, date published and effective/commencement date as separate fields.</li><li>Legal character: binding instrument, guidance, notice, consultation proposal or announcement.</li><li>Direct document link. If only an official announcement or index is available, the link is labelled accordingly.</li><li>Last-verified date and a short status note.</li></ul>
+<div class="rm-note"><strong>Date discipline:</strong> publication is not treated as commencement. If an effective date cannot be established from the instrument or an authoritative source, it is marked unconfirmed. No date is inferred merely from a press announcement.</div>
+<h2>3. Verification workflow</h2><ol><li>Identify the exact claim and the authority responsible for the instrument.</li><li>Locate the primary source and, where possible, the actual instrument or consultation paper.</li><li>Check title, identifier, publication date, legal character and any stated commencement or response deadline.</li><li>Cross-check against the current official rulebook or source index where relevant.</li><li>Record the last-verified date and any unresolved limitation.</li><li>Publish a correction or status update below when a material error or change is identified.</li></ol>
+<h2>4. Review cadence and limitations</h2><p>The public register is scheduled for monthly editorial review, with event-driven updates when a material regulatory development is identified. This is an editorial target, not a guaranteed real-time monitoring service or service-level commitment. The register is selective, not exhaustive. Users must check the current official instrument before taking action.</p><p>It does not determine whether a requirement applies to a particular entity, permission, activity or transaction. Applicability depends on the entity's facts and the current legal framework.</p>
+<h2>5. Human accountability and reviewer disclosure</h2><p>These materials are curated and published by RegTech Nexus AI. No external reviewer, regulator, law firm, professional body or named subject-matter credential is claimed for this version. Any future external review will be disclosed only with consent and with an accurate description of scope, date and credentials actually verified. Publication does not imply independent assurance.</p>
+<h2>6. Corrections policy</h2><p>Readers may report a suspected factual error, broken source link, incorrect date or mischaracterised legal status to <a href="mailto:info@regtechnexusai.com?subject=Regulatory%20research%20correction">info@regtechnexusai.com</a>. Identify the page, entry, issue and supporting public source. Do not email confidential, customer, transaction or restricted institutional information.</p><p>Material corrections are reviewed against primary sources and recorded in the public log below with a date and concise description. Submissions are not automatically accepted. The log records material editorial changes, not every typographical adjustment.</p>
+<h2 id="verification-log">7. Public verification log</h2><p class="rm-note"><strong>Version 1.0 · Initial publication 31 December 2026 · Last updated 31 December 2026.</strong> This is an editorial verification record, not a regulator's change log, live monitoring feed, complete legal inventory or independent audit record.</p>
+<div class="rm-grid">
+<article class="rm-entry"><span class="rm-status">Verified · 31 Dec 2026</span><h3>AML framework final amendments</h3><p>Recorded identifiers AML_VER11.210526, GEN_VER14.210526 and GLO_VER28.210526; distinguished the 21 May 2026 publication/making date from commencement. Effective date remains flagged for confirmation against operative commencement provisions.</p></article>
+<article class="rm-entry"><span class="rm-status">Verified · 31 Dec 2026</span><h3>Cyber Risk Management Rules</h3><p>Recorded the 31 January 2026 in-force date and linked the FSRA announcement and official IT-risk reference page.</p></article>
+<article class="rm-entry"><span class="rm-status">Verified · 31 Dec 2026</span><h3>Fees and General Rulebooks</h3><p>Recorded the made date (29 November 2026), publication date (1 December 2026) and effective date (1 January 2027) as stated in the final regulatory update. Users should inspect final text and transitional provisions.</p></article>
+<article class="rm-entry"><span class="rm-status">Notice identified · 31 Dec 2026</span><h3>Annual AML Return form</h3><p>Identified FSRA FCCP Notice No. 239 of 2026, dated 8 December 2026. The register links to the official notices index and labels it as an index, not a direct instrument download.</p></article>
+<article class="rm-entry"><span class="rm-status">Consultation status checked · 31 Dec 2026</span><h3>Virtual Assets consultation</h3><p>Identified FSRA Consultation Paper No. 8 of 2026, published 13 November 2026, with a response deadline of 15 January 2027. It is an open consultation proposal, not a binding rule.</p></article>
+<article class="rm-entry"><span class="rm-status">Initial log entry</span><h3>Corrections received</h3><p>No reader-submitted corrections are recorded in this initial version. This is limited to the public log at publication; it is not a claim that underlying regulatory sources are error-free.</p></article>
+</div>
+<h2>8. Independence and use boundary</h2><p>RegTech Nexus AI is not affiliated with, sponsored by, authorised, approved, endorsed or operated by ADGM, the FSRA or any other regulator referenced in its research. Names are used only to identify the relevant jurisdiction, authority and source material. Nothing on this website is legal advice, regulatory approval, an audit opinion, compliance certification or a formal applicability determination.</p>
 <div class="rm-note"><strong>Practical rule:</strong> cite the instrument, verify the commencement provision, establish entity-specific applicability and retain the evidence supporting the decision.</div>
-<div class="rm-links"><a href="/regulatory-landscape/">Return to regulatory landscape</a><a href="/regulatory-change-log/">View verification log</a></div>
-</main>
-</body></html>
+<div class="rm-actions"><a class="rm-primary" href="/regulatory-landscape/">Return to regulatory landscape</a></div>
+</main></body></html>
