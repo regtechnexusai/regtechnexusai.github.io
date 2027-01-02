@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_version": "2027.01.02",
+  "published_at": "2027-01-02",
+  "last_verified": "2027-01-02",
+  "jurisdiction_set": [
+    "ADGM",
+    "DIFC",
+    "VARA"
+  ],
+  "source_register_ref": "/regulatory-landscape/data/sources.v1.json",
+  "controls_ref": "/regulatory-landscape/data/controls.v1.json",
+  "landscape_url": "/regulatory-landscape/",
+  "status_taxonomy": {
+    "in_force": {
+      "label": "In force",
+      "description": "A binding instrument or provision currently in force.",
+      "tone": "success"
+    },
+    "final_not_yet_effective": {
+      "label": "Final — not yet effective",
+      "description": "A final instrument or provision with a confirmed future compliance/effective date.",
+      "tone": "info"
+    },
+    "consultation": {
+      "label": "Consultation",
+      "description": "A proposal open or closed for comment; not an operative obligation.",
+      "tone": "warning"
+    },
+    "discussion_paper": {
+      "label": "Discussion paper",
+      "description": "A non-binding paper inviting discussion; not an operative obligation.",
+      "tone": "neutral"
+    }
+  },
+  "fact_classification": [
+    "verified_fact",
+    "analytical_interpretation",
+    "ai_inference",
+    "unverified"
+  ],
+  "disclaimer": "Independent regulatory intelligence and review support only. Verify the current primary instrument, scope and applicability; not legal advice or a compliance determination.",
+  "consumer_boundary": "AlfiQ reads these public static files only. Assessment text, uploaded documents, reviewer notes and evidence are not sent to this data endpoint.",
+  "change_log": [
+    {
+      "version": "2027.01.02",
+      "date": "2027-01-02",
+      "summary": "Initial shared UAE regulatory source and control snapshot for ADGM, DIFC and VARA."
+    }
+  ]
+}
