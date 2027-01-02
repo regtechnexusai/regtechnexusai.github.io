@@ -47,5 +47,10 @@
       "date": "2027-01-02",
       "summary": "Initial shared UAE regulatory source and control snapshot for ADGM, DIFC and VARA."
     }
-  ]
+  ],
+  "verification_state_labels": {
+    "commencement_unconfirmed": "Commencement unconfirmed",
+    "status_unconfirmed": "Status unconfirmed",
+    "portal_index": "Official index"
+  }
 }
