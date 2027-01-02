@@ -3,50 +3,82 @@
 var BASE="/regulatory-landscape/data/";
 var ALLOWED=["in_force","final_not_yet_effective","consultation","discussion_paper"];
 function node(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
-function addCell(row,value){var td=node("td");td.textContent=value||"—";row.appendChild(td);return td;}
+function cell(row,value){var td=node("td");td.textContent=value||"—";row.appendChild(td);return td;}
+function statusCell(row,status,manifest){
+var td=node("td"),meta=manifest.status_taxonomy[status];
+if(!meta)throw new Error("Unknown legal status: "+status);
+td.appendChild(node("span","rnx-status rnx-status--"+status,meta.label));row.appendChild(td);return td;
+}
 function load(){
 var meta=document.getElementById("uae-contract-meta");
-var body=document.getElementById("uae-source-table-body");
-var filter=document.getElementById("uae-source-filter");
-var count=document.getElementById("uae-source-count");
-if(!meta||!body||!filter)return;
-Promise.all(["manifest.v1.json","sources.v1.json"].map(function(name){
+var sourceBody=document.getElementById("uae-source-table-body");
+var controlBody=document.getElementById("uae-control-table-body");
+var sourceFilter=document.getElementById("uae-source-filter");
+var controlFilter=document.getElementById("uae-control-filter");
+var sourceCount=document.getElementById("uae-source-count");
+var controlCount=document.getElementById("uae-control-count");
+if(!meta||!sourceBody||!controlBody||!sourceFilter||!controlFilter)return;
+Promise.all(["manifest.v1.json","sources.v1.json","controls.v1.json"].map(function(name){
 return fetch(BASE+name,{cache:"no-cache",credentials:"same-origin"}).then(function(r){if(!r.ok)throw new Error("Unable to load "+name+" ("+r.status+")");return r.json();});
 })).then(function(items){
-var manifest=items[0],register=items[1];
-if(manifest.schema_version!=="1.0.0"||register.schema_version!==manifest.schema_version||register.dataset_version!==manifest.dataset_version)throw new Error("Regulatory data schema or version mismatch.");
-if(!Array.isArray(register.sources))throw new Error("Source register is invalid.");
-var ids=new Set();
-register.sources.forEach(function(s){if(!s.source_id||ids.has(s.source_id)||!ALLOWED.includes(s.status))throw new Error("Duplicate source ID or invalid legal status.");ids.add(s.source_id);});
-window.RegulatoryLandscapeData={manifest:manifest,sources:register.sources};
-meta.textContent="Dataset "+manifest.dataset_version+" · Schema "+manifest.schema_version+" · Last verified "+manifest.last_verified+" · Read-only public source snapshot";
-function render(){
-var selected=filter.value;
+var manifest=items[0],register=items[1],contract=items[2];
+if(manifest.schema_version!=="1.0.0"||register.schema_version!==manifest.schema_version||contract.schema_version!==manifest.schema_version)throw new Error("Regulatory data schema mismatch.");
+if(register.dataset_version!==manifest.dataset_version||contract.dataset_version!==manifest.dataset_version)throw new Error("Regulatory data version mismatch.");
+if(!Array.isArray(register.sources)||!Array.isArray(contract.controls))throw new Error("Regulatory data collections are invalid.");
+var sourceMap=new Map(),controlIds=new Set();
+register.sources.forEach(function(s){if(!s.source_id||sourceMap.has(s.source_id)||!ALLOWED.includes(s.status)||!s.source_url)throw new Error("Duplicate source ID, missing URL or invalid legal status.");sourceMap.set(s.source_id,s);});
+contract.controls.forEach(function(c){
+if(!c.control_id||controlIds.has(c.control_id)||!ALLOWED.includes(c.status))throw new Error("Duplicate control ID or invalid control status.");
+controlIds.add(c.control_id);
+var src=sourceMap.get(c.source_id);
+if(!src||src.jurisdiction!==c.jurisdiction)throw new Error("Unresolved or cross-jurisdiction source reference: "+c.control_id);
+if(!c.provision_ref||!c.requirement||c.human_review_required!==true)throw new Error("Incomplete control record: "+c.control_id);
+if(c.status==="final_not_yet_effective"&&!c.effective_date)throw new Error("Future control missing effective date: "+c.control_id);
+});
+window.RegulatoryLandscapeData={manifest:manifest,sources:register.sources,controls:contract.controls};
+meta.textContent="Dataset "+manifest.dataset_version+" · Schema "+manifest.schema_version+" · Last verified "+manifest.last_verified+" · Read-only public source and control snapshot";
+function renderSources(){
+var selected=sourceFilter.value;
 var rows=register.sources.filter(function(s){return selected==="ALL"||s.jurisdiction===selected;});
-body.replaceChildren();
+sourceBody.replaceChildren();
 rows.forEach(function(s){
 var tr=node("tr");
-var idCell=addCell(tr,s.source_id);
-idCell.id="source-"+s.source_id;
-addCell(tr,s.jurisdiction+" · "+s.authority);
-addCell(tr,s.document_title);
-var status=node("td");
-var badge=node("span","rnx-status rnx-status--"+s.status,manifest.status_taxonomy[s.status].label);
-status.appendChild(badge);tr.appendChild(status);
-addCell(tr,["Published: "+(s.publication_date||"not stated"),"Effective: "+(s.effective_date||"not separately stated"),s.consultation_deadline?"Response deadline: "+s.consultation_deadline:""].filter(Boolean).join(" · "));
-addCell(tr,(s.provision_refs||[]).join("; "));
-var linkCell=node("td");var a=node("a","", "Open primary source ↗");a.href=s.source_url;a.target="_blank";a.rel="noopener noreferrer";linkCell.appendChild(a);tr.appendChild(linkCell);
-body.appendChild(tr);
+var idCell=cell(tr,s.source_id);idCell.id="source-"+s.source_id;
+cell(tr,s.jurisdiction+" · "+s.authority);
+cell(tr,s.document_title);
+statusCell(tr,s.status,manifest);
+cell(tr,["Published: "+(s.publication_date||"not stated"),"Effective: "+(s.effective_date||"not separately stated"),s.consultation_deadline?"Response deadline: "+s.consultation_deadline:""].filter(Boolean).join(" · "));
+cell(tr,(s.provision_refs||[]).join("; "));
+var td=node("td"),a=node("a","","Open primary source ↗");a.href=s.source_url;a.target="_blank";a.rel="noopener noreferrer";td.appendChild(a);tr.appendChild(td);
+sourceBody.appendChild(tr);
 });
-if(count)count.textContent=rows.length+" source records";
+if(sourceCount)sourceCount.textContent=rows.length+" source records";
 }
-filter.addEventListener("change",render);
-render();
+function renderControls(){
+var selected=controlFilter.value;
+var rows=contract.controls.filter(function(c){return selected==="ALL"||c.jurisdiction===selected;});
+controlBody.replaceChildren();
+rows.forEach(function(c){
+var tr=node("tr"),src=sourceMap.get(c.source_id);
+cell(tr,c.control_id);
+cell(tr,c.jurisdiction);
+cell(tr,c.requirement);
+statusCell(tr,c.status,manifest);
+cell(tr,c.effective_date||"In force; commencement date not separately stated");
+var td=node("td"),a=node("a",""," "+c.source_id);a.href="#source-"+c.source_id;a.textContent=c.source_id;a.title=src.document_title;td.appendChild(a);td.appendChild(document.createTextNode(" · "+c.provision_ref));tr.appendChild(td);
+controlBody.appendChild(tr);
+});
+if(controlCount)controlCount.textContent=rows.length+" control records";
+}
+sourceFilter.addEventListener("change",renderSources);
+controlFilter.addEventListener("change",renderControls);
+renderSources();renderControls();
 }).catch(function(error){
-meta.textContent="Regulatory source register unavailable: "+error.message+" — do not rely on cached or incomplete data.";
-body.replaceChildren();
-var tr=node("tr");var td=node("td");td.colSpan=7;td.textContent="The source register could not be validated. Please verify the primary sources directly.";tr.appendChild(td);body.appendChild(tr);
-if(count)count.textContent="Validation unavailable";
+meta.textContent="Regulatory source/control register unavailable: "+error.message+" — do not rely on incomplete data.";
+sourceBody.replaceChildren();controlBody.replaceChildren();
+var sr=node("tr"),st=node("td","", "The source register could not be validated. Verify primary sources directly.");st.colSpan=7;sr.appendChild(st);sourceBody.appendChild(sr);
+var cr=node("tr"),ct=node("td","", "The control catalogue could not be validated. Do not use AlfiQ controls until the contract is repaired.");ct.colSpan=6;cr.appendChild(ct);controlBody.appendChild(cr);
+if(sourceCount)sourceCount.textContent="Validation unavailable";if(controlCount)controlCount.textContent="Validation unavailable";
 });
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();
