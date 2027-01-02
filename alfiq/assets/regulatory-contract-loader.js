@@ -18,7 +18,7 @@ seen.add(c.control_id);
 var s=sourceMap.get(c.source_id);
 if(!s||s.jurisdiction!==c.jurisdiction)throw new Error("Unresolved or cross-jurisdiction source reference: "+c.control_id);
 if(c.status==="final_not_yet_effective"&&!c.effective_date)throw new Error("Future control has no confirmed effective date: "+c.control_id);
-if(!refs.has(c.source_id))refs.set(c.source_id,{sourceId:s.source_id,instrument:s.document_title,provision:c.provision_ref,sourceVersion:manifest.dataset_version,sourceUrl:s.source_url,status:c.status,verificationStatus:s.verification_note});
+if(!refs.has(c.source_id))refs.set(c.source_id,{sourceId:s.source_id,instrument:s.document_title,provisions:[c.provision_ref],provision:c.provision_ref,sourceVersion:manifest.dataset_version,sourceUrl:s.source_url,status:s.status,controlStatuses:[c.status],verificationStatus:s.verification_note});else{var existing=refs.get(c.source_id);if(existing.provisions.indexOf(c.provision_ref)===-1)existing.provisions.push(c.provision_ref);if(existing.controlStatuses.indexOf(c.status)===-1)existing.controlStatuses.push(c.status);existing.provision=existing.provisions.join("; ");}
 });
 var rules=contract.controls.filter(function(c){return c.status==="in_force"||c.status==="final_not_yet_effective";}).map(function(c){
 var s=sourceMap.get(c.source_id);
