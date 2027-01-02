@@ -137,7 +137,7 @@
         '<a href="https://youtube.com/@regtechnexusai" target="_blank" rel="noopener noreferrer">YouTube ↗</a>' +
         '<a href="/contact.html">Contact</a><a href="/visitor-feedback.html">Visitor Feedback</a></div>' +
         '<p class="footer-note rt-shell-footer-note">Research and digital tools support professional analysis. They do not provide legal advice, regulatory approval or an automatic compliance determination. Review findings against evidence and applicable requirements.</p>' +
-        '<div class="legal rt-shell-legal"><span>© 2026 RegTech Nexus AI</span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/#about">Responsible use</a></div>');
+        '<div class="legal rt-shell-legal"><span>© 2027 RegTech Nexus AI</span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a><a href="/#about">Responsible use</a></div>');
       document.body.appendChild(footer);
     } else {
       footer.classList.add("rt-shell-existing-footer");
