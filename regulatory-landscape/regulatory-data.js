@@ -19,7 +19,7 @@ var sourceCount=document.getElementById("uae-source-count");
 var controlCount=document.getElementById("uae-control-count");
 if(!meta||!sourceBody||!controlBody||!sourceFilter||!controlFilter)return;
 Promise.all(["manifest.v1.json","sources.v1.json","controls.v1.json"].map(function(name){
-return fetch(BASE+name,{cache:"no-cache",credentials:"same-origin"}).then(function(r){if(!r.ok)throw new Error("Unable to load "+name+" ("+r.status+")");return r.json();});
+return fetch(BASE+name,{method:"GET",cache:"no-cache",credentials:"omit"}).then(function(r){if(!r.ok)throw new Error("Unable to load "+name+" ("+r.status+")");return r.json();});
 })).then(function(items){
 var manifest=items[0],register=items[1],contract=items[2];
 if(manifest.schema_version!=="1.0.0"||register.schema_version!==manifest.schema_version||contract.schema_version!==manifest.schema_version)throw new Error("Regulatory data schema mismatch.");
