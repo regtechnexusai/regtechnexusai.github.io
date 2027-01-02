@@ -38,7 +38,7 @@ async function runLoader(overrides = {}) {
   assert.ok(pack.rules.length > 0);
   assert.ok(pack.sourceReferences.every((x) => x.sourceId && x.sourceUrl));
   assert.ok(pack.sourceReferences.some((x) => x.sourceId === "VARA-SRC-COMPANY-2025" && x.provision.includes("Part IV")));
-  assert.ok(pack.rules.every((x) => x.legalStatus === "in_force" || x.legalStatus === "final_not_yet_effective"));
+  assert.ok(pack.rules.every((x) => (x.legalStatus === "in_force" || x.legalStatus === "final_not_yet_effective") && typeof x.statusLabel === "string"));
   assert.ok(pack.rules.some((x) => x.ruleId === "DIFC-DP-001" && x.legalStatus === "final_not_yet_effective"));
 
   const withConsultation = read(controlsPath);
