@@ -65,7 +65,7 @@ cell(tr,c.jurisdiction);
 cell(tr,c.requirement);
 statusCell(tr,c.status,manifest);
 cell(tr,c.effective_date||"In force; commencement date not separately stated");
-var td=node("td"),a=node("a",""," "+c.source_id);a.href="#source-"+c.source_id;a.textContent=c.source_id;a.title=src.document_title;td.appendChild(a);td.appendChild(document.createTextNode(" · "+c.provision_ref));tr.appendChild(td);
+var td=node("td"),a=node("a",""," "+c.source_id);a.href="#source-"+c.source_id;a.textContent=c.source_id;a.title=src.document_title;a.addEventListener("click",function(){if(sourceFilter.value!==c.jurisdiction){sourceFilter.value=c.jurisdiction;renderSources();}});td.appendChild(a);td.appendChild(document.createTextNode(" · "+c.provision_ref));tr.appendChild(td);
 controlBody.appendChild(tr);
 });
 if(controlCount)controlCount.textContent=rows.length+" control records";
