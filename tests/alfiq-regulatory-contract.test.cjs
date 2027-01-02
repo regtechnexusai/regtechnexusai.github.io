@@ -19,10 +19,13 @@ async function runLoader(overrides = {}) {
   const context = {
     window: {},
     fetch: async (url, options) => {
+      assert.equal(url.startsWith("/regulatory-landscape/data/"), true, "AlfiQ may fetch only the same-origin public regulatory snapshot");
       assert.equal(options.method, "GET");
       assert.equal(options.credentials, "omit");
       assert.equal(options.cache, "no-cache");
+      assert.deepEqual(Object.keys(options).sort(), ["cache", "credentials", "method"], "No request body, headers or assessment payload may be sent");
       const name = url.split("/").pop();
+      assert.equal(url, "/regulatory-landscape/data/" + name);
       if (!payloads[name]) return { ok: false, status: 404 };
       return { ok: true, json: async () => payloads[name] };
     }
