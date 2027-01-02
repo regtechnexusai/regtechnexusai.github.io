@@ -917,6 +917,7 @@ async function loadBuiltInRulePack(filename){
    var uaePack=await window.AlfiQRegulatoryContractLoader.load();
    window.AlfiQRulePack=uaePack;
    $("rulePackStatus").textContent="Active: "+uaePack.packName+" (Dataset "+uaePack.packVersion+"). "+uaePack.rules.length+" verified/future-dated control prompts loaded. Consultation items are excluded from obligation prompts. Last verified: "+uaePack.contractMeta.lastVerified+".";
+   var contractLink=document.createElement("a");contractLink.href="/regulatory-landscape/#sources";contractLink.textContent=" View source register";contractLink.style.marginLeft="6px";contractLink.style.fontWeight="700";$("rulePackStatus").appendChild(contractLink);
    renderRulePackSourceLinks(uaePack);
    renderRulePackControls(uaePack);
    renderUaeStatusContext(uaePack);
