@@ -14,10 +14,12 @@ var meta=document.getElementById("uae-contract-meta");
 var sourceBody=document.getElementById("uae-source-table-body");
 var controlBody=document.getElementById("uae-control-table-body");
 var sourceFilter=document.getElementById("uae-source-filter");
+var sourceStatusFilter=document.getElementById("uae-source-status-filter");
 var controlFilter=document.getElementById("uae-control-filter");
+var controlStatusFilter=document.getElementById("uae-control-status-filter");
 var sourceCount=document.getElementById("uae-source-count");
 var controlCount=document.getElementById("uae-control-count");
-if(!meta||!sourceBody||!controlBody||!sourceFilter||!controlFilter)return;
+if(!meta||!sourceBody||!controlBody||!sourceFilter||!sourceStatusFilter||!controlFilter||!controlStatusFilter)return;
 Promise.all(["manifest.v1.json","sources.v1.json","controls.v1.json"].map(function(name){
 return fetch(BASE+name,{method:"GET",cache:"no-cache",credentials:"omit"}).then(function(r){if(!r.ok)throw new Error("Unable to load "+name+" ("+r.status+")");return r.json();});
 })).then(function(items){
@@ -38,8 +40,12 @@ if(c.status==="final_not_yet_effective"&&!c.effective_date)throw new Error("Futu
 window.RegulatoryLandscapeData={manifest:manifest,sources:register.sources,controls:contract.controls};
 meta.textContent="Dataset "+manifest.dataset_version+" · Schema "+manifest.schema_version+" · Last verified "+manifest.last_verified+" · Read-only public source and control snapshot";
 function renderSources(){
-var selected=sourceFilter.value;
-var rows=register.sources.filter(function(s){return selected==="ALL"||s.jurisdiction===selected;});
+var selected=sourceFilter.value,statusSelected=sourceStatusFilter.value;
+var rows=register.sources.filter(function(s){
+var jurisdictionMatch=selected==="ALL"||s.jurisdiction===selected;
+var statusMatch=statusSelected==="ALL"||(statusSelected==="UNCONFIRMED"?s.status===null:s.status===statusSelected);
+return jurisdictionMatch&&statusMatch;
+});
 sourceBody.replaceChildren();
 rows.forEach(function(s){
 var tr=node("tr");
@@ -55,8 +61,8 @@ sourceBody.appendChild(tr);
 if(sourceCount)sourceCount.textContent=rows.length+" source records";
 }
 function renderControls(){
-var selected=controlFilter.value;
-var rows=contract.controls.filter(function(c){return selected==="ALL"||c.jurisdiction===selected;});
+var selected=controlFilter.value,statusSelected=controlStatusFilter.value;
+var rows=contract.controls.filter(function(c){return (selected==="ALL"||c.jurisdiction===selected)&&(statusSelected==="ALL"||c.status===statusSelected);});
 controlBody.replaceChildren();
 rows.forEach(function(c){
 var tr=node("tr"),src=sourceMap.get(c.source_id);
@@ -71,7 +77,9 @@ controlBody.appendChild(tr);
 if(controlCount)controlCount.textContent=rows.length+" control records";
 }
 sourceFilter.addEventListener("change",renderSources);
+sourceStatusFilter.addEventListener("change",renderSources);
 controlFilter.addEventListener("change",renderControls);
+controlStatusFilter.addEventListener("change",renderControls);
 renderSources();renderControls();
 }).catch(function(error){
 meta.textContent="Regulatory source/control register unavailable: "+error.message+" — do not rely on incomplete data.";
