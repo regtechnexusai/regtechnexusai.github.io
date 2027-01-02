@@ -268,8 +268,13 @@ def test_uae_regulatory_landscape_catalogue_filters_and_mobile(page: Page):
     expect(page.locator("#uae-source-count")).to_contain_text("5 source records")
     assert all("VARA" in row.inner_text() for row in page.locator("#uae-source-table-body tr").all())
 
+    page.locator("#uae-source-filter").select_option("ALL")
     page.locator("#uae-source-status-filter").select_option("UNCONFIRMED")
-    assert all("Unconfirmed" in row.inner_text() for row in page.locator("#uae-source-table-body tr").all())
+    expect(page.locator("#uae-source-count")).to_contain_text("5 source records")
+    unconfirmed_rows = page.locator("#uae-source-table-body tr").all()
+    assert any("Commencement unconfirmed" in row.inner_text() for row in unconfirmed_rows)
+    assert any("Status unconfirmed" in row.inner_text() for row in unconfirmed_rows)
+    assert any("Official index" in row.inner_text() for row in unconfirmed_rows)
 
     page.locator("#uae-control-filter").select_option("DIFC")
     page.locator("#uae-control-status-filter").select_option("consultation")
