@@ -133,6 +133,47 @@ body > footer.alfiq-footer p{margin:0;color:#dceaf3;font-size:.9rem}
 @media(max-width:720px){.alfiq-workflow-grid{grid-template-columns:1fr}}
 .alfiq-regintel-card{grid-column:1/-1}.alfiq-regintel-frame{width:100%;height:760px;min-height:620px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}.alfiq-regintel-frame iframe{display:block;width:100%;height:100%;border:0;background:#fff}@media(max-width:720px){.alfiq-regintel-frame{height:680px;min-height:580px}}
 
+/* Mobile UX audit: concise workflow navigation and touch-friendly controls. */
+.alfiq-mobile-step-nav{display:none}
+html{scroll-behavior:smooth}
+#intake,#preliminary-rules,#analysis-workspace,#results{scroll-margin-top:88px}
+@media(max-width:720px){
+  body{overflow-x:hidden}
+  .alfiq-mobile-step-nav{
+    display:flex;align-items:center;gap:8px;
+    position:sticky;top:68px;z-index:1000;
+    margin:12px -13px 18px;padding:9px 13px;
+    overflow-x:auto;overscroll-behavior-x:contain;
+    background:rgba(245,248,251,.97);
+    border-top:1px solid #e1eaf0;border-bottom:1px solid #d8e4eb;
+    -webkit-overflow-scrolling:touch;
+  }
+  .alfiq-mobile-step-nav .alfiq-mobile-step-label{
+    flex:0 0 auto;color:var(--muted);font-size:.76rem;font-weight:800;
+    text-transform:uppercase;letter-spacing:.04em
+  }
+  .alfiq-mobile-step-nav a{
+    flex:0 0 auto;display:inline-flex;align-items:center;min-height:38px;
+    padding:6px 11px;border:1px solid #cbdde7;border-radius:999px;
+    background:#fff;color:var(--navy);font-size:.82rem;font-weight:750;
+    text-decoration:none;white-space:nowrap
+  }
+  .alfiq-mobile-step-nav a:focus-visible{outline:3px solid #138b83;outline-offset:2px}
+  .section{margin-top:20px}
+  .section h2{font-size:1.2rem;line-height:1.35}
+  .panel{min-width:0}
+  .grid{gap:10px}
+  .grid>.panel,.intake-card{margin-top:8px}
+  .file-picker-row{align-items:stretch;flex-direction:column}
+  .file-picker-row input[type=file]{width:100%}
+  input[type=file],input[type=text],select,textarea{max-width:100%;min-width:0}
+  textarea{min-height:160px}
+  .actions{display:grid;grid-template-columns:1fr;gap:9px}
+  .actions button,.intake-card button{width:100%;min-height:44px}
+  .alfiq-workflow-card{padding:15px}
+  .alfiq-regintel-frame{height: min(72vh,680px);min-height:480px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body><header class="nav rt-shell-header alfiq-brand-shell" aria-label="AlfiQ page header"><a class="brand rt-shell-brand alfiq-logo-link" href="/alfiq/" aria-label="AlfiQ home"><svg class="alfiq-inline-logo alfiq-logo-header" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-labelledby="alfiqHeader-title alfiqHeader-desc">
 <title id="alfiqHeader-title">AlfiQ</title><desc id="alfiqHeader-desc">AlfiQ wordmark in navy, electric blue, teal and green, with a split i, globe dot and pixelated AI-inspired Q.</desc>
 <defs>
@@ -166,6 +207,13 @@ body > footer.alfiq-footer p{margin:0;color:#dceaf3;font-size:.9rem}
 <section class="commercial-cta" aria-label="AlfiQ services"><div><strong>Need a structured regulatory change review?</strong><span>Explore our international pilot service, scope and deliverables.</span></div><a href="/alfiq/services/">Explore AlfiQ services</a></section>
 
 <div class="notice"><strong>Free browser-based comparison utility · prototype boundary:</strong> AlfiQ processes the source text and selected document files for its comparison workflow locally in your browser; that workflow does not upload those files to an AlfiQ processing server. This is not a blanket “zero data leaves your browser” guarantee: the separately hosted RegIntel AI research service is remote, and information submitted there may be transmitted to that service. Use public or synthetic material only; never enter confidential customer, KYC or transaction data. AlfiQ is rule-assisted decision support, not legal advice or a compliance determination.</div>
+<nav class="alfiq-mobile-step-nav" aria-label="Jump to AlfiQ workflow step">
+  <span class="alfiq-mobile-step-label">Jump to</span>
+  <a href="#intake">1. Intake</a>
+  <a href="#preliminary-rules">2. Rules</a>
+  <a href="#analysis-workspace">3. Analyse</a>
+  <a href="#results">4. Results</a>
+</nav>
 <section class="section" id="intake" aria-labelledby="intake-title">
 <h2 id="intake-title">1. Local document intake</h2><p class="muted">Choose the earlier and revised documents separately. Text, PDF and DOCX files are processed locally in this browser; file contents are not uploaded to a server.</p>
 <div class="grid">
