@@ -70,7 +70,7 @@ async function runLoader(overrides = {}) {
 
   const brokenFk = read(controlsPath);
   brokenFk.controls[0].source_id = "MISSING-SOURCE";
-  await assert.rejects(() => runLoader({ controls: brokenFk }), /Unresolved or cross-jurisdiction source reference/);
+  await assert.rejects(() => runLoader({ controls: brokenFk }), /Unresolved, unconfirmed or cross-jurisdiction source reference/);
 
   console.log("AlfiQ regulatory contract tests passed.");
 })().catch((error) => {
