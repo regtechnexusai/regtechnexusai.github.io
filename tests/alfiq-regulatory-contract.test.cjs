@@ -20,7 +20,7 @@ async function runLoader(overrides = {}) {
     window: {},
     fetch: async (url, options) => {
       assert.equal(options.method, "GET");
-      assert.equal(options.credentials, "same-origin");
+      assert.equal(options.credentials, "omit");
       assert.equal(options.cache, "no-cache");
       const name = url.split("/").pop();
       if (!payloads[name]) return { ok: false, status: 404 };
