@@ -42,8 +42,10 @@ for src in source_rows:
     sid = src.get("source_id", "<missing>")
     if src.get("jurisdiction") not in ALLOWED_JURISDICTIONS:
         errors.append(f"{sid}: invalid jurisdiction")
-    if src.get("status") not in ALLOWED_STATUS:
+    if src.get("status") is not None and src.get("status") not in ALLOWED_STATUS:
         errors.append(f"{sid}: invalid legal status")
+    if src.get("status") is None and src.get("verification_state") not in manifest.get("verification_state_labels", {}):
+        errors.append(f"{sid}: missing/invalid verification_state for unconfirmed status")
     if not src.get("document_title") or not src.get("source_url") or not src.get("provision_refs"):
         errors.append(f"{sid}: missing title, source_url or provision_refs")
     if not src.get("last_verified"):
@@ -63,6 +65,8 @@ for ctl in control_rows:
         src = source_map[ctl["source_id"]]
         if src.get("jurisdiction") != ctl.get("jurisdiction"):
             errors.append(f"{cid}: jurisdiction differs from source record")
+        if src.get("status") not in ALLOWED_STATUS:
+            errors.append(f"{cid}: control references a source with unconfirmed legal status")
     if not ctl.get("provision_ref") or not ctl.get("requirement"):
         errors.append(f"{cid}: missing provision_ref or requirement")
     if ctl.get("fact_classification") not in ALLOWED_FACT:
