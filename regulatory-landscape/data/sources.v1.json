@@ -311,7 +311,13 @@
       "source_url": "https://www.adgm.com/operating-in-adgm/it-risk-management",
       "supporting_url": "https://www.adgm.com/legal-framework/guidance-and-policy-statements",
       "verification_note": "Official index references used to locate GEN, COBS, PRU, AML and activity-specific instruments. Verify the controlling instrument and provision before mapping a requirement.",
-      "last_verified": "2027-01-02"
+      "last_verified": "2027-01-02",
+      "related_source_urls": [
+        "https://www.adgm.com/legal-framework",
+        "https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/aml",
+        "https://en.adgm.thomsonreuters.com/rulebook/guidance-regulation-virtual-asset-activities-adgm",
+        "https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/notices-and-circulars"
+      ]
     }
   ]
 }
