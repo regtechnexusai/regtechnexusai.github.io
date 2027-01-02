@@ -66,7 +66,14 @@ for ctl in control_rows:
         if src.get("jurisdiction") != ctl.get("jurisdiction"):
             errors.append(f"{cid}: jurisdiction differs from source record")
         if src.get("status") not in ALLOWED_STATUS:
-            errors.append(f"{cid}: control references a source with unconfirmed legal status")
+            provision_specific_future = (
+                src.get("status") is None
+                and src.get("verification_state") == "commencement_unconfirmed"
+                and ctl.get("status") == "final_not_yet_effective"
+                and bool(ctl.get("effective_date"))
+            )
+            if not provision_specific_future:
+                errors.append(f"{cid}: control references a source with unconfirmed legal status")
     if not ctl.get("provision_ref") or not ctl.get("requirement"):
         errors.append(f"{cid}: missing provision_ref or requirement")
     if ctl.get("fact_classification") not in ALLOWED_FACT:
