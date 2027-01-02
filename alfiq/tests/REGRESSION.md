@@ -28,6 +28,20 @@ Run against the PR preview before merge. Use synthetic/public text only.
 - [ ] Invalid schema, duplicate IDs, invalid regular expressions and oversized packs are rejected.
 - [ ] No imported pack can bypass the sign-off gate.
 
+## Versioned UAE regulatory contract
+- [ ] UAE Regulatory Landscape rule pack loads from the same-origin versioned JSON snapshot.
+- [ ] Manifest, sources and controls schema/dataset versions must match; mismatch fails closed with a visible error.
+- [ ] Every control source_id resolves to a source record in the same jurisdiction.
+- [ ] Source references retain source ID, official URL, dataset version and all provision references.
+- [ ] Consultation and discussion-paper items are not loaded as operative obligation prompts.
+- [ ] Future-dated controls display their confirmed effective date and remain clearly distinguished from in-force controls.
+- [ ] Provider/Deployer/Operator role mapping is not treated as a substitute for regulated-entity or licence applicability.
+- [ ] VARA Reserve Assets, Exchange Services, Custody Services and outsourcing controls are filtered by their stated activity/perimeter.
+- [ ] Cloud/technology service arrangements are not automatically classified as outsourcing; scope exclusions and materiality are reviewed.
+- [ ] Browser network inspection shows only same-origin GET requests for public manifest/source/control JSON; no assessment text, documents or evidence are transmitted.
+- [ ] Existing paragraph comparison, duplicate-occurrence handling, keyword heuristics, SHA-256 fingerprints, reviewer checklist, exports and human sign-off remain unchanged.
+- [ ] Existing calculators and their formulas/algorithms are not modified by this integration.
+
 ## Approved AlfiQ handoff
 - [ ] Handoff button remains disabled until all six checks, reviewer details and fresh analysis are complete.
 - [ ] Handoff opens the Policy Gap Analyzer on the same origin.
