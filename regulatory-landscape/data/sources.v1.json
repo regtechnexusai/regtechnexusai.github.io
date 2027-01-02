@@ -19,7 +19,10 @@
       "source_url": "https://assets.adgm.com/download/assets/Notice%2BFCCP%2BNo%2B22%2Bof%2B2026%2BUpdates%2Bto%2BInformation%2BTechnology%2BIT%2Band%2BCyber%2BIncident%2BReporting.pdf/c8f0d192fcfc11f0a151e2f9ff4b015c",
       "supporting_url": "https://www.adgm.com/media/announcements/adgms-fsra-issues-cyber-risk-management-framework",
       "verification_note": "The existing Regulatory Landscape page records the framework as effective 31 January 2026 and cites GEN 3.5.18. Scope is limited to the relevant FSRA Authorised Person and material Cyber Incident trigger.",
-      "last_verified": "2027-01-02"
+      "last_verified": "2027-01-02",
+      "related_source_urls": [
+        "https://www.adgm.com/operating-in-adgm/it-risk-management"
+      ]
     },
     {
       "source_id": "ADGM-SRC-CP8-2026",
@@ -208,6 +211,105 @@
       "source_url": "https://rulebooks.vara.ae/rulebook/technology-and-information-rulebook",
       "supporting_url": "https://rulebooks.vara.ae/",
       "verification_note": "Effective from 19 June 2025. Distinguish operative rules from Schedule 1 expectations; technology audit evidence must be retained and made available to VARA as specified.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-AML-2026",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "Final amendments to the ADGM AML framework",
+      "instrument_type": "Final rule amendments",
+      "legal_character": "Final rule amendments; commencement not confirmed in the reviewed source",
+      "status": null,
+      "verification_state": "commencement_unconfirmed",
+      "publication_date": "2026-05-21",
+      "effective_date": null,
+      "provision_refs": [
+        "AML_VER11.210526",
+        "GEN_VER14.210526",
+        "GLO_VER28.210526"
+      ],
+      "source_url": "https://www.adgm.com/media/announcements/adgm-fsra-finalises-enhancements-to-its-anti-money-laundering-framework",
+      "supporting_url": "https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/notices-and-circulars",
+      "verification_note": "Final amendments were published on 21 May 2026. The existing ADGM change-watch record states that commencement must be confirmed against the consolidated instruments; no legal status or effective date is inferred here.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-CP5-2026",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "Consultation Paper No. 5 of 2026 — DeFi Risk Management Guidance",
+      "instrument_type": "Consultation paper",
+      "legal_character": "Non-binding proposal",
+      "status": "consultation",
+      "publication_date": "2026-10-06",
+      "effective_date": null,
+      "consultation_deadline": "2026-11-30",
+      "provision_refs": [
+        "Consultation Paper No. 5 of 2026"
+      ],
+      "source_url": "https://assets.adgm.com/download/assets/Consultation%2BPaper%2BNo%2B5%2Bof%2B2026%2B-%2BDeFi%2BRisk%2BManagement%2BGuidance.pdf/d6dbf5b0bd5f11f1810c2601d282ee28",
+      "supporting_url": "https://www.adgm.com/legal-framework/public-consultations",
+      "verification_note": "Consultation closed on 30 November 2026. Retain as a closed consultation; no final guidance or new DeFi regulatory perimeter is assumed.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-TRAVEL-RULE-206-2026",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "FCCP Notice No. 206 of 2026 — Transfers of Virtual Assets and Fiat-Referenced Tokens and the Travel Rule",
+      "instrument_type": "Supervisory notice",
+      "legal_character": "Official supervisory notice; detailed operative status to be confirmed from notice",
+      "status": null,
+      "verification_state": "status_unconfirmed",
+      "publication_date": "2026-10-28",
+      "effective_date": null,
+      "provision_refs": [
+        "FCCP Notice No. 206 of 2026"
+      ],
+      "source_url": "https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/notices-and-circulars",
+      "verification_note": "The existing change-watch entry links to the official notices index and instructs users to select the 28 October 2026 notice. The exact notice file and any commencement detail were not separately resolved; do not infer universal applicability.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-AML-RETURN-239-2026",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "FCCP Notice No. 239 of 2026 — Updating the annual AML Return form",
+      "instrument_type": "Supervisory notice",
+      "legal_character": "Official notice; implementation detail to be confirmed from notice",
+      "status": null,
+      "verification_state": "status_unconfirmed",
+      "publication_date": "2026-12-08",
+      "effective_date": null,
+      "provision_refs": [
+        "FCCP Notice No. 239 of 2026"
+      ],
+      "source_url": "https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/notices-and-circulars",
+      "verification_note": "The existing change-watch entry links to the official notices index and identifies Notice 239 dated 8 December 2026. Confirm reporting period, return version, submission channel and implementation date from the notice itself.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-RULEBOOK-INDEX",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "FSRA rulebooks, IT risk references and guidance index",
+      "instrument_type": "Official source index",
+      "legal_character": "Locator only; not itself a regulatory obligation",
+      "status": null,
+      "verification_state": "portal_index",
+      "publication_date": null,
+      "effective_date": null,
+      "provision_refs": [
+        "GEN",
+        "COBS",
+        "PRU",
+        "AML",
+        "Applicable activity-specific instruments"
+      ],
+      "source_url": "https://www.adgm.com/operating-in-adgm/it-risk-management",
+      "supporting_url": "https://www.adgm.com/legal-framework/guidance-and-policy-statements",
+      "verification_note": "Official index references used to locate GEN, COBS, PRU, AML and activity-specific instruments. Verify the controlling instrument and provision before mapping a requirement.",
       "last_verified": "2027-01-02"
     }
   ]
