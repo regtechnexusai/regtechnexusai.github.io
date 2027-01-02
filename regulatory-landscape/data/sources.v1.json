@@ -1,0 +1,323 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_version": "2027.01.02",
+  "last_verified": "2027-01-02",
+  "sources": [
+    {
+      "source_id": "ADGM-SRC-CYBER-2026",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "Cyber Risk Management Rules and related cyber-incident reporting requirements",
+      "instrument_type": "Rulebook / supervisory notice",
+      "legal_character": "Binding rules and notice",
+      "status": "in_force",
+      "publication_date": "2026-01-31",
+      "effective_date": "2026-01-31",
+      "provision_refs": [
+        "GEN 3.5.18"
+      ],
+      "source_url": "https://assets.adgm.com/download/assets/Notice%2BFCCP%2BNo%2B22%2Bof%2B2026%2BUpdates%2Bto%2BInformation%2BTechnology%2BIT%2Band%2BCyber%2BIncident%2BReporting.pdf/c8f0d192fcfc11f0a151e2f9ff4b015c",
+      "supporting_url": "https://www.adgm.com/media/announcements/adgms-fsra-issues-cyber-risk-management-framework",
+      "verification_note": "The existing Regulatory Landscape page records the framework as effective 31 January 2026 and cites GEN 3.5.18. Scope is limited to the relevant FSRA Authorised Person and material Cyber Incident trigger.",
+      "last_verified": "2027-01-02",
+      "related_source_urls": [
+        "https://www.adgm.com/operating-in-adgm/it-risk-management"
+      ]
+    },
+    {
+      "source_id": "ADGM-SRC-CP8-2026",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "Consultation Paper No. 8 of 2026 — Further Integration of Virtual Assets into the FSRA Regulatory Framework",
+      "instrument_type": "Consultation paper",
+      "legal_character": "Non-binding proposal",
+      "status": "consultation",
+      "publication_date": "2026-11-13",
+      "effective_date": null,
+      "consultation_deadline": "2027-01-15",
+      "provision_refs": [
+        "Consultation Paper No. 8 of 2026"
+      ],
+      "source_url": "https://www.adgm.com/media/announcements/fsra-proposes-to-further-integrate-virtual-assets-into-its-regulatory-framework",
+      "supporting_url": "https://www.adgm.com/legal-framework/public-consultations",
+      "verification_note": "Open consultation as at 2 January 2027. Proposed amendments are not current obligations unless and until finalised and effective.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-CP11-2026",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "Consultation Paper No. 11 of 2026 — Prudential Rules for Insurers: Capital Requirements and Own Funds",
+      "instrument_type": "Consultation paper",
+      "legal_character": "Non-binding proposal",
+      "status": "consultation",
+      "publication_date": "2026-11-30",
+      "effective_date": null,
+      "consultation_deadline": "2027-01-26",
+      "provision_refs": [
+        "Consultation Paper No. 11 of 2026"
+      ],
+      "source_url": "https://www.adgm.com/media/announcements/regulatory-update-adgm-fsra-launches-consultation-on-proposed-new-capital-framework-for-insurers",
+      "supporting_url": "https://www.adgm.com/legal-framework/public-consultations",
+      "verification_note": "Open consultation as at 2 January 2027. Primarily relevant to insurers, reinsurers and in-scope intermediaries; not a binding capital requirement.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-FEES-GEN-2027",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "Final amendments to Fees and General Rulebooks",
+      "instrument_type": "Final rule amendments",
+      "legal_character": "Binding rule amendments",
+      "status": "in_force",
+      "publication_date": "2026-12-01",
+      "effective_date": "2027-01-01",
+      "provision_refs": [
+        "Fees Rulebook",
+        "GEN Rulebook — amended provisions"
+      ],
+      "source_url": "https://www.adgm.com/media/announcements/regulatory-update-adgm-fsra-finalises-revisions-to-its-fees-and-general-rulebooks",
+      "supporting_url": "https://www.adgm.com/legal-framework",
+      "verification_note": "Effective date stated in the existing Regulatory Landscape record. Exact amended provisions and transitional rules must be checked in the consolidated rulebooks before mapping a control.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "DIFC-SRC-DP-2026",
+      "jurisdiction": "DIFC",
+      "authority": "DIFC Authority — Commissioner of Data Protection",
+      "document_title": "Updated DIFC Data Protection Regulations — amendments to Regulation 10 and new Regulation 11",
+      "instrument_type": "Regulations",
+      "legal_character": "Binding regulation",
+      "status": null,
+      "publication_date": "2026-12-22",
+      "effective_date": null,
+      "provision_refs": [
+        "Regulation 10",
+        "Regulation 11"
+      ],
+      "source_url": "https://www.difc.com/whats-on/news/updated-data-protection-regulations-2026",
+      "supporting_url": "https://www.difc.com/business/laws-and-regulations/legal-database",
+      "verification_note": "DIFC announced enactment on 22 December 2026. The announcement does not state a general commencement date; the explicit 1 January 2028 date is recorded separately at control level for the new certification requirements.",
+      "last_verified": "2027-01-02",
+      "verification_state": "commencement_unconfirmed"
+    },
+    {
+      "source_id": "DIFC-SRC-DFSA-AML-2026",
+      "jurisdiction": "DIFC",
+      "authority": "Dubai Financial Services Authority",
+      "document_title": "DFSA AML and Glossary Modules amendments and AML Module",
+      "instrument_type": "Rulebook amendments / AML Module",
+      "legal_character": "Binding rules",
+      "status": "in_force",
+      "publication_date": "2026-03-02",
+      "effective_date": "2026-03-02",
+      "provision_refs": [
+        "AML Module Rule 4.1.1"
+      ],
+      "source_url": "https://www.dfsa.ae/news/dfsa-aml-and-glossary-modules-amendments-come-force-faqs-published",
+      "supporting_url": "https://www.dfsa.ae/what-we-do/aml-ctf-sanctions-compliance/regulatory-framework",
+      "verification_note": "DFSA states the amended AML and Glossary Modules came into force on 2 March 2026. Rule 4.1.1 risk-based approach is stated on the DFSA regulatory-framework page. Applies to Relevant Persons within the DFSA perimeter.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "VARA-SRC-COMPANY-2025",
+      "jurisdiction": "VARA",
+      "authority": "Dubai Virtual Assets Regulatory Authority",
+      "document_title": "VARA Company Rulebook",
+      "instrument_type": "Rulebook",
+      "legal_character": "Binding rules",
+      "status": "in_force",
+      "publication_date": null,
+      "effective_date": "2025-06-19",
+      "provision_refs": [
+        "Part IV — Outsourcing Management",
+        "Part VI, Section E — Reserve Assets"
+      ],
+      "source_url": "https://rulebooks.vara.ae/rulebook/company-rulebook",
+      "supporting_url": "https://rulebooks.vara.ae/",
+      "verification_note": "VARA rulebook page states effective from 19 June 2025. Outsourcing scope and stated exclusions must be checked before treating a cloud or technology service as an outsourcing arrangement.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "VARA-SRC-CRM-2025",
+      "jurisdiction": "VARA",
+      "authority": "Dubai Virtual Assets Regulatory Authority",
+      "document_title": "VARA Compliance and Risk Management Rulebook",
+      "instrument_type": "Rulebook",
+      "legal_character": "Binding rules",
+      "status": "in_force",
+      "publication_date": null,
+      "effective_date": "2025-06-19",
+      "provision_refs": [
+        "Part I, Section F — Books and Records",
+        "Part III, Section I — AML/CFT Record Keeping"
+      ],
+      "source_url": "https://rulebooks.vara.ae/rulebook/compliance-and-risk-management-rulebook",
+      "supporting_url": "https://rulebooks.vara.ae/",
+      "verification_note": "VARA rulebook page states effective from 19 June 2025. Record retention provisions include at least eight years for specified records, with a separate indefinite period for records that may relate to UAE national security.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "VARA-SRC-EXCHANGE-2026",
+      "jurisdiction": "VARA",
+      "authority": "Dubai Virtual Assets Regulatory Authority",
+      "document_title": "VARA Exchange Services Rulebook",
+      "instrument_type": "Activity-specific rulebook",
+      "legal_character": "Binding rules",
+      "status": "in_force",
+      "publication_date": null,
+      "effective_date": "2026-03-31",
+      "provision_refs": [
+        "Part II, Section B — Public Disclosures"
+      ],
+      "source_url": "https://rulebooks.vara.ae/rulebook/exchange-services-rulebook",
+      "supporting_url": "https://rulebooks.vara.ae/",
+      "verification_note": "Effective from 31 March 2026. Public disclosure controls in Part II.B apply to VASPs providing Exchange Services, not automatically to all VASPs.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "VARA-SRC-CUSTODY-2025",
+      "jurisdiction": "VARA",
+      "authority": "Dubai Virtual Assets Regulatory Authority",
+      "document_title": "VARA Custody Services Rulebook",
+      "instrument_type": "Activity-specific rulebook",
+      "legal_character": "Binding rules",
+      "status": "in_force",
+      "publication_date": null,
+      "effective_date": "2025-06-19",
+      "provision_refs": [
+        "Part III, Section B — Segregation and Control",
+        "Part III, Section D — Additional Obligations"
+      ],
+      "source_url": "https://rulebooks.vara.ae/rulebook/custody-services-rulebook",
+      "supporting_url": "https://rulebooks.vara.ae/",
+      "verification_note": "Effective from 19 June 2025. Activity-specific custody rules apply to VASPs licensed by VARA to carry out Custody Services.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "VARA-SRC-TECH-2025",
+      "jurisdiction": "VARA",
+      "authority": "Dubai Virtual Assets Regulatory Authority",
+      "document_title": "VARA Technology and Information Rulebook",
+      "instrument_type": "Rulebook",
+      "legal_character": "Binding rules and associated guidance",
+      "status": "in_force",
+      "publication_date": null,
+      "effective_date": "2025-06-19",
+      "provision_refs": [
+        "Part I, Section A — Technology Governance and Risk Assessment Framework",
+        "Part I, Section E — Testing and Audit",
+        "Schedule 1, Risk Category 1 — Organisational"
+      ],
+      "source_url": "https://rulebooks.vara.ae/rulebook/technology-and-information-rulebook",
+      "supporting_url": "https://rulebooks.vara.ae/",
+      "verification_note": "Effective from 19 June 2025. Distinguish operative rules from Schedule 1 expectations; technology audit evidence must be retained and made available to VARA as specified.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-AML-2026",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "Final amendments to the ADGM AML framework",
+      "instrument_type": "Final rule amendments",
+      "legal_character": "Final rule amendments; commencement not confirmed in the reviewed source",
+      "status": null,
+      "verification_state": "commencement_unconfirmed",
+      "publication_date": "2026-05-21",
+      "effective_date": null,
+      "provision_refs": [
+        "AML_VER11.210526",
+        "GEN_VER14.210526",
+        "GLO_VER28.210526"
+      ],
+      "source_url": "https://www.adgm.com/media/announcements/adgm-fsra-finalises-enhancements-to-its-anti-money-laundering-framework",
+      "supporting_url": "https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/notices-and-circulars",
+      "verification_note": "Final amendments were published on 21 May 2026. The existing ADGM change-watch record states that commencement must be confirmed against the consolidated instruments; no legal status or effective date is inferred here.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-CP5-2026",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "Consultation Paper No. 5 of 2026 — DeFi Risk Management Guidance",
+      "instrument_type": "Consultation paper",
+      "legal_character": "Non-binding proposal",
+      "status": "consultation",
+      "publication_date": "2026-10-06",
+      "effective_date": null,
+      "consultation_deadline": "2026-11-30",
+      "provision_refs": [
+        "Consultation Paper No. 5 of 2026"
+      ],
+      "source_url": "https://assets.adgm.com/download/assets/Consultation%2BPaper%2BNo%2B5%2Bof%2B2026%2B-%2BDeFi%2BRisk%2BManagement%2BGuidance.pdf/d6dbf5b0bd5f11f1810c2601d282ee28",
+      "supporting_url": "https://www.adgm.com/legal-framework/public-consultations",
+      "verification_note": "Consultation closed on 30 November 2026. Retain as a closed consultation; no final guidance or new DeFi regulatory perimeter is assumed.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-TRAVEL-RULE-206-2026",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "FCCP Notice No. 206 of 2026 — Transfers of Virtual Assets and Fiat-Referenced Tokens and the Travel Rule",
+      "instrument_type": "Supervisory notice",
+      "legal_character": "Official supervisory notice; detailed operative status to be confirmed from notice",
+      "status": null,
+      "verification_state": "status_unconfirmed",
+      "publication_date": "2026-10-28",
+      "effective_date": null,
+      "provision_refs": [
+        "FCCP Notice No. 206 of 2026"
+      ],
+      "source_url": "https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/notices-and-circulars",
+      "verification_note": "The existing change-watch entry links to the official notices index and instructs users to select the 28 October 2026 notice. The exact notice file and any commencement detail were not separately resolved; do not infer universal applicability.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-AML-RETURN-239-2026",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "FCCP Notice No. 239 of 2026 — Updating the annual AML Return form",
+      "instrument_type": "Supervisory notice",
+      "legal_character": "Official notice; implementation detail to be confirmed from notice",
+      "status": null,
+      "verification_state": "status_unconfirmed",
+      "publication_date": "2026-12-08",
+      "effective_date": null,
+      "provision_refs": [
+        "FCCP Notice No. 239 of 2026"
+      ],
+      "source_url": "https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/notices-and-circulars",
+      "verification_note": "The existing change-watch entry links to the official notices index and identifies Notice 239 dated 8 December 2026. Confirm reporting period, return version, submission channel and implementation date from the notice itself.",
+      "last_verified": "2027-01-02"
+    },
+    {
+      "source_id": "ADGM-SRC-RULEBOOK-INDEX",
+      "jurisdiction": "ADGM",
+      "authority": "ADGM Financial Services Regulatory Authority",
+      "document_title": "FSRA rulebooks, IT risk references and guidance index",
+      "instrument_type": "Official source index",
+      "legal_character": "Locator only; not itself a regulatory obligation",
+      "status": null,
+      "verification_state": "portal_index",
+      "publication_date": null,
+      "effective_date": null,
+      "provision_refs": [
+        "GEN",
+        "COBS",
+        "PRU",
+        "AML",
+        "Applicable activity-specific instruments"
+      ],
+      "source_url": "https://www.adgm.com/operating-in-adgm/it-risk-management",
+      "supporting_url": "https://www.adgm.com/legal-framework/guidance-and-policy-statements",
+      "verification_note": "Official index references used to locate GEN, COBS, PRU, AML and activity-specific instruments. Verify the controlling instrument and provision before mapping a requirement.",
+      "last_verified": "2027-01-02",
+      "related_source_urls": [
+        "https://www.adgm.com/legal-framework",
+        "https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/aml",
+        "https://en.adgm.thomsonreuters.com/rulebook/guidance-regulation-virtual-asset-activities-adgm",
+        "https://www.adgm.com/operating-in-adgm/financial-and-cyber-crime-prevention/notices-and-circulars"
+      ]
+    }
+  ]
+}

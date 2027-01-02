@@ -249,3 +249,75 @@ def test_official_ai_act_demo_and_source_referenced_rule_packs(page: Page):
     expect(page.locator("#meta")).to_have_value(re.compile("Synthetic training material"))
 
     assert not errors, "Browser errors: " + " | ".join(errors)
+
+
+def test_uae_regulatory_landscape_catalogue_filters_and_mobile(page: Page):
+    """Exercise the consolidated source/control catalogue and responsive filter controls."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    response = page.goto("http://127.0.0.1:8765/regulatory-landscape/", wait_until="domcontentloaded")
+    assert response and response.status == 200
+    expect(page.locator("#uae-contract-meta")).to_contain_text("Dataset 2027.01.02", timeout=15000)
+    expect(page.locator("#uae-source-table-body tr")).to_have_count(16)
+    expect(page.locator("#uae-control-table-body tr")).to_have_count(11)
+    expect(page.locator("#difc")).to_be_attached()
+    expect(page.locator("#vara")).to_be_attached()
+
+    page.locator("#uae-source-filter").select_option("VARA")
+    expect(page.locator("#uae-source-count")).to_contain_text("5 source records")
+    assert all("VARA" in row.inner_text() for row in page.locator("#uae-source-table-body tr").all())
+
+    page.locator("#uae-source-filter").select_option("ALL")
+    page.locator("#uae-source-status-filter").select_option("UNCONFIRMED")
+    expect(page.locator("#uae-source-count")).to_contain_text("5 source records")
+    unconfirmed_rows = page.locator("#uae-source-table-body tr").all()
+    assert any("Commencement unconfirmed" in row.inner_text() for row in unconfirmed_rows)
+    assert any("Status unconfirmed" in row.inner_text() for row in unconfirmed_rows)
+    assert any("Official index" in row.inner_text() for row in unconfirmed_rows)
+
+    page.locator("#uae-control-filter").select_option("DIFC")
+    page.locator("#uae-control-status-filter").select_option("consultation")
+    expect(page.locator("#uae-control-count")).to_contain_text("0 control records")
+    assert not errors, "Regulatory Landscape browser errors: " + " | ".join(errors)
+
+
+def test_alfiq_uae_contract_is_read_only_same_origin_and_human_reviewed(page: Page):
+    """Load the UAE snapshot and assert no assessment payload is sent to any server."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    errors = []
+    contract_requests = []
+    unexpected_parent_requests = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def record_request(req):
+        parsed = urlparse(req.url)
+        local = req.url.startswith("http://127.0.0.1:8765/")
+        analytics = parsed.hostname in {"www.googletagmanager.com", "www.google-analytics.com"}
+        expected_session_lookup = (
+            parsed.hostname == "auth-staging.regtechnexusai.com"
+            and parsed.path == "/api/me"
+            and req.method == "GET"
+        )
+        if "/regulatory-landscape/data/" in parsed.path:
+            contract_requests.append(req)
+        if req.frame == page.main_frame and not (local or analytics or expected_session_lookup):
+            unexpected_parent_requests.append(req.url)
+
+    page.on("request", record_request)
+    response = page.goto("http://127.0.0.1:8765/alfiq/", wait_until="domcontentloaded")
+    assert response and response.status == 200
+    page.locator("#builtInRulePack").select_option("uae-regulatory-contract")
+    expect(page.locator("#rulePackStatus")).to_contain_text("Active: UAE Regulatory Landscape", timeout=15000)
+    expect(page.locator("#rulePackControlSummary")).to_be_visible()
+    expect(page.locator("#rulePackControlList li")).to_have_count(11)
+    expect(page.locator("#rulePackControlList")).to_contain_text("Commencement unconfirmed")
+    expect(page.locator("#rulePackControlList")).to_contain_text("Final — not yet effective")
+
+    assert len(contract_requests) == 3, [req.url for req in contract_requests]
+    for req in contract_requests:
+        assert req.method == "GET"
+        assert req.post_data is None
+        assert req.url.startswith("http://127.0.0.1:8765/regulatory-landscape/data/")
+    assert not unexpected_parent_requests, "Unexpected parent-frame network requests: " + " | ".join(unexpected_parent_requests)
+    assert not errors, "AlfiQ UAE contract browser errors: " + " | ".join(errors)

@@ -264,6 +264,7 @@ body > footer.alfiq-footer p{margin:0;color:#dceaf3;font-size:.9rem}
     <a href="/">RegTech Nexus AI</a>
   </div>
 </footer>
+<script src="/alfiq/assets/regulatory-contract-loader.js?v=20270102-v1"></script>
 <script>
 (function(){
 "use strict";
@@ -418,7 +419,7 @@ var ar=[
 $("empty").hidden=true;$("report").hidden=false;$("addedN").textContent=added.length;$("removedN").textContent=removed.length;$("signalsN").textContent=signals.length;
 list("added",added,"No exact new paragraphs identified.");list("removed",removed,"No exact removed paragraphs identified.");var clausePairs=buildClauseChanges(added,removed);var amendedOld=clausePairs.map(function(p){return p.old;});var amendedCurrent=clausePairs.map(function(p){return p.now;});var revisedSentences=sentenceUnits(b);var unchanged=sentenceUnits(a).filter(function(x){return revisedSentences.some(function(y){return y.toLowerCase()===x.toLowerCase();});});var changedForAnalysis=added.concat(amendedCurrent);var obligationFields=obligationModel(changedForAnalysis,$("meta").value,removed.filter(function(x){return amendedOld.indexOf(x)===-1;}),amendedCurrent,unchanged);var impactRows=impactModel(changedForAnalysis);list("signals",signals,"No configured keyword signals found. This does not mean there is no impact.");list("areas",areas,"No prompt identified; manual applicability assessment is required.");
 lastReport="ALFIQ — PRELIMINARY REGULATORY CHANGE REVIEW\nPrototype 0.9 | Clause segmentation and rule-based obligation prompts | Human review required\n\nREVIEWER-ENTERED SOURCE NOTES (NOT INDEPENDENTLY VERIFIED)\n"+($("meta").value.trim()||"Not supplied")+"\n\nCLAUSE-LEVEL CHANGES (HEURISTIC)\n"+(clausePairs.map(function(p){return p.d.map(function(h){return "Removed phrase: "+h.removed+"\nAdded phrase: "+h.added;}).join("\n");}).join("\n\n")||"No paired amendment identified; review added/removed paragraphs.")+"\n\nSTRUCTURED OBLIGATION SIGNALS\n"+obligationFields.map(function(x){return x[0]+": "+x[1];}).join("\n")+"\n\nPRELIMINARY IMPACT MATRIX\n"+impactRows.map(function(x){return x[0]+": "+(x[2]?"Review indicated by text":"Not indicated by configured terms")+" — "+x[1];}).join("\n")+"\n\nADDED PARAGRAPHS\n"+(added.join("\n\n")||"None identified")+"\n\nREMOVED PARAGRAPHS\n"+(removed.join("\n\n")||"None identified")+"\n\nPOTENTIAL SIGNALS\n"+(signals.join("\n")||"None identified")+"\n\nSUGGESTED BUSINESS AREAS\n"+(areas.join("\n")||"Manual assessment required")+"\n\nLIMITATIONS\nExact paragraph matching after whitespace normalisation. Keyword prompts are heuristics, not legal interpretations. Source authenticity, legal status, applicability, dates and references are not verified. Human review is mandatory. Not legal advice or a compliance determination.";
-if(window.AlfiQRulePack&&Array.isArray(window.AlfiQRulePack.sourceReferences)){lastReport+="\n\nRULE PACK SOURCE REFERENCES\n"+window.AlfiQRulePack.sourceReferences.map(function(x){return [x.instrument,x.provision,x.sourceVersion,x.sourceUrl,x.status,x.verificationStatus].filter(Boolean).join(" | ");}).join("\n");}
+if(window.AlfiQRulePack&&Array.isArray(window.AlfiQRulePack.sourceReferences)){lastReport+="\n\nRULE PACK SOURCE REFERENCES\n"+window.AlfiQRulePack.sourceReferences.map(function(x){return [x.sourceId,x.instrument,x.provision,x.sourceVersion,x.sourceUrl,x.sourceStatusLabel||x.status,x.verificationStatus].filter(Boolean).join(" | ");}).join("\n");}
 $("printReport").textContent=lastReport;
 $("analysisStatus").textContent="Analysis complete. "+added.length+" added paragraph(s), "+removed.length+" removed paragraph(s), "+signals.length+" potential signal(s). Review the results below; then download or print.";
 $("results").scrollIntoView({behavior:"smooth",block:"start"});
@@ -612,6 +613,18 @@ html body:not(.homepage-redesign) > footer.alfiq-footer .alfiq-footer-legal a:fo
 @media(max-width:1100px){html body:not(.homepage-redesign) > footer.alfiq-footer > .alfiq-footer-main{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:30px!important}}
 @media(max-width:760px){html body:not(.homepage-redesign) > footer.alfiq-footer{padding:34px 24px 22px!important}html body:not(.homepage-redesign) > footer.alfiq-footer > .alfiq-footer-main{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:28px 22px!important}}
 @media(max-width:520px){html body:not(.homepage-redesign) > footer.alfiq-footer{padding:30px 20px 20px!important}html body:not(.homepage-redesign) > footer.alfiq-footer > .alfiq-footer-main{grid-template-columns:minmax(0,1fr)!important;gap:25px!important}html body:not(.homepage-redesign) > footer.alfiq-footer .alfiq-footer-brand img{width:175px!important}html body:not(.homepage-redesign) > footer.alfiq-footer .alfiq-footer-note{margin-top:25px!important}html body:not(.homepage-redesign) > footer.alfiq-footer > .alfiq-footer-legal{gap:10px 17px!important}}
+
+.alfiq-contract-controls{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe}
+.alfiq-contract-controls summary{cursor:pointer;color:var(--navy);font-weight:750}
+.alfiq-contract-controls ul{margin:10px 0 0;padding-left:20px}
+.alfiq-contract-controls li{margin:7px 0;line-height:1.55}
+.alfiq-contract-controls a{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.alfiq-status{display:inline-block;padding:3px 7px;border-radius:999px;font-size:.72rem;font-weight:800;white-space:nowrap;border:1px solid transparent}
+.alfiq-status--in_force{background:#e7f3ec;color:#17633d;border-color:#c7e3d2}
+.alfiq-status--final_not_yet_effective{background:#eaf1fb;color:#24528a;border-color:#cbdcf1}
+.alfiq-status--consultation{background:#fff3d9;color:#815b13;border-color:#ead8ac}
+.alfiq-status--discussion_paper{background:#f0edef;color:#5e5559;border-color:#ddd5d9}
+.alfiq-source-status{display:inline-block;margin-left:6px;color:#5d6674;font-size:.72rem;font-weight:650}
 </style>
 <script>
 /* AlfiQ 0.6 client-side governance and review enhancements.
@@ -789,11 +802,48 @@ $("loadSample").addEventListener("click",function(){
 });
 /* Add custom rule-pack import; the built-in engine remains available. */
 var rulePanel=document.createElement("div");rulePanel.className="panel alfiq-rule-panel";
-rulePanel.innerHTML='<div><strong>Regulatory rule packs</strong><p class="small muted">Select a built-in dictionary or import a custom JSON pack. Files are processed in this browser.</p></div><select id="builtInRulePack" aria-label="Built-in rule pack"><option value="general.json">General Compliance</option><option value="banking-aml.json">Banking / AML</option><option value="data-privacy.json">Data Privacy</option><option value="eu-ai-governance.json">EU AI Act / AI Governance</option><option value="dora-cybersecurity.json">DORA / Cybersecurity</option></select><input type="file" id="rulePackFile" accept=".json,application/json"><span id="rulePackStatus" class="small muted" role="status">Loading General Compliance rules…</span>';
+rulePanel.innerHTML='<div><strong>Regulatory rule packs</strong><p class="small muted">Select a built-in dictionary or import a custom JSON pack. Files are processed in this browser. The UAE Regulatory Landscape option reads a versioned, public, same-origin JSON snapshot; it is not a live monitoring feed.</p></div><select id="builtInRulePack" aria-label="Built-in rule pack"><option value="general.json">General Compliance</option><option value="banking-aml.json">Banking / AML</option><option value="data-privacy.json">Data Privacy</option><option value="eu-ai-governance.json">EU AI Act / AI Governance</option><option value="dora-cybersecurity.json">DORA / Cybersecurity</option><option value="uae-regulatory-contract">UAE Regulatory Landscape (DIFC / ADGM / VARA)</option></select><input type="file" id="rulePackFile" accept=".json,application/json"><span id="rulePackStatus" class="small muted" role="status">Loading General Compliance rules…</span><div id="rulePackSourceLinks" class="small muted" aria-label="Rule pack source references"></div><details id="rulePackControlSummary" class="alfiq-contract-controls" hidden><summary>View loaded regulatory controls and legal statuses</summary><ul id="rulePackControlList"></ul></details>';
 var ruleHost=document.getElementById("rulePackHost");if(ruleHost)ruleHost.appendChild(rulePanel);
 window.AlfiQRulePack=null;
+function renderRulePackSourceLinks(pack){
+ var host=$("rulePackSourceLinks");if(!host)return;host.replaceChildren();
+ var refs=Array.isArray(pack&&pack.sourceReferences)?pack.sourceReferences:[];
+ refs.forEach(function(ref){
+  var a=document.createElement("a");
+  if(ref.sourceId){a.href="/regulatory-landscape/#source-"+encodeURIComponent(ref.sourceId);a.textContent=ref.sourceId+" · "+(ref.instrument||"Official source");}
+  else if(ref.sourceUrl){a.href=ref.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";a.textContent=ref.instrument||"Open source";}
+  else return;
+  a.style.display="inline-block";a.style.margin="4px 10px 4px 0";a.style.textDecoration="underline";
+  host.appendChild(a);
+ });
+}
+function renderRulePackControls(pack){
+ var details=$("rulePackControlSummary"),list=$("rulePackControlList");if(!details||!list)return;
+ list.replaceChildren();
+ var rules=Array.isArray(pack&&pack.rules)?pack.rules:[];
+ if(!pack||pack.packId!=="uae-regulatory-landscape"){details.hidden=true;return;}
+ rules.forEach(function(rule){
+  var li=document.createElement("li"),badge=document.createElement("span"),strong=document.createElement("strong"),a=document.createElement("a");
+  badge.className="alfiq-status alfiq-status--"+rule.legalStatus;badge.textContent=rule.statusLabel||rule.legalStatus;
+  strong.textContent=rule.ruleId+" · ";
+  a.href="/regulatory-landscape/#source-"+encodeURIComponent(rule.sourceId);a.textContent=rule.sourceId+" — "+rule.provisionRef;
+  li.appendChild(badge);li.appendChild(document.createTextNode(" "));li.appendChild(strong);li.appendChild(a);if(rule.sourceStatusLabel){var sourceStatus=document.createElement("span");sourceStatus.className="alfiq-source-status";sourceStatus.textContent="Instrument status: "+rule.sourceStatusLabel;li.appendChild(sourceStatus);}
+  if(rule.effectiveDate){li.appendChild(document.createTextNode(" · Effective "+rule.effectiveDate));}
+  list.appendChild(li);
+ });
+ details.hidden=false;
+}
 async function loadBuiltInRulePack(filename){
  try{
+  if(filename==="uae-regulatory-contract"){
+   if(!window.AlfiQRegulatoryContractLoader)throw new Error("UAE regulatory contract loader is unavailable.");
+   var uaePack=await window.AlfiQRegulatoryContractLoader.load();
+   window.AlfiQRulePack=uaePack;
+   $("rulePackStatus").textContent="Active: "+uaePack.packName+" (Dataset "+uaePack.packVersion+"). "+uaePack.rules.length+" verified/future-dated control prompts loaded. Consultation items are excluded from obligation prompts. Last verified: "+uaePack.contractMeta.lastVerified+".";
+   renderRulePackSourceLinks(uaePack);
+   renderRulePackControls(uaePack);
+   return;
+  }
   var response=await fetch("/alfiq/assets/rules/"+encodeURIComponent(filename),{cache:"no-store",credentials:"same-origin"});
   if(!response.ok)throw new Error("Rule pack could not be loaded ("+response.status+").");
   var pack=await response.json();
@@ -801,7 +851,9 @@ async function loadBuiltInRulePack(filename){
   window.AlfiQRulePack=pack;
   var refs=Array.isArray(pack.sourceReferences)?pack.sourceReferences:[];
   $("rulePackStatus").textContent="Active: "+pack.packName+" ("+pack.packVersion+"). "+(refs.length?"Source: "+refs.map(function(x){return x.instrument+" — "+x.provision+"; "+(x.verificationStatus||"verify source");}).join(" | "):"No source metadata supplied; verify imported pack independently.");
- }catch(error){window.AlfiQRulePack=null;$("rulePackStatus").textContent=error.message;}
+  renderRulePackSourceLinks(pack);
+  renderRulePackControls(pack);
+ }catch(error){window.AlfiQRulePack=null;$("rulePackSourceLinks").replaceChildren();$("rulePackControlSummary").hidden=true;$("rulePackControlList").replaceChildren();$("rulePackStatus").textContent=error.message;}
 }
 $("builtInRulePack").addEventListener("change",function(e){loadBuiltInRulePack(e.target.value);invalidate();});
 loadBuiltInRulePack("general.json");
@@ -820,7 +872,9 @@ $("rulePackFile").addEventListener("change",async function(e){
   });
   window.AlfiQRulePack=pack;invalidate();
   $("rulePackStatus").textContent="Loaded "+pack.packName+" ("+pack.packVersion+"). Run analysis again.";
- }catch(err){window.AlfiQRulePack=null;$("rulePackStatus").textContent="Rule pack rejected: "+err.message;}
+  renderRulePackSourceLinks(pack);
+  renderRulePackControls(pack);
+ }catch(err){window.AlfiQRulePack=null;$("rulePackControlSummary").hidden=true;$("rulePackControlList").replaceChildren();$("rulePackStatus").textContent="Rule pack rejected: "+err.message;}
 });
 gate();
 })();

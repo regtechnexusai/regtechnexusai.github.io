@@ -1,0 +1,439 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_version": "2027.01.02",
+  "last_verified": "2027-01-02",
+  "status_values": [
+    "in_force",
+    "final_not_yet_effective",
+    "consultation",
+    "discussion_paper"
+  ],
+  "controls": [
+    {
+      "control_id": "ADGM-CYBER-001",
+      "jurisdiction": "ADGM",
+      "source_id": "ADGM-SRC-CYBER-2026",
+      "provision_ref": "GEN 3.5.18",
+      "status": "in_force",
+      "effective_date": "2026-01-31",
+      "legal_character": "binding_rule",
+      "normative_modality": "must",
+      "requirement": "An FSRA Authorised Person must notify the FSRA immediately, and in any event no later than 24 hours (including weekends and public holidays), after becoming aware or having information reasonably suggesting that a material Cyber Incident has occurred.",
+      "applicability": {
+        "entity_types": [
+          "FSRA Authorised Person"
+        ],
+        "activities": [
+          "Financial services in or from ADGM"
+        ],
+        "conditions": [
+          "The event meets the material Cyber Incident trigger in the applicable rule."
+        ]
+      },
+      "keywords": [
+        "material cyber incident",
+        "cyber incident",
+        "notify the FSRA",
+        "24 hours",
+        "information reasonably suggesting"
+      ],
+      "review_prompt": "Verify the entity is an FSRA Authorised Person, assess materiality under the current rule, and test incident escalation, notification timing and submission evidence. Do not apply this deadline to every ADGM entity or every incident.",
+      "evidence_required": [
+        "Incident classification and materiality rationale",
+        "Incident awareness timestamp and escalation log",
+        "FSRA notification timestamp and submission receipt",
+        "Out-of-hours/weekend notification coverage"
+      ],
+      "fact_classification": "verified_fact",
+      "human_review_required": true
+    },
+    {
+      "control_id": "DIFC-DP-001",
+      "jurisdiction": "DIFC",
+      "source_id": "DIFC-SRC-DP-2026",
+      "provision_ref": "Updated Data Protection Regulations 2026 — Regulation 10 (inferential processing) and Regulation 11 (accreditation/certification)",
+      "status": "final_not_yet_effective",
+      "effective_date": "2028-01-01",
+      "legal_character": "binding_regulation",
+      "normative_modality": "must",
+      "requirement": "Organisations within scope of the new certification requirements for Systems performing inferential processing must comply from 1 January 2028.",
+      "applicability": {
+        "entity_types": [
+          "DIFC entities and other organisations within the territorial/material scope of the DIFC Data Protection Law"
+        ],
+        "activities": [
+          "Processing personal data using Systems performing inferential processing"
+        ],
+        "conditions": [
+          "The System and processing fall within the certification scope of the final Regulations."
+        ]
+      },
+      "keywords": [
+        "inferential processing",
+        "system certification",
+        "certification requirements",
+        "Regulation 10",
+        "Regulation 11"
+      ],
+      "review_prompt": "Identify Systems performing inferential processing and obtain a documented scope determination against the final Regulations. Treat 1 January 2028 as the stated compliance date for the new certification requirements, not as a blanket commencement date for every amendment.",
+      "evidence_required": [
+        "Inventory of Systems performing inferential processing",
+        "Documented scope and applicability assessment",
+        "Certification/accreditation plan and evidence when applicable",
+        "Autonomous Systems Officer governance and oversight records where required"
+      ],
+      "fact_classification": "verified_fact",
+      "human_review_required": true
+    },
+    {
+      "control_id": "DIFC-DFSA-AML-001",
+      "jurisdiction": "DIFC",
+      "source_id": "DIFC-SRC-DFSA-AML-2026",
+      "provision_ref": "DFSA AML Module Rule 4.1.1",
+      "status": "in_force",
+      "effective_date": "2026-03-02",
+      "legal_character": "binding_rule",
+      "normative_modality": "must",
+      "requirement": "A DFSA Relevant Person must adopt an AML/CTF/CPF risk-based approach proportionate to the risks identified in its business.",
+      "applicability": {
+        "entity_types": [
+          "DFSA Relevant Person"
+        ],
+        "activities": [
+          "Activities within the DFSA regulatory perimeter"
+        ],
+        "conditions": [
+          "Apply the AML Module to the extent relevant to the firm's status and activities."
+        ]
+      },
+      "keywords": [
+        "risk-based approach",
+        "ML/TF risk",
+        "AML CTF CPF",
+        "Relevant Person",
+        "risk assessment"
+      ],
+      "review_prompt": "Confirm DFSA Relevant Person status and test that AML/CTF/CPF measures are proportionate to identified business risks. This is a DFSA perimeter requirement, not a generic rule for every DIFC-registered entity.",
+      "evidence_required": [
+        "Entity perimeter and DFSA status record",
+        "Business-wide ML/TF risk assessment",
+        "Risk-based control design and resource rationale",
+        "Senior-management oversight and periodic review evidence"
+      ],
+      "fact_classification": "verified_fact",
+      "human_review_required": true
+    },
+    {
+      "control_id": "VARA-RESERVE-001",
+      "jurisdiction": "VARA",
+      "source_id": "VARA-SRC-COMPANY-2025",
+      "provision_ref": "Company Rulebook, Part VI, Section E.1–E.3",
+      "status": "in_force",
+      "effective_date": "2025-06-19",
+      "legal_character": "binding_rule",
+      "normative_modality": "must",
+      "requirement": "VASPs must maintain Reserve Assets equivalent to 100% of liabilities owed to clients for all VA Activities, hold reserves one-to-one in the same Virtual Asset as the client liability, reconcile daily and obtain an independent third-party audit at least every six months, with the report included in the subsequent quarterly report to VARA.",
+      "applicability": {
+        "entity_types": [
+          "VASP licensed by VARA"
+        ],
+        "activities": [
+          "Any VA Activity for which the VASP is licensed"
+        ],
+        "conditions": [
+          "Apply the Reserve Assets provisions to the VASP's client VA liabilities and relevant licensed activities."
+        ]
+      },
+      "keywords": [
+        "reserve assets",
+        "client VAs",
+        "100%",
+        "one-to-one",
+        "daily reconciliation",
+        "six months",
+        "quarterly report"
+      ],
+      "review_prompt": "Test Reserve Assets, same-asset matching, daily reconciliation and independent audit evidence. Do not confuse this Company Rulebook reserve requirement with activity-specific public disclosure requirements.",
+      "evidence_required": [
+        "Client VA liability and reserve asset reconciliation",
+        "Asset-by-asset one-to-one coverage evidence",
+        "Daily reconciliation logs and exception records",
+        "Independent auditor report and quarterly submission evidence"
+      ],
+      "fact_classification": "verified_fact",
+      "human_review_required": true
+    },
+    {
+      "control_id": "VARA-RECORDS-001",
+      "jurisdiction": "VARA",
+      "source_id": "VARA-SRC-CRM-2025",
+      "provision_ref": "Compliance and Risk Management Rulebook, Part I, Section F.1–F.3 and Part III, Section I",
+      "status": "in_force",
+      "effective_date": "2025-06-19",
+      "legal_character": "binding_rule",
+      "normative_modality": "must",
+      "requirement": "VASPs must maintain books and records in the required original/native format, including transaction audit trails and records needed to evidence compliance; specified records must be retained for at least eight years, with indefinite retention for records that may relate to UAE national security.",
+      "applicability": {
+        "entity_types": [
+          "VASP licensed by VARA"
+        ],
+        "activities": [
+          "Licensed VA Activities and related compliance operations"
+        ],
+        "conditions": [
+          "Apply the relevant record category and retention rule; do not assume every record has an identical retention trigger."
+        ]
+      },
+      "keywords": [
+        "books and records",
+        "audit trails",
+        "native file format",
+        "eight years",
+        "CDD records",
+        "transaction records"
+      ],
+      "review_prompt": "Map record categories to their applicable retention rule and test completeness, integrity, retrieval and audit-trail coverage. Distinguish the eight-year rule from the separate indefinite national-security provision.",
+      "evidence_required": [
+        "Record inventory and retention schedule",
+        "Transaction and client activity audit trails",
+        "Evidence of original/native-format preservation",
+        "Retrieval test and legal-hold/national-security exception process"
+      ],
+      "fact_classification": "verified_fact",
+      "human_review_required": true
+    },
+    {
+      "control_id": "VARA-EXCHANGE-001",
+      "jurisdiction": "VARA",
+      "source_id": "VARA-SRC-EXCHANGE-2026",
+      "provision_ref": "Exchange Services Rulebook, Part II, Section B.1",
+      "status": "in_force",
+      "effective_date": "2026-03-31",
+      "legal_character": "binding_rule",
+      "normative_modality": "must",
+      "requirement": "VASPs providing Exchange Services must publish the specified public disclosures, including relevant conflicts, policies and prescribed information about each Virtual Asset offered for exchange.",
+      "applicability": {
+        "entity_types": [
+          "VASP licensed by VARA"
+        ],
+        "activities": [
+          "Exchange Services"
+        ],
+        "conditions": [
+          "Only apply to VASPs providing Exchange Services; check each disclosure subparagraph and any applicable exceptions."
+        ]
+      },
+      "keywords": [
+        "Exchange Services",
+        "public disclosures",
+        "conflicts of interest",
+        "Virtual Asset offered for exchange",
+        "smart contract audit"
+      ],
+      "review_prompt": "Confirm the VASP is licensed for Exchange Services and test each applicable public disclosure against Part II.B. Do not extend this specific disclosure list to all VASPs.",
+      "evidence_required": [
+        "Exchange Services licence/activity record",
+        "Published disclosure page and dated snapshots",
+        "Conflict and complaint/data-privacy policy disclosures",
+        "Virtual Asset disclosure inventory and update controls"
+      ],
+      "fact_classification": "verified_fact",
+      "human_review_required": true
+    },
+    {
+      "control_id": "VARA-CUSTODY-001",
+      "jurisdiction": "VARA",
+      "source_id": "VARA-SRC-CUSTODY-2025",
+      "provision_ref": "Custody Services Rulebook, Part III, Section B.1–B.5",
+      "status": "in_force",
+      "effective_date": "2025-06-19",
+      "legal_character": "binding_rule",
+      "normative_modality": "must",
+      "requirement": "VASPs providing Custody Services must follow verified client instructions, segregate each client's Virtual Assets in separate VA Wallets, maintain control and must not permit rehypothecation; the rulebook also sets entity-separation requirements subject to its stated exception.",
+      "applicability": {
+        "entity_types": [
+          "VASP licensed by VARA"
+        ],
+        "activities": [
+          "Custody Services"
+        ],
+        "conditions": [
+          "Only apply where the VASP is licensed to provide Custody Services; check the limited VA Transfer and Settlement Services exception."
+        ]
+      },
+      "keywords": [
+        "Custody Services",
+        "separate VA Wallets",
+        "segregation",
+        "rehypothecation",
+        "verified client instructions"
+      ],
+      "review_prompt": "Confirm the Custody Services licence and test wallet segregation, verified instructions, control of client VAs and the prohibition on rehypothecation. Check the rulebook's specific entity-separation exception before concluding.",
+      "evidence_required": [
+        "Custody Services licence and activity scope",
+        "Client-to-wallet segregation records",
+        "Verified client instruction and authorisation logs",
+        "Wallet control/signatory and rehypothecation prevention evidence"
+      ],
+      "fact_classification": "verified_fact",
+      "human_review_required": true
+    },
+    {
+      "control_id": "VARA-CUSTODY-002",
+      "jurisdiction": "VARA",
+      "source_id": "VARA-SRC-CUSTODY-2025",
+      "provision_ref": "Custody Services Rulebook, Part III, Section D.3–D.5",
+      "status": "in_force",
+      "effective_date": "2025-06-19",
+      "legal_character": "binding_rule_and_rulebook_expectation",
+      "normative_modality": "must / should as stated in provision",
+      "requirement": "For outsourced custody services, the VASP remains responsible for compliance and must maintain required roles and responsibilities; it must provide periodic client statements. The rulebook states that a full transaction audit trail should be maintained for at least eight years.",
+      "applicability": {
+        "entity_types": [
+          "VASP licensed by VARA"
+        ],
+        "activities": [
+          "Custody Services"
+        ],
+        "conditions": [
+          "Apply the outsourcing, statements and audit-trail subparagraphs to the custody service and distinguish 'must' from 'should' wording."
+        ]
+      },
+      "keywords": [
+        "custody audit trail",
+        "outsourcing",
+        "third-party suppliers",
+        "client statements",
+        "eight years",
+        "signatories"
+      ],
+      "review_prompt": "Review custody outsourcing, monthly client statements and the eight-year audit-trail expectation. Preserve the exact normative wording of each subparagraph; do not convert 'should' into 'must'.",
+      "evidence_required": [
+        "Custody outsourcing and service-provider register",
+        "Contractual responsibility and regulator access/audit clauses",
+        "Monthly client statements and delivery records",
+        "Transaction audit trail including date/time, transaction type, signatories and assets"
+      ],
+      "fact_classification": "verified_fact",
+      "human_review_required": true
+    },
+    {
+      "control_id": "VARA-TECH-001",
+      "jurisdiction": "VARA",
+      "source_id": "VARA-SRC-TECH-2025",
+      "provision_ref": "Technology and Information Rulebook, Part I, Section E.1–E.3",
+      "status": "in_force",
+      "effective_date": "2025-06-19",
+      "legal_character": "binding_rule",
+      "normative_modality": "must",
+      "requirement": "VASPs must engage a qualified independent third-party auditor for vulnerability assessments and penetration testing at least annually and before introducing new systems, applications or products, to the extent relevant to the VASP's business and VA Activities; evidence must be documented and made immediately available to VARA on request.",
+      "applicability": {
+        "entity_types": [
+          "VASP licensed by VARA"
+        ],
+        "activities": [
+          "All relevant technology supporting licensed VA Activities"
+        ],
+        "conditions": [
+          "Testing scope and relevance depend on the VASP's business and VA Activities."
+        ]
+      },
+      "keywords": [
+        "vulnerability assessment",
+        "penetration testing",
+        "new systems",
+        "applications",
+        "products",
+        "testing and audit"
+      ],
+      "review_prompt": "Test the annual and pre-release testing schedule, auditor independence/qualification, coverage and evidence retention. Confirm relevance to the VASP's business and activities.",
+      "evidence_required": [
+        "Technology inventory and change/release register",
+        "Annual and pre-release vulnerability assessment/PT reports",
+        "Auditor qualification and independence evidence",
+        "Findings remediation and evidence made available to VARA"
+      ],
+      "fact_classification": "verified_fact",
+      "human_review_required": true
+    },
+    {
+      "control_id": "VARA-OUTSOURCE-001",
+      "jurisdiction": "VARA",
+      "source_id": "VARA-SRC-COMPANY-2025",
+      "provision_ref": "Company Rulebook, Part IV, Sections A, B and G",
+      "status": "in_force",
+      "effective_date": "2025-06-19",
+      "legal_character": "binding_rule_with_rulebook_expectations",
+      "normative_modality": "must / should as stated in provision",
+      "requirement": "The outsourcing framework applies to in-scope VASP outsourcing arrangements, subject to stated exclusions. An arrangement must not materially impair internal controls or competent authorities' ability to monitor, supervise or audit compliance. For Material Outsourcing, the rulebook expects written agreements to preserve access to relevant premises, systems, networks, information/data and audit/inspection rights for the VASP and competent authorities, including VARA.",
+      "applicability": {
+        "entity_types": [
+          "VASP licensed by VARA"
+        ],
+        "activities": [
+          "Outsourcing arrangements supporting licensed VA Activities"
+        ],
+        "conditions": [
+          "Classify the service against Part IV scope and exclusions first; global network infrastructure is expressly excluded from outsourcing in the cited scope rule. Apply Material Outsourcing provisions only where the arrangement meets that definition."
+        ]
+      },
+      "keywords": [
+        "outsourcing",
+        "Material Outsourcing",
+        "third-party service provider",
+        "audit rights",
+        "access to systems",
+        "cloud services",
+        "sub-outsourcing"
+      ],
+      "review_prompt": "Classify the cloud/technology arrangement before applying outsourcing rules. If in scope, review risk assessment, materiality, contract access/audit rights, sub-outsourcing, data confidentiality and regulator access. Do not automatically classify global network infrastructure as outsourcing.",
+      "evidence_required": [
+        "Documented outsourcing scope and materiality assessment",
+        "Cloud/service-provider inventory and due diligence",
+        "Contractual access, inspection and audit rights",
+        "Sub-outsourcing register and flow-down obligations",
+        "Relevant system/data access logs and independent assurance reports"
+      ],
+      "fact_classification": "analytical_interpretation",
+      "human_review_required": true
+    },
+    {
+      "control_id": "VARA-TECH-002",
+      "jurisdiction": "VARA",
+      "source_id": "VARA-SRC-TECH-2025",
+      "provision_ref": "Technology and Information Rulebook, Schedule 1, Risk Category 1 — Organisational, para. 5",
+      "status": "in_force",
+      "effective_date": "2025-06-19",
+      "legal_character": "rulebook_guidance_expectation",
+      "normative_modality": "expected / should",
+      "requirement": "VARA's technology-risk guidance expects VASPs to apply proportionate third-party technology-provider controls, including due diligence, written contractual arrangements and multi-vendor strategies where possible or practicable.",
+      "applicability": {
+        "entity_types": [
+          "VASP licensed by VARA"
+        ],
+        "activities": [
+          "Third-party technology services supporting VA Activities"
+        ],
+        "conditions": [
+          "Treat Schedule 1 wording as guidance/expectation, not a universal prescriptive requirement; assess proportionality and practicability."
+        ]
+      },
+      "keywords": [
+        "third-party technology service provider",
+        "technology provider due diligence",
+        "written contractual arrangements",
+        "multi-vendor strategy",
+        "infrastructure documentation"
+      ],
+      "review_prompt": "Use this as a proportionality-based review prompt, not as a mandatory checklist. Document the provider risk assessment, contractual controls and rationale where multi-vendor arrangements are not practicable.",
+      "evidence_required": [
+        "Third-party technology-provider inventory",
+        "Due diligence and risk assessment",
+        "Written contract and service-level controls",
+        "Multi-vendor or concentration-risk rationale"
+      ],
+      "fact_classification": "verified_fact",
+      "human_review_required": true
+    }
+  ]
+}
