@@ -10,13 +10,13 @@ if(manifest.schema_version!=="1.0.0"||register.schema_version!==manifest.schema_
 if(register.dataset_version!==manifest.dataset_version||contract.dataset_version!==manifest.dataset_version)throw new Error("Regulatory contract dataset versions do not match.");
 if(!Array.isArray(register.sources)||!Array.isArray(contract.controls))throw new Error("Regulatory contract collections are invalid.");
 var sourceMap=new Map();
-register.sources.forEach(function(s){if(!s.source_id||sourceMap.has(s.source_id)||!ALLOWED.includes(s.status))throw new Error("Duplicate source ID or invalid source status.");sourceMap.set(s.source_id,s);});
+register.sources.forEach(function(s){if(!s.source_id||sourceMap.has(s.source_id)||(s.status!==null&&!ALLOWED.includes(s.status))||(s.status===null&&!manifest.verification_state_labels[s.verification_state]))throw new Error("Duplicate source ID or invalid source/verification status.");sourceMap.set(s.source_id,s);});
 var seen=new Set(),refs=new Map();
 contract.controls.forEach(function(c){
 if(!c.control_id||seen.has(c.control_id)||!ALLOWED.includes(c.status))throw new Error("Duplicate control ID or invalid control status.");if(!c.provision_ref||!c.requirement||c.human_review_required!==true||!Array.isArray(c.keywords)||!c.keywords.length)throw new Error("Incomplete or non-reviewable control record: "+c.control_id);
 seen.add(c.control_id);
 var s=sourceMap.get(c.source_id);
-if(!s||s.jurisdiction!==c.jurisdiction)throw new Error("Unresolved or cross-jurisdiction source reference: "+c.control_id);
+if(!s||s.jurisdiction!==c.jurisdiction||!ALLOWED.includes(s.status))throw new Error("Unresolved, unconfirmed or cross-jurisdiction source reference: "+c.control_id);
 if(c.status==="final_not_yet_effective"&&!c.effective_date)throw new Error("Future control has no confirmed effective date: "+c.control_id);
 if(!refs.has(c.source_id))refs.set(c.source_id,{sourceId:s.source_id,instrument:s.document_title,provisions:[c.provision_ref],provision:c.provision_ref,sourceVersion:manifest.dataset_version,sourceUrl:s.source_url,status:s.status,controlStatuses:[c.status],verificationStatus:s.verification_note});else{var existing=refs.get(c.source_id);if(existing.provisions.indexOf(c.provision_ref)===-1)existing.provisions.push(c.provision_ref);if(existing.controlStatuses.indexOf(c.status)===-1)existing.controlStatuses.push(c.status);existing.provision=existing.provisions.join("; ");}
 });
