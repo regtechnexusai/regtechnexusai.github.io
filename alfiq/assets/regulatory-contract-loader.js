@@ -2,7 +2,7 @@
 "use strict";
 var BASE="/regulatory-landscape/data/";
 var ALLOWED=["in_force","final_not_yet_effective","consultation","discussion_paper"];
-function get(name){return fetch(BASE+name,{method:"GET",cache:"no-cache",credentials:"same-origin"}).then(function(r){if(!r.ok)throw new Error("Regulatory snapshot request failed: "+name+" ("+r.status+")");return r.json();});}
+function get(name){return fetch(BASE+name,{method:"GET",cache:"no-cache",credentials:"omit"}).then(function(r){if(!r.ok)throw new Error("Regulatory snapshot request failed: "+name+" ("+r.status+")");return r.json();});}
 function load(){
 return Promise.all([get("manifest.v1.json"),get("sources.v1.json"),get("controls.v1.json")]).then(function(data){
 var manifest=data[0],register=data[1],contract=data[2];
