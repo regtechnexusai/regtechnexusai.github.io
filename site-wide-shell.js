@@ -145,13 +145,13 @@
   }
 
   function normalizeFooterCopyright() {
-    var footer = document.querySelector("footer");
-    if (!footer) return;
-    var walker = document.createTreeWalker(footer, NodeFilter.SHOW_TEXT);
-    var node;
-    while ((node = walker.nextNode())) {
-      node.nodeValue = node.nodeValue.replace(/©\\s*2026\\s+RegTech Nexus AI/g, "© 2027 RegTech Nexus AI");
-    }
+    document.querySelectorAll("footer").forEach(function (footer) {
+      var walker = document.createTreeWalker(footer, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        node.nodeValue = node.nodeValue.replace(/©\s*2026\s+RegTech Nexus AI/g, "© 2027 RegTech Nexus AI");
+      }
+    });
   }
 
   function ensureTrustLinks() {
