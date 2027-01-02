@@ -872,7 +872,8 @@ $("rulePackFile").addEventListener("change",async function(e){
   window.AlfiQRulePack=pack;invalidate();
   $("rulePackStatus").textContent="Loaded "+pack.packName+" ("+pack.packVersion+"). Run analysis again.";
   renderRulePackSourceLinks(pack);
- }catch(err){window.AlfiQRulePack=null;$("rulePackStatus").textContent="Rule pack rejected: "+err.message;}
+  renderRulePackControls(pack);
+ }catch(err){window.AlfiQRulePack=null;$("rulePackControlSummary").hidden=true;$("rulePackControlList").replaceChildren();$("rulePackStatus").textContent="Rule pack rejected: "+err.message;}
 });
 gate();
 })();
