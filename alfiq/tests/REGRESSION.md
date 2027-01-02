@@ -35,6 +35,7 @@ Run against the PR preview before merge. Use synthetic/public text only.
 - [ ] Source references retain source ID, official URL, dataset version and all provision references.
 - [ ] Consultation and discussion-paper items are not loaded as operative obligation prompts.
 - [ ] Future-dated controls display their confirmed effective date and remain clearly distinguished from in-force controls.
+- [ ] AlfiQ control-status badges use the same labels and taxonomy as the Regulatory Landscape provision-level catalogue.
 - [ ] Provider/Deployer/Operator role mapping is not treated as a substitute for regulated-entity or licence applicability.
 - [ ] VARA Reserve Assets, Exchange Services, Custody Services and outsourcing controls are filtered by their stated activity/perimeter.
 - [ ] Cloud/technology service arrangements are not automatically classified as outsourcing; scope exclusions and materiality are reviewed.
