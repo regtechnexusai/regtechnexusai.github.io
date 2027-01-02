@@ -32,6 +32,7 @@ Run against the PR preview before merge. Use synthetic/public text only.
 - [ ] UAE Regulatory Landscape rule pack loads from the same-origin versioned JSON snapshot.
 - [ ] Manifest, sources and controls schema/dataset versions must match; mismatch fails closed with a visible error.
 - [ ] Every control source_id resolves to a source record in the same jurisdiction.
+- [ ] Source records with unconfirmed legal status remain visible in the Landscape register but cannot be consumed as AlfiQ obligation controls.
 - [ ] Source references retain source ID, official URL, dataset version and all provision references.
 - [ ] Consultation and discussion-paper items are not loaded as operative obligation prompts.
 - [ ] Future-dated controls display their confirmed effective date and remain clearly distinguished from in-force controls.
