@@ -4,10 +4,10 @@ var BASE="/regulatory-landscape/data/";
 var ALLOWED=["in_force","final_not_yet_effective","consultation","discussion_paper"];
 function node(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
 function cell(row,value){var td=node("td");td.textContent=value||"—";row.appendChild(td);return td;}
-function statusCell(row,status,manifest){
-var td=node("td"),meta=manifest.status_taxonomy[status];
-if(!meta)throw new Error("Unknown legal status: "+status);
-td.appendChild(node("span","rnx-status rnx-status--"+status,meta.label));row.appendChild(td);return td;
+function statusCell(row,status,manifest,verificationState){
+var td=node("td"),meta=status===null?{label:manifest.verification_state_labels[verificationState]}:manifest.status_taxonomy[status];
+if(!meta||!meta.label)throw new Error("Unknown legal/verification status: "+status);
+td.appendChild(node("span","rnx-status "+(status===null?"rnx-status--unconfirmed":"rnx-status--"+status),meta.label));row.appendChild(td);return td;
 }
 function load(){
 var meta=document.getElementById("uae-contract-meta");
@@ -26,7 +26,7 @@ if(manifest.schema_version!=="1.0.0"||register.schema_version!==manifest.schema_
 if(register.dataset_version!==manifest.dataset_version||contract.dataset_version!==manifest.dataset_version)throw new Error("Regulatory data version mismatch.");
 if(!Array.isArray(register.sources)||!Array.isArray(contract.controls))throw new Error("Regulatory data collections are invalid.");
 var sourceMap=new Map(),controlIds=new Set();
-register.sources.forEach(function(s){if(!s.source_id||sourceMap.has(s.source_id)||!ALLOWED.includes(s.status)||!s.source_url)throw new Error("Duplicate source ID, missing URL or invalid legal status.");sourceMap.set(s.source_id,s);});
+register.sources.forEach(function(s){if(!s.source_id||sourceMap.has(s.source_id)||!s.source_url||(s.status!==null&&!ALLOWED.includes(s.status))||(s.status===null&&!manifest.verification_state_labels[s.verification_state]))throw new Error("Duplicate source ID, missing URL or invalid legal/verification status.");sourceMap.set(s.source_id,s);});
 contract.controls.forEach(function(c){
 if(!c.control_id||controlIds.has(c.control_id)||!ALLOWED.includes(c.status))throw new Error("Duplicate control ID or invalid control status.");
 controlIds.add(c.control_id);
@@ -46,10 +46,10 @@ var tr=node("tr");
 var idCell=cell(tr,s.source_id);idCell.id="source-"+s.source_id;
 cell(tr,s.jurisdiction+" · "+s.authority);
 cell(tr,s.document_title);
-statusCell(tr,s.status,manifest);
+statusCell(tr,s.status,manifest,s.verification_state);
 cell(tr,["Published: "+(s.publication_date||"not stated"),"Effective: "+(s.effective_date||"not separately stated"),s.consultation_deadline?"Response deadline: "+s.consultation_deadline:""].filter(Boolean).join(" · "));
 cell(tr,(s.provision_refs||[]).join("; "));
-var td=node("td"),a=node("a","","Open primary source ↗");a.href=s.source_url;a.target="_blank";a.rel="noopener noreferrer";td.appendChild(a);tr.appendChild(td);
+var td=node("td"),links=[{url:s.source_url,label:"Primary source"}];if(s.supporting_url)links.push({url:s.supporting_url,label:"Official supporting source"});(s.related_source_urls||[]).forEach(function(url){links.push({url:url,label:"Related official reference"});});var seenLinks=new Set();links.forEach(function(item){if(seenLinks.has(item.url))return;seenLinks.add(item.url);var a=node("a","",item.label+" ↗");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";a.style.display="block";td.appendChild(a);});tr.appendChild(td);
 sourceBody.appendChild(tr);
 });
 if(sourceCount)sourceCount.textContent=rows.length+" source records";
