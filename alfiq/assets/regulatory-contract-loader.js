@@ -13,7 +13,7 @@ var sourceMap=new Map();
 register.sources.forEach(function(s){if(!s.source_id||sourceMap.has(s.source_id)||!ALLOWED.includes(s.status))throw new Error("Duplicate source ID or invalid source status.");sourceMap.set(s.source_id,s);});
 var seen=new Set(),refs=new Map();
 contract.controls.forEach(function(c){
-if(!c.control_id||seen.has(c.control_id)||!ALLOWED.includes(c.status))throw new Error("Duplicate control ID or invalid control status.");
+if(!c.control_id||seen.has(c.control_id)||!ALLOWED.includes(c.status))throw new Error("Duplicate control ID or invalid control status.");if(!c.provision_ref||!c.requirement||c.human_review_required!==true||!Array.isArray(c.keywords)||!c.keywords.length)throw new Error("Incomplete or non-reviewable control record: "+c.control_id);
 seen.add(c.control_id);
 var s=sourceMap.get(c.source_id);
 if(!s||s.jurisdiction!==c.jurisdiction)throw new Error("Unresolved or cross-jurisdiction source reference: "+c.control_id);
