@@ -624,6 +624,7 @@ html body:not(.homepage-redesign) > footer.alfiq-footer .alfiq-footer-legal a:fo
 .alfiq-status--final_not_yet_effective{background:#eaf1fb;color:#24528a;border-color:#cbdcf1}
 .alfiq-status--consultation{background:#fff3d9;color:#815b13;border-color:#ead8ac}
 .alfiq-status--discussion_paper{background:#f0edef;color:#5e5559;border-color:#ddd5d9}
+.alfiq-source-status{display:inline-block;margin-left:6px;color:#5d6674;font-size:.72rem;font-weight:650}
 </style>
 <script>
 /* AlfiQ 0.6 client-side governance and review enhancements.
@@ -826,7 +827,7 @@ function renderRulePackControls(pack){
   badge.className="alfiq-status alfiq-status--"+rule.legalStatus;badge.textContent=rule.statusLabel||rule.legalStatus;
   strong.textContent=rule.ruleId+" · ";
   a.href="/regulatory-landscape/#source-"+encodeURIComponent(rule.sourceId);a.textContent=rule.sourceId+" — "+rule.provisionRef;
-  li.appendChild(badge);li.appendChild(document.createTextNode(" "));li.appendChild(strong);li.appendChild(a);
+  li.appendChild(badge);li.appendChild(document.createTextNode(" "));li.appendChild(strong);li.appendChild(a);if(rule.sourceStatusLabel){var sourceStatus=document.createElement("span");sourceStatus.className="alfiq-source-status";sourceStatus.textContent="Instrument status: "+rule.sourceStatusLabel;li.appendChild(sourceStatus);}
   if(rule.effectiveDate){li.appendChild(document.createTextNode(" · Effective "+rule.effectiveDate));}
   list.appendChild(li);
  });
