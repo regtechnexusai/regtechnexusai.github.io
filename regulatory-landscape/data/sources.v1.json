@@ -88,7 +88,7 @@
       "document_title": "Updated DIFC Data Protection Regulations — amendments to Regulation 10 and new Regulation 11",
       "instrument_type": "Regulations",
       "legal_character": "Binding regulation",
-      "status": "in_force",
+      "status": null,
       "publication_date": "2026-12-22",
       "effective_date": null,
       "provision_refs": [
@@ -98,7 +98,8 @@
       "source_url": "https://www.difc.com/whats-on/news/updated-data-protection-regulations-2026",
       "supporting_url": "https://www.difc.com/business/laws-and-regulations/legal-database",
       "verification_note": "DIFC announced enactment on 22 December 2026. The announcement does not state a general commencement date; the explicit 1 January 2028 date is recorded separately at control level for the new certification requirements.",
-      "last_verified": "2027-01-02"
+      "last_verified": "2027-01-02",
+      "verification_state": "commencement_unconfirmed"
     },
     {
       "source_id": "DIFC-SRC-DFSA-AML-2026",
